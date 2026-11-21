@@ -70,6 +70,24 @@ export type Mmh3Status = {
   error?: string
 }
 
+/** One picture model of the engine's registry, as GET /v1/models states it. The
+ *  member is named `name` there — the same string the recipes answer carries as
+ *  `id` and a generation form names in its `model` field. */
+export type Mmh3ImageModel = {
+  name: string
+  kind: string
+  steps: number
+  width: number
+  height: number
+  /** True when the model edits the reference pictures a request carries. */
+  edit: boolean
+  /** The canvas bounds the engine holds --width/--height to. */
+  resolutions: { min_area: number; max_area: number; multiple: number }
+  files: { dit: string; text_encoder: string; vae: string }
+  /** null when the server was given no models directory to check against. */
+  filesPresent: { dit: boolean; text_encoder: boolean; vae: boolean } | null
+}
+
 export type Mmh3FieldValue = string | number
 
 export type Mmh3FileField = { field: string; path: string }
@@ -222,6 +240,64 @@ export async function mmh3Recipes(baseUrl: string): Promise<{ recipes: Mmh3Recip
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     return { recipes: [], error: message }
+  }
+}
+
+/** Reads the registry's /v1/models answer: an OpenAI-style envelope whose data
+ *  members are the picture models. A member without its numbers reads as the
+ *  zero of them rather than a crash; `files_present` is only there when the
+ *  server had a models directory to check against. */
+export function parseImageModels(value: unknown): Mmh3ImageModel[] {
+  const envelope = (value ?? {}) as { data?: unknown }
+  if (!Array.isArray(envelope.data)) return []
+  return envelope.data.filter(isRecord)
+    .map((entry) => {
+      const files = isRecord(entry.files)
+        ? {
+            dit: typeof entry.files.dit === 'string' ? entry.files.dit : '',
+            text_encoder: typeof entry.files.text_encoder === 'string' ? entry.files.text_encoder : '',
+            vae: typeof entry.files.vae === 'string' ? entry.files.vae : '',
+          }
+        : { dit: '', text_encoder: '', vae: '' }
+      const present = isRecord(entry.files_present)
+        ? {
+            dit: entry.files_present.dit === true,
+            text_encoder: entry.files_present.text_encoder === true,
+            vae: entry.files_present.vae === true,
+          }
+        : null
+      return {
+        name: typeof entry.name === 'string' ? entry.name : '',
+        kind: typeof entry.kind === 'string' ? entry.kind : '',
+        steps: Number(entry.steps) || 0,
+        width: Number(entry.width) || 0,
+        height: Number(entry.height) || 0,
+        edit: entry.edit === true,
+        resolutions: isRecord(entry.resolutions)
+          ? {
+              min_area: Number(entry.resolutions.min_area) || 0,
+              max_area: Number(entry.resolutions.max_area) || 0,
+              multiple: Number(entry.resolutions.multiple) || 0,
+            }
+          : { min_area: 0, max_area: 0, multiple: 0 },
+        files,
+        filesPresent: present,
+      }
+    })
+    .filter((model) => model.name)
+}
+
+/** The picture models the engine could run, straight from its registry. An
+ *  engine too old to serve the endpoint answers with an error and no models,
+ *  which the caller reads as "ask the local mirror instead". */
+export async function mmh3Models(baseUrl: string): Promise<{ models: Mmh3ImageModel[]; error?: string }> {
+  try {
+    const response = await fetch(`${baseUrlOf(baseUrl)}/v1/models`, { signal: AbortSignal.timeout(POLL_TIMEOUT_MS) })
+    if (!response.ok) return { models: [], error: await readError(response) }
+    return { models: parseImageModels(await response.json()) }
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+    return { models: [], error: message }
   }
 }
 

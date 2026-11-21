@@ -13,6 +13,8 @@ import type { GenerationJob, MediaFile, WorkflowGpuRouting } from '../types'
 import { useLivePreview, type LiveProgress } from '../lib/useLivePreview'
 import { useEngineSelection } from '../lib/engine/useEngineSelection'
 import { mmh3ImageRequest, mmh3OutputName, waitForMmh3Task } from '../lib/engine/mmh3Task'
+import { MMH3_IMAGE_MODEL_FALLBACK, mmh3ImageModelDefaults } from '../lib/engine/mmh3Recipe'
+import type { Mmh3ImageModelHealth } from '../lib/engine/engineHealth'
 import type { EngineConfig } from '../lib/engine/engines'
 import { EngineSelector } from './EngineSelector'
 
@@ -26,6 +28,8 @@ type StoredWorkspace = {
   encoder: string
   vae: string
   lora: string
+  /** The picture model the mmh3 route names; '' = the engine's --image-model default. */
+  mmh3Model: string
   seed: number
   livePreview: boolean
 }
@@ -38,6 +42,7 @@ const defaults: StoredWorkspace = {
   encoder: H3_IMAGE_TIERS.dedicated.encoder,
   vae: H3_IMAGE_TIERS.dedicated.vae,
   lora: H3_IMAGE_TIERS.fl2va.lora ?? '',
+  mmh3Model: '',
   seed: Math.floor(Math.random() * 1_000_000_000),
   livePreview: true,
 }
@@ -51,7 +56,7 @@ function readWorkspace(): StoredWorkspace {
       ? saved.tierOverride
       : saved.tier === 'fl2va' || saved.tier === 'dedicated' ? saved.tier : null
     const base: StoredWorkspace = { ...defaults, ...saved, tierOverride }
-    return { ...base, model: base.model || defaults.model, encoder: base.encoder || defaults.encoder, vae: base.vae || defaults.vae, lora: base.lora || defaults.lora }
+    return { ...base, model: base.model || defaults.model, encoder: base.encoder || defaults.encoder, vae: base.vae || defaults.vae, lora: base.lora || defaults.lora, mmh3Model: typeof base.mmh3Model === 'string' ? base.mmh3Model : '' }
   }
   catch { return defaults }
 }
@@ -99,6 +104,7 @@ export function H3ImageWorkspace({
   const [encoder, setEncoder] = useState(initial.encoder)
   const [vae, setVae] = useState(initial.vae)
   const [lora, setLora] = useState(initial.lora)
+  const [mmh3Model, setMmh3Model] = useState(initial.mmh3Model)
   const [seed, setSeed] = useState(initial.seed)
   const [livePreview, setLivePreview] = useState(initial.livePreview)
   const [advancedOpen, setAdvancedOpen] = useState(false)
@@ -122,6 +128,17 @@ export function H3ImageWorkspace({
   const [mmh3Job, setMmh3Job] = useState<Mmh3ImageJob | null>(null)
   const mmh3Abort = useRef<AbortController | null>(null)
   const noteMmh3Failure = mmh3.noteFailure
+  // The picture models the engine itself named, straight from /v1/models on the
+  // engine health. An engine that did not answer leaves the list to the local
+  // mirror, which cannot vouch for the checkpoints and says so with a null.
+  const mmh3PictureModels = useMemo<Mmh3ImageModelHealth[]>(() => mmh3.engineHealth?.imageModels?.length
+    ? mmh3.engineHealth.imageModels
+    : MMH3_IMAGE_MODEL_FALLBACK.map((model) => ({ ...model, available: null, missing: [] })), [mmh3.engineHealth])
+  // The chosen model's defaults are what a request sends; a name neither the
+  // engine nor the mirror knows has none, and the engine refuses the name
+  // itself when such a request arrives.
+  const chosenMmh3Model = mmh3Model.trim()
+  const chosenModelDefaults = chosenMmh3Model ? mmh3ImageModelDefaults(chosenMmh3Model, mmh3PictureModels) : null
 
   const updateJob = useCallback((next: H3ImageJob | null) => {
     jobRef.current = next
@@ -139,8 +156,8 @@ export function H3ImageWorkspace({
   // listen to the shared event: otherwise it would silently steal the prompt
   // from Z-Image while staying hidden.
   useEffect(() => {
-    localStorage.setItem('minimax.h3image-workspace', JSON.stringify({ prompt, resolution, tierOverride, tier, model, encoder, vae, lora, seed, livePreview }))
-  }, [encoder, livePreview, lora, model, prompt, resolution, seed, tier, tierOverride, vae])
+    localStorage.setItem('minimax.h3image-workspace', JSON.stringify({ prompt, resolution, tierOverride, tier, model, encoder, vae, lora, mmh3Model, seed, livePreview }))
+  }, [encoder, livePreview, lora, mmh3Model, model, prompt, resolution, seed, tier, tierOverride, vae])
 
   useEffect(() => {
     if (!job) return
@@ -331,7 +348,10 @@ export function H3ImageWorkspace({
         const warning = await mmh3.prepareSubmit()
         if (warning) setMessage(warning)
         const [width, height] = resolution.split('x').map(Number)
-        const request = mmh3ImageRequest({ engine: mmh3.engine, prompt: prompt.trim(), width, height, steps: 6, seed })
+        // A chosen model names itself in the form with the steps it takes; a
+        // request that names none runs the engine's --image-model default and
+        // lets the server settle the per-model steps.
+        const request = mmh3ImageRequest({ engine: mmh3.engine, prompt: prompt.trim(), width, height, steps: chosenModelDefaults?.steps, seed, ...(chosenMmh3Model ? { model: chosenMmh3Model } : {}) })
         const submitted = await window.minimax.mmh3SubmitImage(request.baseUrl, request.fields, request.files)
         if (!submitted.id) throw new Error('mmh3 没有返回任务 ID。')
         setMmh3Job({ id: submitted.id, baseUrl: request.baseUrl, engineId: mmh3.engine.id, tier, prompt: prompt.trim(), resolution, width, height })
@@ -404,6 +424,15 @@ export function H3ImageWorkspace({
   const onMmh3 = mmh3.engine.kind === 'mmh3'
   const engineReady = onMmh3 ? mmh3.engineHealth?.state !== 'offline' : connected && available
   const generateDisabled = onMmh3 ? busy || !prompt.trim() || mmh3.engineHealth?.state === 'offline' : busy || !connected || !available || !prompt.trim()
+  const chosenModelHealth = mmh3PictureModels.find((model) => model.name === chosenMmh3Model)
+  const mmh3ModelNote = !onMmh3 ? ''
+    : !chosenMmh3Model
+      ? '不指定时运行引擎 --image-model 的默认模型，步数按该模型默认。'
+      : chosenModelHealth?.available === false
+        ? `mmh3 缺少 ${chosenModelHealth.missing.join('、')}，请先补齐模型文件。`
+        : chosenModelHealth
+          ? `${chosenModelHealth.name} 默认 ${chosenModelHealth.steps} 步 · ${chosenModelHealth.width}×${chosenModelHealth.height}${chosenModelHealth.edit ? ' · 可编辑参考图' : ''}。`
+          : '本地镜像不认识这个名称，引擎会拒绝未知模型。'
 
   return <div className="standard-page h3image-workspace">
     <div className="page-heading">
@@ -414,6 +443,7 @@ export function H3ImageWorkspace({
     <div className="zimage-workspace-grid">
       <section className="zimage-composer">
         <div className="field-group h3image-engine-status"><span className="field-label"><label>渲染引擎</label></span><EngineSelector engines={mmh3.engines} engineId={mmh3.engineId} health={mmh3.health} checking={mmh3.checking} onChange={mmh3.setEngineId} />{onMmh3 && <small className="field-help" role="status" aria-live="polite">mmh3 用自己的生图配方渲染，与 ComfyUI 的输出不等价；实时预览帧在 mmh3 上不可用。</small>}</div>
+        {onMmh3 && <div className="field-group"><div className="field-label"><label htmlFor="h3image-mmh3-model">图片模型</label></div><select id="h3image-mmh3-model" value={mmh3Model} disabled={busy} onChange={(event) => setMmh3Model(event.target.value)}><option value="">引擎默认（--image-model）</option>{mmh3PictureModels.map((model) => <option key={model.name} value={model.name}>{`${model.name} · ${model.steps} 步 · ${model.width}×${model.height}${model.edit ? ' · 可编辑参考图' : ''}${model.available === false ? ' · 缺模型文件' : ''}`}</option>)}{mmh3Model && !mmh3PictureModels.some((model) => model.name === mmh3Model) && <option value={mmh3Model}>{`${mmh3Model} · 未知模型`}</option>}</select><small className="field-help" role="status" aria-live="polite">{mmh3ModelNote}</small></div>}
         <div className="field-group h3image-engine-status"><span className="field-label"><label>模型来源</label></span><p className="field-help">{statusLine}</p>{(!tierOverride || available) && <button className="text-button" onClick={() => {
           setAdvancedOpen(true)
           document.getElementById('h3image-advanced')?.scrollIntoView({ behavior: 'smooth', block: 'start' })

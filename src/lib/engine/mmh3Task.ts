@@ -41,6 +41,9 @@ export type Mmh3VideoRequest = {
 export type Mmh3ImageRequest = {
   engine: EngineConfig
   prompt: string
+  /** The picture model the registry knows; unset means the server's
+   *  --image-model default runs. */
+  model?: string
   width?: number
   height?: number
   steps?: number
@@ -103,7 +106,7 @@ export function mmh3VideoRequest(request: Mmh3VideoRequest): Mmh3Request {
 /** The form a picture request sends. */
 export function mmh3ImageRequest(request: Mmh3ImageRequest): Mmh3Request {
   const fields: Record<string, string | number> = {
-    ...mmh3ImageFields({ width: request.width, height: request.height, steps: request.steps, seed: request.seed }),
+    ...mmh3ImageFields({ model: request.model, width: request.width, height: request.height, steps: request.steps, seed: request.seed }),
   }
   if (request.prompt.trim()) fields.prompt = request.prompt.trim()
   const files: Mmh3File[] = []

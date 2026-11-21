@@ -231,6 +231,7 @@ export function installBrowserMock() {
     mmh3ReleaseComfy: async () => ({ released: false, busy: false, error: '浏览器预览无法访问本机 ComfyUI 服务。' }),
     mmh3Interrupt: async () => ({ interrupted: false, job: null, error: '浏览器预览无法访问本机 mmh3 服务。' }),
     mmh3Recipes: async () => ({ recipes: [], error: '浏览器预览无法访问本机 mmh3 服务。' }),
+    mmh3Models: async () => ({ models: [], error: '浏览器预览无法访问本机 mmh3 服务。' }),
   }
   window.minimax = api
 }

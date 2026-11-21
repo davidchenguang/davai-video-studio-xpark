@@ -103,4 +103,5 @@ contextBridge.exposeInMainWorld('minimax', {
   mmh3ReleaseComfy: (comfyUrl: string) => ipcRenderer.invoke('mmh3:release-comfy', comfyUrl),
   mmh3Interrupt: (baseUrl: string, id: string) => ipcRenderer.invoke('mmh3:interrupt', baseUrl, id),
   mmh3Recipes: (baseUrl: string) => ipcRenderer.invoke('mmh3:recipes', baseUrl),
+  mmh3Models: (baseUrl: string) => ipcRenderer.invoke('mmh3:models', baseUrl),
 })

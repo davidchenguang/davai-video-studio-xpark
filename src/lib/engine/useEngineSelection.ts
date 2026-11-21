@@ -125,13 +125,18 @@ export function useEngineSelection(storageKey: string, settings: EngineSettingsL
       memory: null,
       error: error instanceof Error ? error.message : String(error),
     }))
+    // The picture models ride on the same health: /v1/models answers what the
+    // engine could run and which of those this machine holds, so the picker
+    // never needs a fetch of its own. An engine too old to serve the endpoint
+    // answers with nothing, which the health reads as "use the local mirror".
+    const models = await window.minimax.mmh3Models(engine.baseUrl).catch(() => null)
     // The fast tier runs on a second instance with its own weights; asking it
     // too is what tells the two apart in the status line.
     const fastBaseUrl = engine.fastBaseUrl?.trim()
     const fastStatus = fastBaseUrl
       ? await window.minimax.mmh3Status(fastBaseUrl).catch(() => null)
       : null
-    return mmh3EngineHealth(engine, status, Date.now(), fastStatus)
+    return mmh3EngineHealth(engine, status, Date.now(), fastStatus, models?.models?.length ? models.models : null)
   }, [options.comfyConnected, options.comfyDetail])
 
   // A silent pass refreshes the health map without the checking flag, so a

@@ -165,4 +165,53 @@ gate('S6 the tier-pairing notice describes the real pairing', () => {
   assert.ok(!/已回退到标准 \d+ 步/.test(app), 'no hardcoded step count remains in the component')
 })
 
+// S7: the picture models the engine offers ride on the health, each with
+// whether this machine holds its checkpoints — /v1/models populates the picker
+// and the per-model readiness, an offline engine never guesses, and the
+// wording of the status line itself is untouched by the models.
+gate('S7 per-model readiness rides on the engine health', () => {
+  const models = [
+    {
+      name: 'h3-image', kind: 't2i', steps: 6, width: 2048, height: 2048, edit: true,
+      resolutions: { min_area: 4194304, max_area: 16777216, multiple: 32 },
+      files: { dit: 'image/minimax_h3_image_int8.safetensors', text_encoder: 'text_encoders/qwen_3_4b.safetensors', vae: 'vae/ae_image.safetensors' },
+      filesPresent: { dit: true, text_encoder: true, vae: true },
+    },
+    {
+      name: 'z-image-turbo', kind: 't2i', steps: 8, width: 1024, height: 1024, edit: false,
+      resolutions: { min_area: 262144, max_area: 4194304, multiple: 16 },
+      files: { dit: 'diffusion_models/z_image_turbo_int8_convrot.safetensors', text_encoder: 'text_encoders/qwen_3_4b.safetensors', vae: 'vae/ae.safetensors' },
+      filesPresent: { dit: false, text_encoder: true, vae: true },
+    },
+  ]
+  const health = mmh3EngineHealth(engine, status(), Date.now(), null, models)
+  // The loader realm hands back objects with a different prototype, so the
+  // strict comparison reads them through JSON, the same as the routing suite.
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(health.imageModels.map((model) => [model.name, model.available, model.missing]))),
+    [
+      ['h3-image', true, []],
+      ['z-image-turbo', false, ['diffusion_models/z_image_turbo_int8_convrot.safetensors']],
+    ],
+    'each model is ready or names the checkpoints it lacks',
+  )
+  assert.equal(health.state, 'ready', 'a missing picture checkpoint does not break the engine status')
+
+  // A server without a models directory says nothing about presence, and the
+  // health must not turn that silence into a guess.
+  const unvouched = mmh3EngineHealth(engine, status(), Date.now(), null, models.map((model) => ({ ...model, filesPresent: null })))
+  assert.equal(unvouched.imageModels[1].available, null, 'an unvouched model stays unknown')
+  assert.equal(unvouched.imageModels[1].missing.length, 0, 'an unvouched model names no missing file')
+
+  // An engine that did not answer /v1/models keeps the picker on the local
+  // mirror: the health carries no models of its own.
+  assert.equal(mmh3EngineHealth(engine, status(), Date.now(), null, null).imageModels, undefined, 'no models answer, no models on the health')
+  assert.equal(mmh3EngineHealth(engine, status(), Date.now(), null, []).imageModels, undefined, 'an empty models answer reads as no answer')
+
+  // An offline engine is offline; it never lists models it cannot vouch for.
+  const offline = mmh3EngineHealth(engine, status({ reachable: false, error: 'connect ECONNREFUSED' }), Date.now(), null, models)
+  assert.equal(offline.state, 'offline')
+  assert.equal(offline.imageModels, undefined, 'an offline engine carries no models')
+})
+
 console.log('engine status tests passed')

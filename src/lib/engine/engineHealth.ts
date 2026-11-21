@@ -4,10 +4,25 @@
 // selector greys out what cannot run and says why, so the user is never left
 // guessing between a wrong setting and a stopped service.
 
-import type { Mmh3Status } from '../../types'
+import type { Mmh3ImageModel, Mmh3Status } from '../../types'
 import type { EngineConfig } from './engines'
 
 export type EngineHealthState = 'ready' | 'busy' | 'models-missing' | 'offline'
+
+/** One picture model the engine offers, with whether this machine holds its
+ *  checkpoints — the picker lists these, the same way the status row lists the
+ *  engine itself. */
+export type Mmh3ImageModelHealth = {
+  name: string
+  steps: number
+  width: number
+  height: number
+  edit: boolean
+  /** null = the engine could not say whether the checkpoints are present. */
+  available: boolean | null
+  /** The checkpoint files the engine said its models directory lacks. */
+  missing: string[]
+}
 
 export type EngineHealth = {
   engineId: string
@@ -17,6 +32,9 @@ export type EngineHealth = {
   detail: string
   /** The model files the engine said it was missing. */
   missing: string[]
+  /** The picture models the engine named, each with its own readiness; absent
+   *  when the engine did not answer /v1/models, so the local mirror decides. */
+  imageModels?: Mmh3ImageModelHealth[]
   /** The weights the instance actually loaded, for the "what am I really running" line. */
   weights?: Mmh3Status['weights']
   /** The weights the fast (second) instance actually loaded — the two instances hold different ones. */
@@ -71,8 +89,41 @@ function weightLine(status: Mmh3Status): string | null {
   return `实际权重：${dit.file}${fingerprint(dit)}${adapters}（实例口径指纹，非完整性校验）`
 }
 
-/** The mmh3 engine: what its own status endpoint says. */
-export function mmh3EngineHealth(engine: EngineConfig, status: Mmh3Status | null, checkedAt = Date.now(), fastStatus?: Mmh3Status | null): EngineHealth {
+/** What /v1/models said about the picture models, in the health's own words:
+ *  each model with its defaults and whether every checkpoint of it is in the
+ *  models directory. A server without a models directory vouches for nothing,
+ *  and that silence stays null instead of becoming a guess. */
+function imageModelHealth(models: Mmh3ImageModel[]): Mmh3ImageModelHealth[] {
+  return models.map((model) => {
+    const present = model.filesPresent
+    const missing = present
+      ? (Object.entries(present) as Array<[keyof Mmh3ImageModel['files'], boolean]>)
+        .filter(([, there]) => !there)
+        .map(([kind]) => model.files[kind])
+        .filter(Boolean)
+      : []
+    return {
+      name: model.name,
+      steps: model.steps,
+      width: model.width,
+      height: model.height,
+      edit: model.edit,
+      available: present ? missing.length === 0 : null,
+      missing,
+    }
+  })
+}
+
+/** The mmh3 engine: what its own status endpoint says. The picture models it
+ *  could run ride along when /v1/models answered; an engine that did not
+ *  answer carries none, and the picker then falls back to the local mirror. */
+export function mmh3EngineHealth(
+  engine: EngineConfig,
+  status: Mmh3Status | null,
+  checkedAt = Date.now(),
+  fastStatus?: Mmh3Status | null,
+  models?: Mmh3ImageModel[] | null,
+): EngineHealth {
   if (!status || !status.reachable) {
     const reason = status?.error?.trim()
     return {
@@ -114,6 +165,7 @@ export function mmh3EngineHealth(engine: EngineConfig, status: Mmh3Status | null
         ? `mmh3 服务可达，队列中还有 ${status.queued} 个任务。${residentNote}${fastNote}`
         : `mmh3 服务可达，${residentNote}${fastNote}`,
     missing: [],
+    ...(models?.length ? { imageModels: imageModelHealth(models) } : {}),
     weights: status.weights,
     fastWeights: fastStatus?.reachable ? fastStatus.weights : undefined,
     checkedAt,

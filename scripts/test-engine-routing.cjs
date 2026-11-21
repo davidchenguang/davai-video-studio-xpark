@@ -57,10 +57,10 @@ const MMH3_VIDEO_OPTIONS = [
   'keyframe', 'frame-index',
 ]
 const MMH3_IMAGE_OPTIONS = [
-  'prompt', 'prompt-file', 'reference', 'width', 'height', 'min-generation-area',
-  'seed', 'attention-precision', 'attention', 'sparse-tau', 'sparse-start',
-  'draft-steps', 'latent-upscaler', 'renoise-sigma', 'steps', 'shift', 'patch',
-  'lora', 'lora-strength', 'lora-mode',
+  'model', 'prompt', 'prompt-file', 'reference', 'width', 'height',
+  'min-generation-area', 'seed', 'attention-precision', 'attention', 'sparse-tau',
+  'sparse-start', 'draft-steps', 'latent-upscaler', 'renoise-sigma', 'steps', 'shift',
+  'patch', 'lora', 'lora-strength', 'lora-mode',
 ]
 const MMH3_MACHINE_OPTIONS = [
   'models', 'dit', 'text-encoder', 'video-vae', 'audio-vae', 'devices',
@@ -114,6 +114,7 @@ const MMH3_BRIDGE = {
   'mmh3:release-comfy': 'mmh3ReleaseComfy',
   'mmh3:interrupt': 'mmh3Interrupt',
   'mmh3:recipes': 'mmh3Recipes',
+  'mmh3:models': 'mmh3Models',
 }
 
 // The mmh3 channels the app had before the interrupt and recipe endpoints
@@ -185,6 +186,11 @@ gate('G4', 'The three H3 dispatch points branch on the engine', () => {
   assert.match(image, /mmh3ImageRequest\(/, 'The image workspace builds an mmh3 request')
   assert.match(image, /mmh3SubmitImage\(/, 'The image workspace submits to mmh3')
   assert.match(image, /submitPrompt\(/, 'The image workspace still submits to ComfyUI')
+  // The mmh3 route offers the engine's picture models: the picker reads the
+  // per-model readiness the engine health carries, and the submit names the
+  // chosen model so the server runs it instead of its default.
+  assert.match(image, /mmh3ImageModelDefaults\(/, 'The image workspace resolves a chosen model against the engine answer and the mirror')
+  assert.match(image, /mmh3Model/, 'The image workspace remembers the chosen mmh3 model')
 })
 
 gate('G5', 'The mmh3 recipes keep the fields the server accepts', () => {
@@ -242,9 +248,39 @@ gate('G5', 'The mmh3 recipes keep the fields the server accepts', () => {
   assert.deepEqual(
     plain(mmh3ImageFields({ width: 1024, height: 768, steps: 6, seed: 7 })),
     { width: 1024, height: 768, steps: 6, seed: 7 },
-    'A picture sends its size, its steps and its seed',
+    'A picture sends the size, steps and seed it was given',
   )
-  assert.deepEqual(plain(mmh3ImageFields({})), { steps: 6 }, 'A picture without a size still sends its steps')
+  // A picture names its model when one is chosen, and its steps only when
+  // something said them: a request that names no model runs the server's
+  // --image-model default, and the server's own per-model steps are then the
+  // ones that should apply — not a number the client made up.
+  assert.deepEqual(
+    plain(mmh3ImageFields({ model: 'z-image-turbo', width: 1024, height: 1024, steps: 8, seed: 7 })),
+    { model: 'z-image-turbo', width: 1024, height: 1024, steps: 8, seed: 7 },
+    'A chosen mmh3 model rides along in the form fields',
+  )
+  assert.deepEqual(plain(mmh3ImageFields({})), {}, 'A picture without a model names none and keeps the server defaults')
+
+  // The picture models of the registry, mirrored for an engine that cannot be
+  // asked: /v1/models owns the live list, the mirror only fills an offline
+  // picker, the same arrangement the recipe table above has with /v1/recipes.
+  const { MMH3_IMAGE_MODEL_FALLBACK, mmh3ImageModelDefaults } = loadModule('src/lib/engine/mmh3Recipe.ts')
+  assert.deepEqual(
+    plain(MMH3_IMAGE_MODEL_FALLBACK.find((model) => model.name === 'z-image-turbo')),
+    { name: 'z-image-turbo', steps: 8, width: 1024, height: 1024, edit: false },
+    'The mirror carries Z-Image-Turbo with the registry defaults',
+  )
+  assert.deepEqual(
+    plain(MMH3_IMAGE_MODEL_FALLBACK.find((model) => model.name === 'h3-image')),
+    { name: 'h3-image', steps: 6, width: 2048, height: 2048, edit: true },
+    'The mirror carries H3-Image with the registry defaults',
+  )
+  assert.equal(mmh3ImageModelDefaults('z-image-turbo', []).steps, 8, 'The mirror answers for an engine that did not')
+  assert.equal(
+    mmh3ImageModelDefaults('h3-image', [{ name: 'h3-image', steps: 6, width: 2048, height: 2048, edit: true }]).steps, 6,
+    "The engine's own answer settles the defaults",
+  )
+  assert.equal(mmh3ImageModelDefaults('nope', []), null, 'A name neither side knows has no defaults')
 
   // Every field the app sends has to be a field the server knows, and no
   // request may set one of the machine options.
@@ -276,6 +312,16 @@ gate('G5', 'The mmh3 recipes keep the fields the server accepts', () => {
     assert.ok(MMH3_IMAGE_OPTIONS.includes(name), `A picture request sends "${name}", which the mmh3 server does not accept`)
   }
   assert.equal(picture.fields.seed, undefined, 'A picture without a seed sends none')
+  assert.equal(picture.fields.model, undefined, 'A request without a chosen model names none and runs the engine default')
+  assert.equal(picture.fields.steps, undefined, 'A request without a chosen model lets the server default the steps per model')
+
+  // A chosen model goes into the form fields with the steps that model takes.
+  const zPicture = mmh3ImageRequest({ engine, prompt: 'a wave', width: 1024, height: 1024, model: 'z-image-turbo', steps: 8, seed: 11 })
+  for (const name of Object.keys(zPicture.fields)) {
+    assert.ok(MMH3_IMAGE_OPTIONS.includes(name), `A picture request sends "${name}", which the mmh3 server does not accept`)
+  }
+  assert.equal(zPicture.fields.model, 'z-image-turbo', 'The chosen mmh3 model goes into the form fields')
+  assert.equal(zPicture.fields.steps, 8, "The chosen model's steps ride along")
 
   // The files a request uploads are the ones the server reads as files.
   const withFiles = mmh3VideoRequest({ engine, recipe: 'off', prompt: 'a wave', firstFrame: '/tmp/first.png', lastFrame: '/tmp/last.png', referenceImages: ['/tmp/ref.png'], referenceVideos: ['/tmp/ref.mp4'], referenceAudios: ['/tmp/ref.wav'] })
@@ -370,7 +416,7 @@ gate('G7', 'The mmh3 channels only grow', () => {
 })
 
 gate('G8', 'The engine job states are read as the engine states them', () => {
-  const { parseJob, parseWeights } = loadModule('electron/mmh3Api.ts')
+  const { parseJob, parseWeights, parseImageModels } = loadModule('electron/mmh3Api.ts')
   for (const state of ['queued', 'running', 'cancelling', 'cancelled', 'done', 'failed']) {
     assert.equal(parseJob({ id: 'x', state }).state, state, `The ${state} state survives the parse`)
   }
@@ -391,6 +437,37 @@ gate('G8', 'The engine job states are read as the engine states them', () => {
   assert.equal(weights[1].adapters[0].file, 'lora.safetensors', 'The adapter of the dit is read')
   assert.equal(weights[1].adapters[0].mode, 'adapter', 'The adapter mode is read')
   assert.equal(parseWeights(null), null, 'A status without weights stays empty')
+
+  // The picture models of /v1/models, exactly as the server's registry states
+  // them: the member is named `name` there (the same string the recipes answer
+  // carries as `id` and a form names as `model`), and `files_present` is only
+  // there when the server had a models directory to check against.
+  const registry = parseImageModels({
+    object: 'list',
+    data: [
+      {
+        name: 'z-image-turbo', kind: 't2i', steps: 8, width: 1024, height: 1024, edit: false,
+        resolutions: { min_area: 262144, max_area: 4194304, multiple: 16 },
+        files: { dit: 'diffusion_models/z_image_turbo_int8_convrot.safetensors', text_encoder: 'text_encoders/qwen_3_4b.safetensors', vae: 'vae/ae.safetensors' },
+        files_present: { dit: true, text_encoder: true, vae: true },
+      },
+      {
+        name: 'h3-image', kind: 't2i', steps: 6, width: 2048, height: 2048, edit: true,
+        resolutions: { min_area: 4194304, max_area: 16777216, multiple: 32 },
+        files: { dit: 'image/minimax_h3_image_int8.safetensors', text_encoder: 'text_encoders/qwen_3_4b.safetensors', vae: 'vae/ae_image.safetensors' },
+      },
+    ],
+  })
+  assert.equal(registry.length, 2, 'Both picture models are read')
+  assert.deepEqual(plain(registry[0]), {
+    name: 'z-image-turbo', kind: 't2i', steps: 8, width: 1024, height: 1024, edit: false,
+    resolutions: { min_area: 262144, max_area: 4194304, multiple: 16 },
+    files: { dit: 'diffusion_models/z_image_turbo_int8_convrot.safetensors', text_encoder: 'text_encoders/qwen_3_4b.safetensors', vae: 'vae/ae.safetensors' },
+    filesPresent: { dit: true, text_encoder: true, vae: true },
+  }, 'Z-Image-Turbo is read with its presence')
+  assert.equal(registry[1].filesPresent, null, 'A server without a models directory does not vouch for files')
+  assert.deepEqual(plain(parseImageModels(null)), [], 'An answer without a list stays empty')
+  assert.deepEqual(parseImageModels({ object: 'list', data: [{ name: 'h3-image' }] })[0].steps, 0, 'A member without its steps reads as zero rather than a crash')
 })
 
 let failed = 0

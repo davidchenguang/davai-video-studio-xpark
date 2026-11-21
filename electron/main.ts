@@ -11,7 +11,7 @@ import { buildPromptCompletionRequest } from './promptCompletion.js'
 import { lmStudioEndpoint, parseLmStudioModels } from './lmStudioApi.js'
 import { readLlmStream, type LlmStreamUpdate } from './llmStream.js'
 import { mergeModelInventory, MODEL_KINDS, type ModelFile, type ModelKind } from './modelInventory.js'
-import { mmh3Delete, mmh3Download, mmh3Interrupt, mmh3Job, mmh3List, mmh3Recipes, mmh3Status, mmh3Submit, mmh3SubmitImage, releaseComfyMemory, type Mmh3FileField, type Mmh3FieldValue, type Mmh3RepeatField } from './mmh3Api.js'
+import { mmh3Delete, mmh3Download, mmh3Interrupt, mmh3Job, mmh3List, mmh3Models, mmh3Recipes, mmh3Status, mmh3Submit, mmh3SubmitImage, releaseComfyMemory, type Mmh3FileField, type Mmh3FieldValue, type Mmh3RepeatField } from './mmh3Api.js'
 import { normalizeEngines as defaultEngines, type EngineConfig } from './engineSettings.js'
 import { basename, dirname, extname, isAbsolute, join, normalize, relative, resolve, sep } from 'node:path'
 import { createHash, randomUUID } from 'node:crypto'
@@ -1515,6 +1515,7 @@ app.whenReady().then(async () => {
   ipcMain.handle('mmh3:release-comfy', async (_event, comfyUrl: string) => releaseComfyMemory(comfyUrl))
   ipcMain.handle('mmh3:interrupt', async (_event, baseUrl: string, id: string) => mmh3Interrupt(baseUrl, id))
   ipcMain.handle('mmh3:recipes', async (_event, baseUrl: string) => mmh3Recipes(baseUrl))
+  ipcMain.handle('mmh3:models', async (_event, baseUrl: string) => mmh3Models(baseUrl))
   ipcMain.handle('outputs:resolve', async (_event, outputDirectory: string, file: { filename?: unknown; subfolder?: unknown; type?: unknown }) => {
     const settings = await loadSettings()
     if (!await trustedComfyOutputDirectory(settings, outputDirectory)) return null

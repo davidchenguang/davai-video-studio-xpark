@@ -202,12 +202,46 @@ export function mmh3TierCanvas(tier: Mmh3RecipeId): { width: number; height: num
   return null
 }
 
-/** The fields an image request sends to mmh3. */
-export function mmh3ImageFields(options: { width?: number; height?: number; steps?: number; seed?: number }) {
+/** The defaults one picture model of the mmh3 registry takes. */
+export type Mmh3ImageModelDefaults = {
+  name: string
+  steps: number
+  width: number
+  height: number
+  edit: boolean
+}
+
+/** The picture models the mmh3 registry holds, mirrored for an engine that
+ *  cannot be asked (or one too old to serve /v1/models): the server's own
+ *  answer owns the live list, this table only fills an offline picker — the
+ *  same arrangement the recipe table above has with /v1/recipes. Each name is
+ *  the one the server's recipes answer carries as `id` and a picture form
+ *  names in its `model` field. */
+export const MMH3_IMAGE_MODEL_FALLBACK: Mmh3ImageModelDefaults[] = [
+  { name: 'h3-image', steps: 6, width: 2048, height: 2048, edit: true },
+  { name: 'z-image-turbo', steps: 8, width: 1024, height: 1024, edit: false },
+]
+
+/** The defaults of one named picture model: the engine's own answer when it
+ *  listed the name, the local mirror for a name it did not (or could not be
+ *  asked about), and null when neither side knows the name — a request naming
+ *  it would be refused by the engine, so the caller should not pretend. */
+export function mmh3ImageModelDefaults(name: string, models: readonly Mmh3ImageModelDefaults[]): Mmh3ImageModelDefaults | null {
+  return models.find((model) => model.name === name)
+    ?? MMH3_IMAGE_MODEL_FALLBACK.find((model) => model.name === name)
+    ?? null
+}
+
+/** The fields an image request sends to mmh3. The model goes in only when the
+ *  request names one — a request without it runs the server's --image-model
+ *  default — and the steps go in only when something said them, so the
+ *  server's own per-model default is what a nameless request runs with. */
+export function mmh3ImageFields(options: { model?: string; width?: number; height?: number; steps?: number; seed?: number }) {
   const fields: Record<string, Mmh3FieldValue> = {}
+  if (options.model) fields.model = options.model
   if (options.width) fields.width = Math.round(options.width)
   if (options.height) fields.height = Math.round(options.height)
-  fields.steps = Math.max(1, Math.round(Number(options.steps) || 6))
+  if (options.steps !== undefined) fields.steps = Math.max(1, Math.round(Number(options.steps) || 1))
   if (options.seed !== undefined) fields.seed = Math.round(options.seed)
   return fields
 }

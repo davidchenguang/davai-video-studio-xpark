@@ -653,6 +653,24 @@ export type Mmh3Status = {
   error?: string
 }
 
+/** One picture model of the engine's registry, as GET /v1/models states it. The
+ *  member is named `name` there — the same string the recipes answer carries as
+ *  `id` and a generation form names in its `model` field. */
+export type Mmh3ImageModel = {
+  name: string
+  kind: string
+  steps: number
+  width: number
+  height: number
+  /** True when the model edits the reference pictures a request carries. */
+  edit: boolean
+  /** The canvas bounds the engine holds --width/--height to. */
+  resolutions: { min_area: number; max_area: number; multiple: number }
+  files: { dit: string; text_encoder: string; vae: string }
+  /** null when the server was given no models directory to check against. */
+  filesPresent: { dit: boolean; text_encoder: boolean; vae: boolean } | null
+}
+
 /** A file the request uploads, named by the field it goes into. */
 export type Mmh3File = { field: string; path: string }
 /** A text field the server reads as a list: each entry appends one value under
@@ -739,4 +757,5 @@ export type DesktopApi = {
   mmh3ReleaseComfy(comfyUrl: string): Promise<Mmh3ReleaseResult>
   mmh3Interrupt(baseUrl: string, id: string): Promise<{ interrupted: boolean; job: Mmh3Job | null; error?: string }>
   mmh3Recipes(baseUrl: string): Promise<{ recipes: Mmh3Recipe[]; error?: string }>
+  mmh3Models(baseUrl: string): Promise<{ models: Mmh3ImageModel[]; error?: string }>
 }
