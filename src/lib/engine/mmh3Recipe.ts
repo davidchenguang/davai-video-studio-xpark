@@ -209,6 +209,8 @@ export type Mmh3ImageModelDefaults = {
   width: number
   height: number
   edit: boolean
+  /** The canvas bounds the registry holds a picture of this model to. */
+  resolutions: { min_area: number; max_area: number; multiple: number }
 }
 
 /** The picture models the mmh3 registry holds, mirrored for an engine that
@@ -218,8 +220,8 @@ export type Mmh3ImageModelDefaults = {
  *  the one the server's recipes answer carries as `id` and a picture form
  *  names in its `model` field. */
 export const MMH3_IMAGE_MODEL_FALLBACK: Mmh3ImageModelDefaults[] = [
-  { name: 'h3-image', steps: 6, width: 2048, height: 2048, edit: true },
-  { name: 'z-image-turbo', steps: 8, width: 1024, height: 1024, edit: false },
+  { name: 'h3-image', steps: 6, width: 2048, height: 2048, edit: true, resolutions: { min_area: 4_194_304, max_area: 16_777_216, multiple: 32 } },
+  { name: 'z-image-turbo', steps: 8, width: 1024, height: 1024, edit: false, resolutions: { min_area: 262_144, max_area: 4_194_304, multiple: 16 } },
 ]
 
 /** The defaults of one named picture model: the engine's own answer when it
@@ -230,6 +232,26 @@ export function mmh3ImageModelDefaults(name: string, models: readonly Mmh3ImageM
   return models.find((model) => model.name === name)
     ?? MMH3_IMAGE_MODEL_FALLBACK.find((model) => model.name === name)
     ?? null
+}
+
+/**
+ * The one line the picker shows when a canvas sits outside a picture model's
+ * registered bounds, or null when it fits. This is a warning, not a gate: the
+ * engine stays the authority — it rounds or scales an out-of-bounds canvas by
+ * the model's own rules (h3-image rounds to 32 and scales up to its area,
+ * z-image-turbo takes sides of 16), so the picture may not land at the chosen
+ * size, and a request the engine truly cannot take it refuses with its own
+ * error, which the workspace already surfaces.
+ */
+export function mmh3ImageCanvasNotice(model: Pick<Mmh3ImageModelDefaults, 'name' | 'resolutions'>, width: number, height: number): string | null {
+  const bounds = model.resolutions
+  const side = (value: number) => Math.max(1, Math.round(value))
+  const fits = side(width) * side(height) >= bounds.min_area
+    && side(width) * side(height) <= bounds.max_area
+    && side(width) % bounds.multiple === 0
+    && side(height) % bounds.multiple === 0
+  if (fits) return null
+  return `${model.name} 的画幅范围是 ${bounds.min_area}–${bounds.max_area} 像素面积、边长为 ${bounds.multiple} 的倍数；当前 ${side(width)}×${side(height)} 超出范围，引擎会按该模型自己的规则取整或缩放，成图可能与所选画幅不同。`
 }
 
 /** The fields an image request sends to mmh3. The model goes in only when the

@@ -18,6 +18,9 @@ export type Mmh3ImageModelHealth = {
   width: number
   height: number
   edit: boolean
+  /** The canvas bounds the engine holds --width/--height to, for the picker's
+   *  out-of-range warning. */
+  resolutions: Mmh3ImageModel['resolutions']
   /** null = the engine could not say whether the checkpoints are present. */
   available: boolean | null
   /** The checkpoint files the engine said its models directory lacks. */
@@ -108,6 +111,7 @@ function imageModelHealth(models: Mmh3ImageModel[]): Mmh3ImageModelHealth[] {
       width: model.width,
       height: model.height,
       edit: model.edit,
+      resolutions: model.resolutions,
       available: present ? missing.length === 0 : null,
       missing,
     }

@@ -72,7 +72,10 @@ export type Mmh3Status = {
 
 /** One picture model of the engine's registry, as GET /v1/models states it. The
  *  member is named `name` there — the same string the recipes answer carries as
- *  `id` and a generation form names in its `model` field. */
+ *  `id` and a generation form names in its `model` field.
+ *
+ *  This type is twinned by hand with `Mmh3ImageModel` in `src/types.ts` (the
+ *  renderer's copy of every electron type) — change both together. */
 export type Mmh3ImageModel = {
   name: string
   kind: string

@@ -47,6 +47,10 @@ export const MMH3_SUBMIT_STAGES = {
   reach: '正在确认 mmh3 服务可达…',
 } as const
 
+/** The last /v1/models error said out loud, so the quiet recheck does not
+ *  repeat the same fallback note every fifteen seconds. */
+let lastMmh3ModelsError = ''
+
 /**
  * The remembered choice. The id alone is enough to find the engine again, but
  * the first frame after a restart arrives before the settings do — so the kind
@@ -129,7 +133,14 @@ export function useEngineSelection(storageKey: string, settings: EngineSettingsL
     // engine could run and which of those this machine holds, so the picker
     // never needs a fetch of its own. An engine too old to serve the endpoint
     // answers with nothing, which the health reads as "use the local mirror".
+    // The discarded error is the only trace of that fallback, so it goes to the
+    // console the way the GPU routing diagnostics do, once per distinct text —
+    // the quiet 15-second recheck would otherwise repeat it forever.
     const models = await window.minimax.mmh3Models(engine.baseUrl).catch(() => null)
+    if (models?.error && models.error !== lastMmh3ModelsError) {
+      lastMmh3ModelsError = models.error
+      console.info('[mmh3 Models] /v1/models 未应答，图片模型按本地镜像显示。', models.error)
+    }
     // The fast tier runs on a second instance with its own weights; asking it
     // too is what tells the two apart in the status line.
     const fastBaseUrl = engine.fastBaseUrl?.trim()

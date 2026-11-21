@@ -191,6 +191,7 @@ gate('G4', 'The three H3 dispatch points branch on the engine', () => {
   // chosen model so the server runs it instead of its default.
   assert.match(image, /mmh3ImageModelDefaults\(/, 'The image workspace resolves a chosen model against the engine answer and the mirror')
   assert.match(image, /mmh3Model/, 'The image workspace remembers the chosen mmh3 model')
+  assert.match(image, /mmh3ImageCanvasNotice\(/, 'The image workspace warns when the canvas sits outside the chosen model bounds')
 })
 
 gate('G5', 'The mmh3 recipes keep the fields the server accepts', () => {
@@ -264,23 +265,34 @@ gate('G5', 'The mmh3 recipes keep the fields the server accepts', () => {
   // The picture models of the registry, mirrored for an engine that cannot be
   // asked: /v1/models owns the live list, the mirror only fills an offline
   // picker, the same arrangement the recipe table above has with /v1/recipes.
-  const { MMH3_IMAGE_MODEL_FALLBACK, mmh3ImageModelDefaults } = loadModule('src/lib/engine/mmh3Recipe.ts')
+  const { MMH3_IMAGE_MODEL_FALLBACK, mmh3ImageModelDefaults, mmh3ImageCanvasNotice } = loadModule('src/lib/engine/mmh3Recipe.ts')
   assert.deepEqual(
     plain(MMH3_IMAGE_MODEL_FALLBACK.find((model) => model.name === 'z-image-turbo')),
-    { name: 'z-image-turbo', steps: 8, width: 1024, height: 1024, edit: false },
-    'The mirror carries Z-Image-Turbo with the registry defaults',
+    { name: 'z-image-turbo', steps: 8, width: 1024, height: 1024, edit: false, resolutions: { min_area: 262144, max_area: 4194304, multiple: 16 } },
+    'The mirror carries Z-Image-Turbo with the registry defaults and bounds',
   )
   assert.deepEqual(
     plain(MMH3_IMAGE_MODEL_FALLBACK.find((model) => model.name === 'h3-image')),
-    { name: 'h3-image', steps: 6, width: 2048, height: 2048, edit: true },
-    'The mirror carries H3-Image with the registry defaults',
+    { name: 'h3-image', steps: 6, width: 2048, height: 2048, edit: true, resolutions: { min_area: 4194304, max_area: 16777216, multiple: 32 } },
+    'The mirror carries H3-Image with the registry defaults and bounds',
   )
   assert.equal(mmh3ImageModelDefaults('z-image-turbo', []).steps, 8, 'The mirror answers for an engine that did not')
   assert.equal(
-    mmh3ImageModelDefaults('h3-image', [{ name: 'h3-image', steps: 6, width: 2048, height: 2048, edit: true }]).steps, 6,
+    mmh3ImageModelDefaults('h3-image', [{ name: 'h3-image', steps: 6, width: 2048, height: 2048, edit: true, resolutions: { min_area: 4194304, max_area: 16777216, multiple: 32 } }]).steps, 6,
     "The engine's own answer settles the defaults",
   )
   assert.equal(mmh3ImageModelDefaults('nope', []), null, 'A name neither side knows has no defaults')
+
+  // The out-of-bounds warning is a warning, not a gate: a canvas the model
+  // takes says nothing, and one outside its bounds names the model, the bounds
+  // and the fact that the engine, not the app, decides what happens next.
+  const zImageTurbo = MMH3_IMAGE_MODEL_FALLBACK.find((model) => model.name === 'z-image-turbo')
+  const h3Image = MMH3_IMAGE_MODEL_FALLBACK.find((model) => model.name === 'h3-image')
+  assert.equal(mmh3ImageCanvasNotice(zImageTurbo, 1024, 576), null, 'A canvas inside the bounds warns nobody')
+  assert.ok(mmh3ImageCanvasNotice(zImageTurbo, 1023, 1024)?.includes('16'), 'A side off the pixel grid names the grid it missed')
+  const belowMinimum = mmh3ImageCanvasNotice(h3Image, 1344, 768)
+  assert.ok(belowMinimum?.includes('h3-image') && belowMinimum?.includes('超出范围'), 'The default workspace canvas is below H3-Image\'s minimum and says so')
+  assert.ok(!belowMinimum?.includes('拒绝'), 'The warning does not claim a refusal the engine does not make')
 
   // Every field the app sends has to be a field the server knows, and no
   // request may set one of the machine options.

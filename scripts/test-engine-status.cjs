@@ -197,6 +197,13 @@ gate('S7 per-model readiness rides on the engine health', () => {
   )
   assert.equal(health.state, 'ready', 'a missing picture checkpoint does not break the engine status')
 
+  // The bounds ride with each model, so the picker can warn without asking again.
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(health.imageModels[1].resolutions)),
+    { min_area: 262144, max_area: 4194304, multiple: 16 },
+    "Z-Image-Turbo's canvas bounds ride on the health",
+  )
+
   // A server without a models directory says nothing about presence, and the
   // health must not turn that silence into a guess.
   const unvouched = mmh3EngineHealth(engine, status(), Date.now(), null, models.map((model) => ({ ...model, filesPresent: null })))

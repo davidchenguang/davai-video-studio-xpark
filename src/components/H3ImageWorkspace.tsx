@@ -13,7 +13,7 @@ import type { GenerationJob, MediaFile, WorkflowGpuRouting } from '../types'
 import { useLivePreview, type LiveProgress } from '../lib/useLivePreview'
 import { useEngineSelection } from '../lib/engine/useEngineSelection'
 import { mmh3ImageRequest, mmh3OutputName, waitForMmh3Task } from '../lib/engine/mmh3Task'
-import { MMH3_IMAGE_MODEL_FALLBACK, mmh3ImageModelDefaults } from '../lib/engine/mmh3Recipe'
+import { MMH3_IMAGE_MODEL_FALLBACK, mmh3ImageCanvasNotice, mmh3ImageModelDefaults } from '../lib/engine/mmh3Recipe'
 import type { Mmh3ImageModelHealth } from '../lib/engine/engineHealth'
 import type { EngineConfig } from '../lib/engine/engines'
 import { EngineSelector } from './EngineSelector'
@@ -425,14 +425,26 @@ export function H3ImageWorkspace({
   const engineReady = onMmh3 ? mmh3.engineHealth?.state !== 'offline' : connected && available
   const generateDisabled = onMmh3 ? busy || !prompt.trim() || mmh3.engineHealth?.state === 'offline' : busy || !connected || !available || !prompt.trim()
   const chosenModelHealth = mmh3PictureModels.find((model) => model.name === chosenMmh3Model)
+  // A canvas outside the chosen model's registered bounds is a warning, not a
+  // gate: the engine stays the authority and rounds or scales what it takes.
+  const [canvasWidth, canvasHeight] = resolution.split('x').map(Number)
+  const canvasNotice = chosenModelHealth && Number.isFinite(canvasWidth) && Number.isFinite(canvasHeight)
+    ? mmh3ImageCanvasNotice(chosenModelHealth, canvasWidth, canvasHeight)
+    : null
+  // Who failed to name a persisted model decides the wording: the engine that
+  // answered with a list this name is not in, or the local mirror standing in
+  // for an engine that said nothing at all.
+  const engineListedModels = Boolean(mmh3.engineHealth?.imageModels?.length)
   const mmh3ModelNote = !onMmh3 ? ''
     : !chosenMmh3Model
       ? '不指定时运行引擎 --image-model 的默认模型，步数按该模型默认。'
       : chosenModelHealth?.available === false
-        ? `mmh3 缺少 ${chosenModelHealth.missing.join('、')}，请先补齐模型文件。`
+        ? `mmh3 缺少 ${chosenModelHealth.missing.join('、')}，请先补齐模型文件。${canvasNotice ?? ''}`
         : chosenModelHealth
-          ? `${chosenModelHealth.name} 默认 ${chosenModelHealth.steps} 步 · ${chosenModelHealth.width}×${chosenModelHealth.height}${chosenModelHealth.edit ? ' · 可编辑参考图' : ''}。`
-          : '本地镜像不认识这个名称，引擎会拒绝未知模型。'
+          ? `${chosenModelHealth.name} 默认 ${chosenModelHealth.steps} 步 · ${chosenModelHealth.width}×${chosenModelHealth.height}${chosenModelHealth.edit ? ' · 可编辑参考图' : ''}。${canvasNotice ?? ''}`
+          : engineListedModels
+            ? `引擎的模型清单里没有 ${chosenMmh3Model}，引擎会拒绝未知模型名，请重新选择。`
+            : '本地镜像不认识这个名称，且引擎未应答无法核对；引擎会拒绝未知模型名。'
 
   return <div className="standard-page h3image-workspace">
     <div className="page-heading">
