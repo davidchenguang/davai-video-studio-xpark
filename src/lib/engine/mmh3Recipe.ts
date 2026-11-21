@@ -234,24 +234,54 @@ export function mmh3ImageModelDefaults(name: string, models: readonly Mmh3ImageM
     ?? null
 }
 
+/** The sides z-image-turbo takes, as the engine itself states them: a request
+ *  with a side outside this range is refused outright — the engine does not
+ *  scale it — and so is a side off the pixel grid. */
+const Z_IMAGE_TURBO_SIDE_RANGE = { min: 512, max: 2048 } as const
+
 /**
- * The one line the picker shows when a canvas sits outside a picture model's
- * registered bounds, or null when it fits. This is a warning, not a gate: the
- * engine stays the authority — it rounds or scales an out-of-bounds canvas by
- * the model's own rules (h3-image rounds to 32 and scales up to its area,
- * z-image-turbo takes sides of 16), so the picture may not land at the chosen
- * size, and a request the engine truly cannot take it refuses with its own
- * error, which the workspace already surfaces.
+ * The one line the picker shows when the chosen canvas sits outside a picture
+ * model's registered bounds, or null when it fits. A warning, not a gate: the
+ * engine stays the authority and its own error still surfaces if the user goes
+ * ahead. What the engine does with an untakeable canvas is the model's own
+ * rule, so the wording is per model:
+ *
+ * - z-image-turbo refuses a canvas it cannot take — a side outside 512–2048,
+ *   or one off the 16-pixel grid — and the note says so.
+ * - h3-image samples on a canvas of at least its minimum area at the same
+ *   aspect, with sides rounded to multiples of 32, and saves the picture at
+ *   the requested size regardless; nothing is enforced above the maximum, so
+ *   nothing is claimed about it either.
+ * - a name the table does not know gets its registered bounds and no claim
+ *   about behavior.
  */
 export function mmh3ImageCanvasNotice(model: Pick<Mmh3ImageModelDefaults, 'name' | 'resolutions'>, width: number, height: number): string | null {
   const bounds = model.resolutions
   const side = (value: number) => Math.max(1, Math.round(value))
-  const fits = side(width) * side(height) >= bounds.min_area
-    && side(width) * side(height) <= bounds.max_area
-    && side(width) % bounds.multiple === 0
-    && side(height) % bounds.multiple === 0
+  const [canvasWidth, canvasHeight] = [side(width), side(height)]
+  if (model.name === 'z-image-turbo') {
+    const outOfRange = canvasWidth < Z_IMAGE_TURBO_SIDE_RANGE.min || canvasWidth > Z_IMAGE_TURBO_SIDE_RANGE.max
+      || canvasHeight < Z_IMAGE_TURBO_SIDE_RANGE.min || canvasHeight > Z_IMAGE_TURBO_SIDE_RANGE.max
+    const offGrid = canvasWidth % bounds.multiple !== 0 || canvasHeight % bounds.multiple !== 0
+    if (!outOfRange && !offGrid) return null
+    const reasons = [
+      ...(outOfRange ? [`边长超出 ${Z_IMAGE_TURBO_SIDE_RANGE.min}–${Z_IMAGE_TURBO_SIDE_RANGE.max}`] : []),
+      ...(offGrid ? [`边长不是 ${bounds.multiple} 的倍数`] : []),
+    ]
+    return `z-image-turbo 只接受 ${Z_IMAGE_TURBO_SIDE_RANGE.min}–${Z_IMAGE_TURBO_SIDE_RANGE.max} 之间、${bounds.multiple} 像素倍数的边长，不做缩放；当前 ${canvasWidth}×${canvasHeight} ${reasons.join('、')}，引擎会拒绝该请求。`
+  }
+  if (model.name === 'h3-image') {
+    const reasons = [
+      ...(canvasWidth * canvasHeight < bounds.min_area ? [`面积低于其最小采样面积 ${bounds.min_area} 像素`] : []),
+      ...(canvasWidth % bounds.multiple !== 0 || canvasHeight % bounds.multiple !== 0 ? [`边长不是 ${bounds.multiple} 的倍数`] : []),
+    ]
+    if (!reasons.length) return null
+    return `h3-image 会在不小于 ${bounds.min_area} 像素、边长取整到 ${bounds.multiple} 的画布上按所选比例采样，成图仍按所选 ${canvasWidth}×${canvasHeight} 保存；当前请求${reasons.join('、')}。`
+  }
+  const fits = canvasWidth * canvasHeight >= bounds.min_area && canvasWidth * canvasHeight <= bounds.max_area
+    && canvasWidth % bounds.multiple === 0 && canvasHeight % bounds.multiple === 0
   if (fits) return null
-  return `${model.name} 的画幅范围是 ${bounds.min_area}–${bounds.max_area} 像素面积、边长为 ${bounds.multiple} 的倍数；当前 ${side(width)}×${side(height)} 超出范围，引擎会按该模型自己的规则取整或缩放，成图可能与所选画幅不同。`
+  return `${model.name} 的画幅范围是 ${bounds.min_area}–${bounds.max_area} 像素面积、边长为 ${bounds.multiple} 的倍数；当前 ${canvasWidth}×${canvasHeight} 超出范围，引擎会按该模型自己的规则处理。`
 }
 
 /** The fields an image request sends to mmh3. The model goes in only when the

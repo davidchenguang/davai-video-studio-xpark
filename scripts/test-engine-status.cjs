@@ -18,7 +18,7 @@ const read = (file) => fs.readFileSync(path.join(root, file), 'utf8')
 const loadModule = (file) => load(path.join(root, file))
 
 const { mmh3EngineHealth, engineHealthAnnouncement, engineHealthStamp, ENGINE_HEALTH_REFRESH_MS, ENGINE_HEALTH_TTL_MS } = loadModule('src/lib/engine/engineHealth.ts')
-const { mmh3TierNotice } = loadModule('src/lib/engine/mmh3Notice.ts')
+const { mmh3TierNotice, mmh3UnknownImageModelNotice } = loadModule('src/lib/engine/mmh3Notice.ts')
 const { mmh3TierForCanvas } = loadModule('src/lib/engine/mmh3Recipe.ts')
 
 const engine = { id: 'mmh3', kind: 'mmh3', label: 'mmh3 (本机)', baseUrl: 'http://127.0.0.1:8888' }
@@ -219,6 +219,29 @@ gate('S7 per-model readiness rides on the engine health', () => {
   const offline = mmh3EngineHealth(engine, status({ reachable: false, error: 'connect ECONNREFUSED' }), Date.now(), null, models)
   assert.equal(offline.state, 'offline')
   assert.equal(offline.imageModels, undefined, 'an offline engine carries no models')
+})
+
+// S8: a persisted picture-model name nobody knows is attributed to the one
+// that does not know it — the engine that answered with a list this name is
+// not in, or the offline mirror standing in for an engine that said nothing.
+// Both keep the actionable part; the component delegates the wording.
+gate('S8 the unknown picture-model note says who does not know it', () => {
+  const fromEngine = mmh3UnknownImageModelNotice('old-name', true)
+  assert.ok(fromEngine.includes('引擎的模型清单里没有 old-name'), fromEngine)
+  assert.ok(fromEngine.includes('引擎会拒绝未知模型名'), fromEngine)
+  assert.ok(!fromEngine.includes('本地镜像'), 'an engine that answered is not the mirror')
+
+  const fromMirror = mmh3UnknownImageModelNotice('old-name', false)
+  assert.ok(fromMirror.includes('本地镜像不认识这个名称'), fromMirror)
+  assert.ok(fromMirror.includes('引擎未应答'), fromMirror)
+  assert.ok(fromMirror.includes('引擎会拒绝未知模型名'), fromMirror)
+  assert.ok(!fromMirror.includes('清单'), 'a silent engine has no list to be missing from')
+
+  // The component delegates instead of wording it inline, the same as the
+  // tier notice in S6.
+  const image = read('src/components/H3ImageWorkspace.tsx')
+  assert.ok(image.includes('mmh3UnknownImageModelNotice('), 'the image workspace uses the pure notice function')
+  assert.ok(!image.includes('引擎的模型清单里没有'), 'the wording is not said inline')
 })
 
 console.log('engine status tests passed')

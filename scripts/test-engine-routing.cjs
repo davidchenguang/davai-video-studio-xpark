@@ -283,16 +283,28 @@ gate('G5', 'The mmh3 recipes keep the fields the server accepts', () => {
   )
   assert.equal(mmh3ImageModelDefaults('nope', []), null, 'A name neither side knows has no defaults')
 
-  // The out-of-bounds warning is a warning, not a gate: a canvas the model
-  // takes says nothing, and one outside its bounds names the model, the bounds
-  // and the fact that the engine, not the app, decides what happens next.
+  // The out-of-bounds warning is a warning, not a gate — but what the engine
+  // does with an untakeable canvas is the model's own rule, so the wording is
+  // per model: z-image-turbo refuses a side outside 512–2048 or off the 16
+  // grid outright, while h3-image samples on a larger canvas of the same
+  // aspect (sides rounded to 32) and still saves the picture at the requested
+  // size, with nothing enforced above its maximum.
   const zImageTurbo = MMH3_IMAGE_MODEL_FALLBACK.find((model) => model.name === 'z-image-turbo')
   const h3Image = MMH3_IMAGE_MODEL_FALLBACK.find((model) => model.name === 'h3-image')
-  assert.equal(mmh3ImageCanvasNotice(zImageTurbo, 1024, 576), null, 'A canvas inside the bounds warns nobody')
-  assert.ok(mmh3ImageCanvasNotice(zImageTurbo, 1023, 1024)?.includes('16'), 'A side off the pixel grid names the grid it missed')
-  const belowMinimum = mmh3ImageCanvasNotice(h3Image, 1344, 768)
-  assert.ok(belowMinimum?.includes('h3-image') && belowMinimum?.includes('超出范围'), 'The default workspace canvas is below H3-Image\'s minimum and says so')
-  assert.ok(!belowMinimum?.includes('拒绝'), 'The warning does not claim a refusal the engine does not make')
+  assert.equal(mmh3ImageCanvasNotice(zImageTurbo, 1024, 576), null, 'A canvas the model takes warns nobody')
+  const offGrid = mmh3ImageCanvasNotice(zImageTurbo, 1023, 1024)
+  assert.ok(offGrid?.includes('16') && offGrid?.includes('引擎会拒绝'), 'Z-Image-Turbo refuses an off-grid side and the note says so')
+  const overSized = mmh3ImageCanvasNotice(zImageTurbo, 4096, 512)
+  assert.ok(overSized?.includes('512–2048') && overSized?.includes('引擎会拒绝'), 'Z-Image-Turbo refuses a side outside its range and the note says so')
+  const scaled = mmh3ImageCanvasNotice(h3Image, 1344, 768)
+  assert.ok(scaled?.includes('采样') && scaled?.includes('成图仍按所选 1344×768 保存'), 'H3-Image samples on a larger canvas and still saves at the chosen size')
+  assert.ok(!scaled?.includes('拒绝'), 'The h3-image run path never refuses these canvases, so its note never claims it')
+  const rounded = mmh3ImageCanvasNotice(h3Image, 2050, 2050)
+  assert.ok(rounded?.includes('取整到 32'), 'A side off the 32 grid reads the rounding rule')
+  assert.ok(!rounded?.includes('拒绝'), 'The rounding note claims no refusal')
+  const foreignModel = mmh3ImageCanvasNotice({ name: 'future-model', resolutions: { min_area: 262144, max_area: 4194304, multiple: 16 } }, 4096, 4096)
+  assert.ok(foreignModel?.includes('future-model') && foreignModel?.includes('超出范围'), 'A model the table does not know still gets its bounds said')
+  assert.ok(!foreignModel?.includes('拒绝') && !foreignModel?.includes('取整'), 'A model the table does not know gets no behavior claims')
 
   // Every field the app sends has to be a field the server knows, and no
   // request may set one of the machine options.
