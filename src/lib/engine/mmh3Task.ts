@@ -78,8 +78,9 @@ export function mmh3VideoRequest(request: Mmh3VideoRequest): Mmh3Request {
   const recipe = mmh3VideoRecipe(request.recipe, { steps: request.steps, shiftVideo: request.shiftVideo, shiftAudio: request.shiftAudio })
   // The engine's recipe is the contract when the engine answered: its option
   // keys are the form fields and its values go in untouched. The local table
-  // is the fallback for an engine that cannot be reached.
-  const fields: Record<string, string | number> = request.serverOptions
+  // is the fallback for an engine that cannot be reached — and the only
+  // source for the pih3 family, whose entries the engine does not publish.
+  const fields: Record<string, string | number> = request.serverOptions && request.recipe !== 'pih3' && request.recipe !== 'pih3-dwd'
     ? Object.fromEntries(Object.entries(request.serverOptions)
       .filter(([name, value]) => value !== null && value !== undefined && !MMH3_MACHINE_OPTIONS.includes(name))
       .map(([name, value]) => [name, value as string | number]))

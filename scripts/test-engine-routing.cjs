@@ -50,7 +50,7 @@ const MMH3_VIDEO_OPTIONS = [
   'first-frame', 'last-frame', 'reference', 'reference-audio', 'reference-video',
   'steps', 'schedule', 'sampler', 'draft-steps', 'latent-upscaler', 'seed',
   'shift-video', 'shift-audio', 'dit', 'text-encoder', 'video-vae', 'audio-vae',
-  'patch', 'lora', 'lora-strength', 'lora-mode', 'worker', 'worker-units',
+  'patch', 'dwd', 'lora', 'lora-strength', 'lora-mode', 'worker', 'worker-units',
   'token', 'attention', 'attention-precision', 'linear-precision', 'sparse-tau',
   'sparse-start', 'vsa-sparsity', 'veda-predictor', 'veda-sparsity',
   'veda-reference-sparsity', 'vram-budget', 'devices',
@@ -195,7 +195,7 @@ gate('G4', 'The three H3 dispatch points branch on the engine', () => {
 })
 
 gate('G5', 'The mmh3 recipes keep the fields the server accepts', () => {
-  const { mmh3VideoRecipe, mmh3ImageFields, recipeForTurbo, mmh3TierForCanvas, mmh3TierCanvas, MMH3_FASTH3_PATCH, MMH3_TURBO4_LORA, MMH3_TURBO8_LORA, MMH3_TURBO8_544P_LORA, MMH3_PDMD_LORA } = loadModule('src/lib/engine/mmh3Recipe.ts')
+  const { mmh3VideoRecipe, mmh3ImageFields, recipeForTurbo, mmh3TierForCanvas, mmh3TierCanvas, MMH3_FASTH3_PATCH, MMH3_TURBO4_LORA, MMH3_TURBO8_LORA, MMH3_TURBO8_544P_LORA, MMH3_PDMD_LORA, MMH3_PIH3_2STEP_PATCH, MMH3_PIH3_2STEP_DWD } = loadModule('src/lib/engine/mmh3Recipe.ts')
 
   assert.deepEqual(
     plain(mmh3VideoRecipe('off', { steps: 30 }).fields),
@@ -243,6 +243,30 @@ gate('G5', 'The mmh3 recipes keep the fields the server accepts', () => {
   assert.equal(recipeForTurbo('8'), 'turbo8', 'The 8-step tier maps to the Turbo 8 LoRA')
   assert.equal(recipeForTurbo('fast'), 'fast', 'The fast tier maps to the second instance')
   assert.equal(recipeForTurbo('off'), 'off', 'Everything else maps to the standard tier')
+
+  // The pi-H3 students: the engine publishes no recipe entry for them, so the
+  // local table is the only source — the pih3 schedule pins the steps, and the
+  // DWD variant swaps the pixel refiner in for the VAE decode.
+  assert.deepEqual(
+    plain(mmh3VideoRecipe('pih3').fields),
+    { schedule: 'pih3', steps: 2, patch: MMH3_PIH3_2STEP_PATCH, attention: 'sol', 'attention-precision': 'int8-fp8', 'sparse-start': 0, 'shift-video': '12', 'shift-audio': '3' },
+    'pi-H3 VAE sends the pih3 schedule, its patch and the shifts it was distilled with',
+  )
+  assert.deepEqual(
+    plain(mmh3VideoRecipe('pih3-dwd').fields),
+    { schedule: 'pih3', steps: 2, dwd: MMH3_PIH3_2STEP_DWD, attention: 'sol', 'attention-precision': 'int8-fp8', 'sparse-start': 0, 'shift-video': '12', 'shift-audio': '3' },
+    'pi-H3 DWD names the refiner file in the dwd field',
+  )
+  assert.equal(mmh3VideoRecipe('pih3-dwd').badge, 'DWD', 'The DWD variant wears its badge')
+  assert.equal(mmh3TierForCanvas('pih3', 1056, 608), 'pih3', 'The pi-H3 tiers run on any canvas')
+  assert.equal(mmh3TierCanvas('pih3'), null, 'The pi-H3 tiers name no canvas constraint')
+
+  // The engine refuses --dwd on a request that carries references or anchors:
+  // the refiner reads only the final DiT features, so a draft with them drops
+  // the DWD tier to its VAE sibling at the dispatch, not at the engine's 400.
+  const app = read('src/App.tsx')
+  assert.match(app, /wantedTier === 'pih3-dwd'/, 'The dispatch recognizes the DWD tier')
+  assert.match(app, /\? 'pih3'\s*:\s*mmh3TierForCanvas/, 'A referenced draft drops DWD to the VAE sibling before the request')
 
   // The turbo8 weights pair with the canvas they were trained on: 1344x768
   // takes the 768p LoRA, 960x544 the 544p one, and no other canvas gets turbo8.
@@ -319,7 +343,7 @@ gate('G5', 'The mmh3 recipes keep the fields the server accepts', () => {
 
   // Every field the app sends has to be a field the server knows, and no
   // request may set one of the machine options.
-  for (const id of ['off', 'turbo4', 'turbo4-lora', 'turbo8', 'turbo8-544p', 'turbo8-any', 'fast', 'pdmd']) {
+  for (const id of ['off', 'turbo4', 'turbo4-lora', 'turbo8', 'turbo8-544p', 'turbo8-any', 'pih3', 'pih3-dwd', 'fast', 'pdmd']) {
     for (const name of Object.keys(mmh3VideoRecipe(id).fields)) {
       assert.ok(MMH3_VIDEO_OPTIONS.includes(name), `The ${id} tier sends "${name}", which the mmh3 server does not accept`)
       assert.ok(!MMH3_MACHINE_OPTIONS.includes(name), `The ${id} tier sends the machine option "${name}"`)
@@ -394,6 +418,14 @@ gate('G5', 'The mmh3 recipes keep the fields the server accepts', () => {
   assert.equal(turbo8.fields.steps, 8, 'A fixed recipe runs the steps its weights were distilled for')
   const turbo8Local = mmh3VideoRequest({ engine, recipe: 'turbo8', prompt: 'a wave', steps: 20 })
   assert.equal(turbo8Local.fields.steps, 8, 'The local table holds the same fixed step count when the engine cannot be asked')
+
+  // The pi-H3 tiers ignore the engine's recipe answer entirely: the engine
+  // publishes no entry for them, and its base recipe (steps 20, uniform)
+  // would erase the pih3 schedule and the two-step count if it were applied.
+  const pih3WithServer = mmh3VideoRequest({ engine, recipe: 'pih3', prompt: 'a wave', serverOptions: { steps: 20 } })
+  assert.equal(pih3WithServer.fields.schedule, 'pih3', 'The engine answer never erases the pih3 schedule')
+  assert.equal(pih3WithServer.fields.steps, 2, 'pi-H3 runs the two steps it was distilled for')
+  assert.equal(mmh3VideoRequest({ engine, recipe: 'pih3-dwd', prompt: 'a wave' }).fields.dwd, MMH3_PIH3_2STEP_DWD, 'The DWD refiner rides even without an engine answer')
 
   // The canvas that runs turbo8: two canvases, and on any other one the
   // request falls back to the standard recipe — which is why the picker warns
