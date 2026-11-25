@@ -1,6 +1,16 @@
 packages:
   - .
 
+# 2026-11-25：pnpm 11 不再读 package.json 的 pnpm.overrides，迁到这里。
+overrides:
+  '@electron/rebuild': 3.7.2
+  electron-builder-squirrel-windows: 26.0.12
+
 onlyBuiltDependencies:
   - electron
   - esbuild
+
+allowBuilds:
+  electron: true
+  electron-winstaller: true
+  esbuild: true

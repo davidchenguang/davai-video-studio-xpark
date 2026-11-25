@@ -51,12 +51,16 @@ function isLoopbackHost(hostname: string) {
 
 export function comfyEventSocketUrl(engineUrl: string, devOrigin: boolean, clientId: string) {
   const address = new URL(engineUrl)
+  // A token gateway in front of the engine authenticates the WebSocket by the
+  // same engineToken query parameter it accepts for plain HTTP (a browser
+  // WebSocket cannot carry custom headers).
+  const engineToken = address.searchParams.get('engineToken')
   if (devOrigin && isLoopbackHost(address.hostname)) {
     return `${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/comfy-ws?clientId=${encodeURIComponent(clientId)}`
   }
   address.protocol = address.protocol === 'https:' ? 'wss:' : 'ws:'
   address.pathname = `${address.pathname.replace(/\/$/, '')}/ws`
-  address.search = `clientId=${encodeURIComponent(clientId)}`
+  address.search = new URLSearchParams({ clientId, ...(engineToken ? { engineToken } : {}) }).toString()
   return address.href
 }
 

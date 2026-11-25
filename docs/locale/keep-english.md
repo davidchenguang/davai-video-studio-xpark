@@ -130,7 +130,7 @@
 标识符与确认令牌：
 
 - `src/components/SettingsView.tsx:111` — `settingsSections` 数组的 id 半区 `'reset'`：DOM 锚点 / 滚动定位键（存储标识符，非界面文案；译文半区是「恢复出厂设置」）。
-- `src/components/SettingsView.tsx:417` — 恢复出厂设置确认词 `Reset`：必须与 `electron/main.ts` 的 `confirmation !== 'Reset'` 逐字匹配，用户需输入英文单词（与已有的 `electron/main.ts:502` 登记同一 token）。
+- `src/components/SettingsView.tsx:438` — 恢复出厂设置确认词 `Reset`：必须与 `electron/main.ts` 的 `confirmation !== 'Reset'` 逐字匹配，用户需输入英文单词（与已有的 `electron/main.ts:502` 登记同一 token）。2026-11-25 渲染引擎设置区插入访问令牌输入框，行号由 417 移到 438。
 
 ## 批次 12：扫描器补强后的新登记
 

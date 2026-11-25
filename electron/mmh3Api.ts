@@ -110,7 +110,17 @@ function baseUrlOf(baseUrl: string): string {
   let parsed: URL
   try { parsed = new URL(trimmed) } catch { throw new Error(`mmh3 地址无效：${trimmed}`) }
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') throw new Error('mmh3 地址只支持 http 或 https。')
-  return trimmed.replace(/\/+$/, '')
+  return trimmed.replace(/\?.*$/, '').replace(/\/+$/, '')
+}
+
+/** The token gateway in front of a remote mmh3 instance. The renderer passes
+ *  the token in the base URL query (WebSocket-style), requests carry it as a
+ *  header; it never reaches the engine itself in the URL. */
+function mmh3AuthHeaders(baseUrl: string): Record<string, string> {
+  try {
+    const token = new URL(baseUrl.trim()).searchParams.get('engineToken')?.trim()
+    return token ? { 'x-engine-token': token } : {}
+  } catch { return {} }
 }
 
 async function readError(response: Response): Promise<string> {
@@ -172,7 +182,7 @@ export function parseWeights(value: unknown): Mmh3Weight[] | null {
 
 export async function mmh3Status(baseUrl: string): Promise<Mmh3Status> {
   try {
-    const response = await fetch(`${baseUrlOf(baseUrl)}/v1/status`, { signal: AbortSignal.timeout(POLL_TIMEOUT_MS) })
+    const response = await fetch(`${baseUrlOf(baseUrl)}/v1/status`, { headers: mmh3AuthHeaders(baseUrl), signal: AbortSignal.timeout(POLL_TIMEOUT_MS) })
     if (!response.ok) return { reachable: false, generating: null, cancelling: null, queued: 0, models: null, weights: null, memory: null, error: await readError(response) }
     const value = await response.json() as {
       generating?: unknown
@@ -203,6 +213,7 @@ export async function mmh3Interrupt(baseUrl: string, id: string): Promise<{ inte
   try {
     const response = await fetch(`${baseUrlOf(baseUrl)}/v1/generations/${encodeURIComponent(id)}/interrupt`, {
       method: 'POST',
+      headers: mmh3AuthHeaders(baseUrl),
       signal: AbortSignal.timeout(POLL_TIMEOUT_MS),
     })
     // 409 = the job already reached a terminal state; that is not an error, just
@@ -218,7 +229,7 @@ export async function mmh3Interrupt(baseUrl: string, id: string): Promise<{ inte
 
 export async function mmh3Recipes(baseUrl: string): Promise<{ recipes: Mmh3Recipe[]; error?: string }> {
   try {
-    const response = await fetch(`${baseUrlOf(baseUrl)}/v1/recipes`, { signal: AbortSignal.timeout(POLL_TIMEOUT_MS) })
+    const response = await fetch(`${baseUrlOf(baseUrl)}/v1/recipes`, { headers: mmh3AuthHeaders(baseUrl), signal: AbortSignal.timeout(POLL_TIMEOUT_MS) })
     if (!response.ok) return { recipes: [], error: await readError(response) }
     const value = await response.json() as { recipes?: unknown }
     const recipes: Mmh3Recipe[] = Array.isArray(value.recipes)
@@ -295,7 +306,7 @@ export function parseImageModels(value: unknown): Mmh3ImageModel[] {
  *  which the caller reads as "ask the local mirror instead". */
 export async function mmh3Models(baseUrl: string): Promise<{ models: Mmh3ImageModel[]; error?: string }> {
   try {
-    const response = await fetch(`${baseUrlOf(baseUrl)}/v1/models`, { signal: AbortSignal.timeout(POLL_TIMEOUT_MS) })
+    const response = await fetch(`${baseUrlOf(baseUrl)}/v1/models`, { headers: mmh3AuthHeaders(baseUrl), signal: AbortSignal.timeout(POLL_TIMEOUT_MS) })
     if (!response.ok) return { models: [], error: await readError(response) }
     return { models: parseImageModels(await response.json()) }
   } catch (error) {
@@ -331,7 +342,7 @@ async function submit(baseUrl: string, path: string, fields: Record<string, Mmh3
   }
   let response: Response
   try {
-    response = await fetch(`${baseUrlOf(baseUrl)}${path}`, { method: 'POST', body: form, signal: AbortSignal.timeout(SUBMIT_TIMEOUT_MS) })
+    response = await fetch(`${baseUrlOf(baseUrl)}${path}`, { method: 'POST', body: form, headers: mmh3AuthHeaders(baseUrl), signal: AbortSignal.timeout(SUBMIT_TIMEOUT_MS) })
   } catch (error) {
     throw submissionError(error)
   }
@@ -348,13 +359,13 @@ export async function mmh3SubmitImage(baseUrl: string, fields: Record<string, Mm
 }
 
 export async function mmh3Job(baseUrl: string, id: string): Promise<Mmh3Job> {
-  const response = await fetch(`${baseUrlOf(baseUrl)}/v1/generations/${encodeURIComponent(id)}`, { signal: AbortSignal.timeout(POLL_TIMEOUT_MS) })
+  const response = await fetch(`${baseUrlOf(baseUrl)}/v1/generations/${encodeURIComponent(id)}`, { headers: mmh3AuthHeaders(baseUrl), signal: AbortSignal.timeout(POLL_TIMEOUT_MS) })
   if (!response.ok) throw new Error(await readError(response))
   return parseJob(await response.json())
 }
 
 export async function mmh3List(baseUrl: string): Promise<Mmh3Job[]> {
-  const response = await fetch(`${baseUrlOf(baseUrl)}/v1/generations`, { signal: AbortSignal.timeout(POLL_TIMEOUT_MS) })
+  const response = await fetch(`${baseUrlOf(baseUrl)}/v1/generations`, { headers: mmh3AuthHeaders(baseUrl), signal: AbortSignal.timeout(POLL_TIMEOUT_MS) })
   if (!response.ok) throw new Error(await readError(response))
   const value = await response.json() as { generations?: unknown }
   // The server answers with the generations under a key, most recent first.
@@ -364,7 +375,7 @@ export async function mmh3List(baseUrl: string): Promise<Mmh3Job[]> {
 
 /** Removes a finished generation and everything it wrote. A running one stays. */
 export async function mmh3Delete(baseUrl: string, id: string): Promise<{ removed: boolean }> {
-  const response = await fetch(`${baseUrlOf(baseUrl)}/v1/generations/${encodeURIComponent(id)}`, { method: 'DELETE', signal: AbortSignal.timeout(POLL_TIMEOUT_MS) })
+  const response = await fetch(`${baseUrlOf(baseUrl)}/v1/generations/${encodeURIComponent(id)}`, { method: 'DELETE', headers: mmh3AuthHeaders(baseUrl), signal: AbortSignal.timeout(POLL_TIMEOUT_MS) })
   if (!response.ok) return { removed: false }
   return { removed: true }
 }
@@ -381,7 +392,7 @@ export async function mmh3Download(baseUrl: string, id: string, kind: 'video' | 
   const staged = `${destination}.part`
   // A download has no timeout: a long video may take minutes to arrive, and
   // the size cap is what keeps a runaway response from filling the disk.
-  const response = await fetch(`${baseUrlOf(baseUrl)}/v1/generations/${encodeURIComponent(id)}/${kind}`)
+  const response = await fetch(`${baseUrlOf(baseUrl)}/v1/generations/${encodeURIComponent(id)}/${kind}`, { headers: mmh3AuthHeaders(baseUrl) })
   if (!response.ok) throw new Error(await readError(response))
   const declared = Number(response.headers.get('content-length') ?? 0)
   if (declared > DOWNLOAD_LIMIT_BYTES) throw new Error('mmh3 产物超过了下载上限。')

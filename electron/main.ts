@@ -596,11 +596,28 @@ function resolveComfyOutput(outputDirectory: string, file: { filename?: unknown;
 }
 
 function cleanUrl(url: string) {
-  return url.trim().replace(/\/+$/, '')
+  // The engine base URL may carry an `engineToken` query parameter (the token
+  // gateway in front of a remote engine). The query never belongs in a joined
+  // request path or an origin comparison, so it is stripped at the same choke
+  // point; requests that need it read it back with engineTokenOf.
+  return url.trim().replace(/\?.*$/, '').replace(/\/+$/, '')
+}
+
+/** The engine access token carried in the base URL query, if any. */
+function engineTokenOf(url: string): string | undefined {
+  try {
+    const token = new URL(url.trim()).searchParams.get('engineToken')?.trim()
+    return token || undefined
+  } catch { return undefined }
+}
+
+function engineAuthHeaders(url: string): Record<string, string> {
+  const token = engineTokenOf(url)
+  return token ? { 'x-engine-token': token } : {}
 }
 
 async function comfyFetch(url: string, path: string, init?: RequestInit) {
-  const response = await fetch(`${cleanUrl(url)}${path}`, init)
+  const response = await fetch(`${cleanUrl(url)}${path}`, { ...init, headers: { ...engineAuthHeaders(url), ...init?.headers } })
   if (!response.ok) {
     const body = await response.text().catch(() => '')
     let message = body
@@ -648,7 +665,7 @@ function streamLanEvents(request: IncomingMessage, response: ServerResponse, sea
   address.protocol = address.protocol === 'https:' ? 'wss:' : 'ws:'
   address.pathname = `${address.pathname.replace(/\/$/, '')}/ws`
   address.search = new URLSearchParams({ clientId }).toString()
-  const socket = new WebSocket(address)
+  const socket = new WebSocket(address, { headers: engineAuthHeaders(comfyUrl) })
   const send = (value: unknown) => { if (!response.destroyed) response.write(`data: ${JSON.stringify(value)}\n\n`) }
   socket.on('open', () => send({ type: 'stream_ready', data: {} }))
   socket.on('message', (data, binary) => {
@@ -701,7 +718,7 @@ async function proxyLanMedia(request: IncomingMessage, response: ServerResponse,
   if (!filename || filename.includes('/') || filename.includes('\\')) return sendJson(response, 400, { error: '无效的输出文件名。' })
   const settings = await loadSettings()
   const query = new URLSearchParams({ filename, subfolder: search.get('subfolder') ?? '', type: search.get('type') ?? 'output' })
-  const upstream = await fetch(`${cleanUrl(settings.comfyUrl)}/view?${query}`, { headers: typeof request.headers.range === 'string' ? { Range: request.headers.range } : undefined })
+  const upstream = await fetch(`${cleanUrl(settings.comfyUrl)}/view?${query}`, { headers: { ...engineAuthHeaders(settings.comfyUrl), ...(typeof request.headers.range === 'string' ? { Range: request.headers.range } : {}) } })
   if (!upstream.ok || !upstream.body) return sendJson(response, upstream.status, { error: '生成的视频不可用。' })
   const headers: Record<string, string> = { 'content-type': upstream.headers.get('content-type') ?? 'video/mp4', 'accept-ranges': upstream.headers.get('accept-ranges') ?? 'bytes' }
   const length = upstream.headers.get('content-length')
@@ -787,7 +804,7 @@ async function handleLanRequest(request: IncomingMessage, response: ServerRespon
         const body = await readJson(request, 10_000)
         const promptId = typeof body.promptId === 'string' ? body.promptId : ''
         if (!promptId) return sendJson(response, 400, { error: '需要提供提示词 ID。' })
-        const result = await cancelComfyPrompt(promptId, (path, init) => fetch(`${cleanUrl(settings.comfyUrl)}${path}`, { ...init, signal: AbortSignal.timeout(10_000) }))
+        const result = await cancelComfyPrompt(promptId, (path, init) => fetch(`${cleanUrl(settings.comfyUrl)}${path}`, { ...init, headers: { ...engineAuthHeaders(settings.comfyUrl), ...init?.headers }, signal: AbortSignal.timeout(10_000) }))
         return sendJson(response, 200, result)
       }
       if (url.pathname.startsWith('/api/lan/history/') && request.method === 'GET') {
@@ -1037,7 +1054,7 @@ async function resolveUploadSource(source: string) {
     const configured = new URL(cleanUrl((await loadSettings()).comfyUrl))
     const target = new URL(upstream)
     if (target.origin !== configured.origin || target.pathname !== '/view') throw new Error('该视频不在所配置的 ComfyUI 服务器上。')
-    const response = await fetch(target, { signal: AbortSignal.timeout(90_000) }).catch((error: unknown) => {
+    const response = await fetch(target, { headers: engineAuthHeaders((await loadSettings()).comfyUrl), signal: AbortSignal.timeout(90_000) }).catch((error: unknown) => {
       if (error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError')) throw new Error('ComfyUI 未在 90 秒内返回源视频。请检查其连接后重试。')
       throw error
     })
@@ -1231,7 +1248,7 @@ app.whenReady().then(async () => {
         ?? (observedComfyOutput?.url === cleanUrl(settings.comfyUrl) ? resolveComfyOutput(observedComfyOutput.directory, outputFile) : null)
       if (local && selectedMediaExtensions.has(extname(local).toLowerCase())) return localMediaResponse(local, request)
       let upstream: Response
-      try { upstream = await net.fetch(targetUrl.toString(), { headers: request.headers }) }
+      try { upstream = await net.fetch(targetUrl.toString(), { headers: { ...request.headers, ...engineAuthHeaders(settings.comfyUrl) } }) }
       catch { return new Response('ComfyUI is unavailable and this media is not in the configured output folder.', { status: 503 }) }
       const headers = new Headers(upstream.headers)
       headers.delete('content-security-policy')
@@ -1442,7 +1459,7 @@ app.whenReady().then(async () => {
   })
   ipcMain.handle('comfy:output-image', async (_event, url: string, file: { filename: string; subfolder?: string; type?: string }) => {
     const query = new URLSearchParams({ filename: file.filename, subfolder: file.subfolder ?? '', type: file.type ?? 'output' })
-    const response = await fetch(`${cleanUrl(url)}/view?${query}`)
+    const response = await fetch(`${cleanUrl(url)}/view?${query}`, { headers: engineAuthHeaders(url) })
     if (!response.ok) throw new Error(`图片下载失败（${response.status}）。`)
     const mime = response.headers.get('content-type')?.split(';')[0] ?? ''
     if (!['image/png', 'image/jpeg', 'image/webp'].includes(mime)) throw new Error('ComfyUI 未返回受支持的图片。')
@@ -1463,7 +1480,7 @@ app.whenReady().then(async () => {
       extension = localExtension
     } else {
       const query = new URLSearchParams({ filename: basename(file.filename), subfolder: file.subfolder ?? '', type: file.type ?? 'output' })
-      const response = await fetch(`${cleanUrl(url)}/view?${query}`)
+      const response = await fetch(`${cleanUrl(url)}/view?${query}`, { headers: engineAuthHeaders(url) })
       if (!response.ok) throw new Error(`图片下载失败（${response.status}）。`)
       const mime = response.headers.get('content-type')?.split(';')[0] ?? ''
       extension = mime === 'image/jpeg' ? '.jpg' : mime === 'image/webp' ? '.webp' : mime === 'image/png' ? '.png' : ''
@@ -1482,7 +1499,7 @@ app.whenReady().then(async () => {
     const outputDirectory = normalize(requestedOutput)
     if (outputDirectory.toLowerCase() !== normalize(settings.outputDirectory).toLowerCase()) throw new Error('参考静帧必须保存在配置的输出文件夹内。')
     const query = new URLSearchParams({ filename: basename(file.filename), subfolder: file.subfolder ?? '', type: file.type ?? 'output' })
-    const response = await fetch(`${cleanUrl(url)}/view?${query}`)
+    const response = await fetch(`${cleanUrl(url)}/view?${query}`, { headers: engineAuthHeaders(url) })
     if (!response.ok) throw new Error(`参考静帧下载失败（${response.status}）。`)
     const mime = response.headers.get('content-type')?.split(';')[0] ?? ''
     const extension = mime === 'image/jpeg' ? '.jpg' : mime === 'image/webp' ? '.webp' : mime === 'image/png' ? '.png' : ''
@@ -1496,7 +1513,7 @@ app.whenReady().then(async () => {
   ipcMain.handle('comfy:history', (_event, url: string, promptId: string) => comfyFetch(url, `/history/${encodeURIComponent(promptId)}`, { signal: AbortSignal.timeout(10_000) }))
   ipcMain.handle('comfy:cancel', async (_event, url: string, promptId: string) => {
     if (typeof promptId !== 'string') throw new Error('取消生成需要 ComfyUI 提示词 ID。')
-    return cancelComfyPrompt(promptId, (path, init) => fetch(`${cleanUrl(url)}${path}`, { ...init, signal: AbortSignal.timeout(10_000) }))
+    return cancelComfyPrompt(promptId, (path, init) => fetch(`${cleanUrl(url)}${path}`, { ...init, headers: { ...engineAuthHeaders(url), ...init?.headers }, signal: AbortSignal.timeout(10_000) }))
   })
   ipcMain.handle('outputs:latest', async (_event, outputDirectory: string, since: number, kind: 'video' | 'audio' = 'video') => {
     const path = await findLatestMedia(outputDirectory, since, kind)

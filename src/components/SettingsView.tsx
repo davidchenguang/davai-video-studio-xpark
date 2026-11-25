@@ -120,8 +120,28 @@ export function SettingsView({ settings, setSettings, info, models, jobs, gpu, h
     ? settings.engines
     : [{ id: 'comfy', label: 'ComfyUI', kind: 'comfy', baseUrl: settings.comfyUrl }, { id: 'mmh3', label: 'mmh3 (本机)', kind: 'mmh3', baseUrl: DEFAULT_MMH3_BASE_URL, fastBaseUrl: DEFAULT_MMH3_FAST_BASE_URL }]
   const updateEngine = (id: string, patch: Partial<EngineConfig>) => {
-    const engines = engineEntries.map((engine) => engine.id === id ? { ...engine, ...patch } : engine)
-    setSettings({ ...settings, engines, ...(id === 'comfy' && patch.baseUrl ? { comfyUrl: patch.baseUrl } : {}) })
+    // The token lives in the base URL query (engineToken=...): the main process
+    // reads it there for HTTP headers and the WebSocket handshake re-uses it,
+    // so one field feeds every path without changing any call signatures.
+    const withUrlToken = (url: string, token?: string) => {
+      const base = url.replace(/\?.*$/, '').replace(/\/+$/, '')
+      return token ? `${base}?engineToken=${encodeURIComponent(token)}` : base
+    }
+    const tokenOf = (url: string) => {
+      const match = url.match(/[?&]engineToken=([^&]+)/)
+      return match ? decodeURIComponent(match[1]) : undefined
+    }
+    const engines = engineEntries.map((engine) => {
+      if (engine.id !== id) return engine
+      const next = { ...engine, ...patch }
+      // An explicit token wins; otherwise the token already in the URL is kept.
+      const token = patch.token !== undefined ? patch.token : tokenOf(patch.baseUrl ?? engine.baseUrl)
+      next.baseUrl = withUrlToken(patch.baseUrl ?? engine.baseUrl, token)
+      if (next.fastBaseUrl) next.fastBaseUrl = withUrlToken(next.fastBaseUrl, token)
+      delete next.token
+      return next
+    })
+    setSettings({ ...settings, engines, ...(id === 'comfy' && patch.baseUrl ? { comfyUrl: withUrlToken(patch.baseUrl, engines.find((engine) => engine.id === id)?.baseUrl.match(/[?&]engineToken=([^&]+)/)?.[1]) } : {}) })
   }
   // Custom mmh3 engines: the presets (comfy / mmh3 本机) cannot be added twice
   // or deleted; only user-added instances go away, and never while they are the
@@ -296,7 +316,8 @@ export function SettingsView({ settings, setSettings, info, models, jobs, gpu, h
         <div className="field-group"><label htmlFor={`engine-label-${engine.id}`}>名称</label><input id={`engine-label-${engine.id}`} value={engine.label} onChange={(event) => updateEngine(engine.id, { label: event.target.value })} /></div>
         <div className="field-group grow"><label htmlFor={`engine-url-${engine.id}`}>{engine.kind === 'mmh3' ? '主实例地址' : '服务器地址'}</label><input id={`engine-url-${engine.id}`} value={engine.baseUrl} onChange={(event) => updateEngine(engine.id, { baseUrl: event.target.value })} /></div>
         {engine.kind === 'mmh3' && <div className="field-group grow"><label htmlFor={`engine-fast-url-${engine.id}`}>极速实例地址</label><input id={`engine-fast-url-${engine.id}`} value={engine.fastBaseUrl ?? ''} placeholder={DEFAULT_MMH3_FAST_BASE_URL} onChange={(event) => updateEngine(engine.id, { fastBaseUrl: event.target.value })} /></div>}
-        {engine.kind === 'mmh3' && <small className="field-help">该引擎不校验令牌，安全由本机回环绑定保证。</small>}
+        <div className="field-group"><label htmlFor={`engine-token-${engine.id}`}>访问令牌</label><input id={`engine-token-${engine.id}`} type="password" value={engine.baseUrl.match(/[?&]engineToken=([^&]+)/)?.[1] ? decodeURIComponent(engine.baseUrl.match(/[?&]engineToken=([^&]+)/)![1]) : ''} placeholder="网关未启用令牌则留空" onChange={(event) => updateEngine(engine.id, { token: event.target.value.trim() || undefined })} /></div>
+        {engine.kind === 'mmh3' && <small className="field-help">引擎在带令牌校验的网关后面时填写令牌；直连本机实例则留空。</small>}
       </div>)}</div>
       <div className="engine-settings-default"><label htmlFor="active-engine">默认引擎</label><select id="active-engine" value={settings.activeEngineId ?? 'comfy'} onChange={(event) => setSettings({ ...settings, activeEngineId: event.target.value })}>{engineEntries.map((engine) => <option key={engine.id} value={engine.id}>{engine.label}</option>)}</select><small className="field-help">H3 视频与 H3 生图各自记住上次选择的引擎；这里决定新工作区的起点。</small></div>
       <div className="engine-settings-add">
