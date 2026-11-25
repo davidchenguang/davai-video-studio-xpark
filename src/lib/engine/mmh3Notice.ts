@@ -40,9 +40,14 @@ export function mmh3TierNotice(wantedTier: Mmh3RecipeId, tier: Mmh3RecipeId, wid
  * trained on — before the submit, so the fallback is never a surprise. The
  * standard recipe runs the steps the picker shows, but without turbo8's LoRA:
  * that is the part the user has to know before the render, because the 8-step
- * weights are what made 8 steps enough in the first place.
+ * weights are what made 8 steps enough in the first place. The experimental
+ * turbo8-any tier is the deliberate off-canvas choice and warns differently:
+ * not that it will not run, but what it costs when it does.
  */
 export function mmh3CanvasTierWarning(tier: Mmh3RecipeId, width: number, height: number, steps?: number): string | null {
+  if (tier === 'turbo8-any') {
+    return `Turbo 8 · 任意画幅（实验）：在 ${width}×${height} 上用 544p 混合画幅 LoRA 跑 8 步 + sol 稀疏注意力。实测比标准配方快约 4 倍，但运动稳定性低于标准配方（帧间抖动约为其 1.5 倍），适合预览草稿，不适合成片。`
+  }
   if (tier !== 'turbo8' && tier !== 'turbo8-544p') return null
   const canvas = tier === 'turbo8' ? { width: 1344, height: 768 } : { width: 960, height: 544 }
   if (width === canvas.width && height === canvas.height) return null

@@ -223,6 +223,12 @@ gate('G5', 'The mmh3 recipes keep the fields the server accepts', () => {
     'The 544p Turbo 8 tier sends its own LoRA file',
   )
   assert.deepEqual(
+    plain(mmh3VideoRecipe('turbo8-any').fields),
+    { lora: MMH3_TURBO8_544P_LORA, steps: 8, attention: 'sol', 'attention-precision': 'int8-fp8', 'sparse-start': 0, 'shift-video': '12', 'shift-audio': '3' },
+    'The experimental any-canvas tier carries the mixed-aspect 544p LoRA',
+  )
+  assert.equal(mmh3VideoRecipe('turbo8-any').badge, '实验', 'The experimental tier wears its badge')
+  assert.deepEqual(
     plain(mmh3VideoRecipe('fast').fields),
     { steps: 8, attention: 'dense', 'attention-precision': 'int8-fp8', 'shift-video': '12', 'shift-audio': '3' },
     'The fast tier sends the dense attention it needs',
@@ -245,6 +251,11 @@ gate('G5', 'The mmh3 recipes keep the fields the server accepts', () => {
   assert.equal(mmh3TierForCanvas('turbo8', 864, 480), 'off', 'A canvas without a trained Turbo 8 falls back to the standard tier')
   assert.deepEqual(plain(mmh3TierCanvas('turbo8')), { width: 1344, height: 768 }, 'Turbo 8 names the canvas it was trained on')
   assert.equal(mmh3TierCanvas('off'), null, 'The standard tier has no canvas constraint')
+  // The experimental tier is the deliberate exception: it runs on the canvas
+  // the draft holds, never re-aims, and names no trained canvas.
+  assert.equal(mmh3TierForCanvas('turbo8-any', 1056, 608), 'turbo8-any', 'The experimental tier runs where turbo8 does not')
+  assert.equal(mmh3TierForCanvas('turbo8-any', 720, 1280), 'turbo8-any', 'The experimental tier survives portrait canvases too')
+  assert.equal(mmh3TierCanvas('turbo8-any'), null, 'The experimental tier names no canvas constraint')
 
   assert.deepEqual(
     plain(mmh3ImageFields({ width: 1024, height: 768, steps: 6, seed: 7 })),
@@ -308,7 +319,7 @@ gate('G5', 'The mmh3 recipes keep the fields the server accepts', () => {
 
   // Every field the app sends has to be a field the server knows, and no
   // request may set one of the machine options.
-  for (const id of ['off', 'turbo4', 'turbo4-lora', 'turbo8', 'turbo8-544p', 'fast', 'pdmd']) {
+  for (const id of ['off', 'turbo4', 'turbo4-lora', 'turbo8', 'turbo8-544p', 'turbo8-any', 'fast', 'pdmd']) {
     for (const name of Object.keys(mmh3VideoRecipe(id).fields)) {
       assert.ok(MMH3_VIDEO_OPTIONS.includes(name), `The ${id} tier sends "${name}", which the mmh3 server does not accept`)
       assert.ok(!MMH3_MACHINE_OPTIONS.includes(name), `The ${id} tier sends the machine option "${name}"`)

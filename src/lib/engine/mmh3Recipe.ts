@@ -8,7 +8,7 @@
 // fasth3/turbo/turbo8/turbo8-544p/pdmd entries for when the engine is
 // unreachable, and the canvas pairing lives with the tier itself.
 
-export type Mmh3RecipeId = 'off' | 'turbo4' | 'turbo4-lora' | 'turbo8' | 'turbo8-544p' | 'fast' | 'pdmd'
+export type Mmh3RecipeId = 'off' | 'turbo4' | 'turbo4-lora' | 'turbo8' | 'turbo8-544p' | 'turbo8-any' | 'fast' | 'pdmd'
 
 export type Mmh3Target = 'main' | 'fast'
 
@@ -23,7 +23,7 @@ export type Mmh3Recipe = {
   fields: Record<string, Mmh3FieldValue>
 }
 
-export const MMH3_RECIPES: Mmh3RecipeId[] = ['off', 'turbo4', 'turbo4-lora', 'turbo8', 'turbo8-544p', 'fast', 'pdmd']
+export const MMH3_RECIPES: Mmh3RecipeId[] = ['off', 'turbo4', 'turbo4-lora', 'turbo8', 'turbo8-544p', 'turbo8-any', 'fast', 'pdmd']
 
 /** What the recipe picker holds: follow the quality preset, or one explicit recipe. */
 export type Mmh3RecipeChoice = 'auto' | Mmh3RecipeId
@@ -36,6 +36,7 @@ export const MMH3_RECIPE_LABELS: Record<Mmh3RecipeId, string> = {
   'turbo4-lora': 'Turbo 4（lightx2v 同权重）',
   turbo8: 'Turbo 8（768p · lightx2v）',
   'turbo8-544p': 'Turbo 8（544p · lightx2v）',
+  'turbo8-any': 'Turbo 8 · 任意画幅（实验）',
   fast: '极速 8 步（fastvideo DiT）',
   pdmd: 'PDMD 2 步（mmh3 专属）',
 }
@@ -140,6 +141,30 @@ export function mmh3VideoRecipe(id: Mmh3RecipeId, options: Mmh3RecipeOptions = {
           ...shift,
         },
       }
+    case 'turbo8-any':
+      // The experimental tier: the 544p mixed-aspect LoRA run on whatever
+      // canvas the draft holds. It is trained on 960x544 but on a mix of
+      // aspect ratios, which measured far more stable on an untrained canvas
+      // than the 768p variant (same seed, 1056x608, 124 frames: per-frame
+      // motion stdev 0.66 vs 1.13, worst spike 4.26 vs 6.05, both ~4.2x faster
+      // than the standard recipe). Still experimental: the motion coherence
+      // stays measurably below the standard recipe's (stdev 0.43), so this
+      // tier is for draft-speed renders, not finals. Sol attention measured
+      // effective off the trained canvas too (attend 3.5 s/step vs dense 12.1).
+      return {
+        id,
+        label: MMH3_RECIPE_LABELS[id],
+        badge: '实验',
+        target: 'main',
+        fields: {
+          lora: MMH3_TURBO8_544P_LORA,
+          steps: 8,
+          attention: 'sol',
+          'attention-precision': 'int8-fp8',
+          'sparse-start': 0,
+          ...shift,
+        },
+      }
     case 'fast':
       // The whole DiT is pinned on the second mmh3 instance, which is why this
       // tier is a different target and not just another set of fields.
@@ -189,9 +214,13 @@ export function turbo8RecipeForCanvas(width: number, height: number): 'turbo8' |
 /**
  * The tier a canvas gets. turbo8 exists only on the two canvases it was
  * trained on — 1344×768 and 960×544 — and every other canvas falls back to
- * the standard recipe instead of running the wrong weights.
+ * the standard recipe instead of running the wrong weights. The experimental
+ * turbo8-any tier is the deliberate exception: it carries the mixed-aspect
+ * 544p LoRA onto whatever canvas the draft holds, and it never re-aims
+ * because the point of the tier is to run where turbo8 does not.
  */
 export function mmh3TierForCanvas(tier: Mmh3RecipeId, width: number, height: number): Mmh3RecipeId {
+  if (tier === 'turbo8-any') return tier
   if (tier !== 'turbo8') return tier
   return turbo8RecipeForCanvas(width, height) ?? 'off'
 }

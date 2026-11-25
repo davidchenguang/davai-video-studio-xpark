@@ -160,6 +160,9 @@ gate('S6 the tier-pairing notice describes the real pairing', () => {
   // No re-aim, no notice.
   assert.equal(mmh3TierNotice('turbo8', mmh3TierForCanvas('turbo8', 1344, 768), 1344, 768), null)
   assert.equal(mmh3TierNotice('off', 'off', 1344, 768), null)
+  // The experimental tier never re-aims, so a submit of it stays silent — the
+  // picker warning already said what it costs.
+  assert.equal(mmh3TierNotice('turbo8-any', mmh3TierForCanvas('turbo8-any', 1056, 608), 1056, 608), null)
 
   // The component delegates instead of wording it inline.
   const app = read('src/App.tsx')
@@ -185,6 +188,17 @@ gate('S6b the canvas warning names the fallback and its step count', () => {
   // A tier without a canvas of its own says nothing.
   assert.equal(mmh3CanvasTierWarning('off', 1056, 608, 8), null)
   assert.equal(mmh3CanvasTierWarning('pdmd', 1056, 608, 8), null)
+
+  // The experimental tier warns differently: not that it will not run, but
+  // what it costs when it does — the measured speed and the measured wobble.
+  const experiment = mmh3CanvasTierWarning('turbo8-any', 1056, 608, 8)
+  assert.ok(experiment, 'the experimental tier warns on every canvas')
+  assert.ok(experiment.includes('544p'), experiment)
+  assert.ok(experiment.includes('8 步'), experiment)
+  assert.ok(experiment.includes('4 倍'), `the warning names the measured speedup: ${experiment}`)
+  assert.ok(experiment.includes('运动稳定'), `the warning names the measured cost: ${experiment}`)
+  assert.ok(experiment.includes('预览草稿'), `the warning says what the tier is for: ${experiment}`)
+  assert.ok(!experiment.includes('回退'), 'the experimental choice is not called a fallback')
 
   // The picker shows it: the warning rides on the preset that resolves to a
   // different tier on this canvas.

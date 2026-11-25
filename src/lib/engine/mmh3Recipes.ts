@@ -10,7 +10,10 @@ import { useCallback, useEffect, useState } from 'react'
 import type { Mmh3Recipe as Mmh3ServerRecipe } from '../../types'
 import type { Mmh3RecipeId } from './mmh3Recipe'
 
-/** The server's recipe ids and the app tier that mirrors each of them. */
+/** The server's recipe ids and the app tier that mirrors each of them. The
+ *  experimental turbo8-any tier maps to the server's turbo8-544p entry — the
+ *  same 544p LoRA fields — because the engine has no separate recipe for
+ *  running it off-canvas; only the app's canvas rule differs. */
 export const MMH3_SERVER_RECIPE_MAP: Record<string, Mmh3RecipeId> = {
   fasth3: 'turbo4',
   turbo: 'turbo4-lora',
@@ -31,25 +34,28 @@ export type Mmh3TierAvailability = {
   summary: string | null
 }
 
+/** The app tier each server recipe also answers for, or null. turbo8-544p
+ *  answers for both its own tier and the experimental any-canvas tier, so the
+ *  picker can show the same file availability for both. */
+export function mmh3ServerRecipeForTier(recipes: Mmh3ServerRecipe[] | null, tier: Mmh3RecipeId): Mmh3ServerRecipe | null {
+  if (!recipes?.length) return null
+  const wanted: string[] = tier === 'turbo8-any' ? ['turbo8-544p'] : [tier]
+  return recipes.find((recipe) => wanted.includes(MMH3_SERVER_RECIPE_MAP[recipe.id] ?? '')) ?? null
+}
+
 /** What the server says about one app tier. */
 export function mmh3TierAvailability(recipes: Mmh3ServerRecipe[] | null, tier: Mmh3RecipeId): Mmh3TierAvailability {
   const empty: Mmh3TierAvailability = { available: null, missing: [], canvas: null, note: null, summary: null }
   if (!recipes?.length) return empty
-  const server = recipes.find((recipe) => MMH3_SERVER_RECIPE_MAP[recipe.id] === tier)
+  const server = mmh3ServerRecipeForTier(recipes, tier)
   if (!server) return empty
   return {
     available: server.available,
     missing: server.missing,
-    canvas: server.canvas,
+    canvas: tier === 'turbo8-any' ? null : server.canvas,
     note: server.note,
     summary: server.summary,
   }
-}
-
-/** The server's recipe for one app tier, or null when the engine did not name it. */
-export function mmh3ServerRecipeForTier(recipes: Mmh3ServerRecipe[] | null, tier: Mmh3RecipeId): Mmh3ServerRecipe | null {
-  if (!recipes?.length) return null
-  return recipes.find((recipe) => MMH3_SERVER_RECIPE_MAP[recipe.id] === tier) ?? null
 }
 
 /** The availability of every tier the picker shows, in one map. */
