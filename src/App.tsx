@@ -2487,10 +2487,10 @@ function App() {
       // refuses --dwd on a request that carries references or anchors — the
       // refiner has no path for them. On such a draft the tier drops to its
       // VAE sibling rather than failing the submit.
-      const tier = wantedTier === 'pih3-dwd'
+      const tier = wantedTier === 'pih3-dwd' || wantedTier === 'pih3-dwd-4step'
         && (options.referenceImages?.length || options.referenceVideos?.length || options.referenceAudios?.length
           || options.firstFrame || options.lastFrame || options.keyframes?.length)
-        ? 'pih3'
+        ? wantedTier === 'pih3-dwd-4step' ? 'pih3-4step' : 'pih3'
         : mmh3TierForCanvas(wantedTier, options.width, options.height)
       const tierNotice = mmh3TierNotice(wantedTier, tier, options.width, options.height, options.steps)
       if (tierNotice) setNotice({ tone: 'neutral', text: tierNotice })

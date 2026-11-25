@@ -8,7 +8,7 @@
 // fasth3/turbo/turbo8/turbo8-544p/pdmd entries for when the engine is
 // unreachable, and the canvas pairing lives with the tier itself.
 
-export type Mmh3RecipeId = 'off' | 'turbo4' | 'turbo4-lora' | 'turbo8' | 'turbo8-544p' | 'turbo8-any' | 'pih3' | 'pih3-dwd' | 'fast' | 'pdmd'
+export type Mmh3RecipeId = 'off' | 'turbo4' | 'turbo4-lora' | 'turbo8' | 'turbo8-544p' | 'turbo8-any' | 'pih3' | 'pih3-dwd' | 'pih3-4step' | 'pih3-dwd-4step' | 'fast' | 'pdmd'
 
 export type Mmh3Target = 'main' | 'fast'
 
@@ -23,7 +23,7 @@ export type Mmh3Recipe = {
   fields: Record<string, Mmh3FieldValue>
 }
 
-export const MMH3_RECIPES: Mmh3RecipeId[] = ['off', 'turbo4', 'turbo4-lora', 'turbo8', 'turbo8-544p', 'turbo8-any', 'pih3', 'pih3-dwd', 'fast', 'pdmd']
+export const MMH3_RECIPES: Mmh3RecipeId[] = ['off', 'turbo4', 'turbo4-lora', 'turbo8', 'turbo8-544p', 'turbo8-any', 'pih3', 'pih3-dwd', 'pih3-4step', 'pih3-dwd-4step', 'fast', 'pdmd']
 
 /** What the recipe picker holds: follow the quality preset, or one explicit recipe. */
 export type Mmh3RecipeChoice = 'auto' | Mmh3RecipeId
@@ -39,6 +39,8 @@ export const MMH3_RECIPE_LABELS: Record<Mmh3RecipeId, string> = {
   'turbo8-any': 'Turbo 8 · 任意画幅（实验）',
   pih3: 'pi-H3 2 步（VAE）',
   'pih3-dwd': 'pi-H3 2 步 · DWD（最快）',
+  'pih3-4step': 'pi-H3 4 步（VAE）',
+  'pih3-dwd-4step': 'pi-H3 4 步 · DWD',
   fast: '极速 8 步（fastvideo DiT）',
   pdmd: 'PDMD 2 步（mmh3 专属）',
 }
@@ -50,6 +52,8 @@ export const MMH3_TURBO8_544P_LORA = 'minimax_h3_fl2v_turbo_8step_v1.0_comfyui_b
 export const MMH3_PDMD_LORA = 'minimax_h3_pdmd_2step_lora_rank128_bf16.safetensors'
 export const MMH3_PIH3_2STEP_PATCH = 'minimax_h3_pih3_2step.safetensors'
 export const MMH3_PIH3_2STEP_DWD = 'minimax_h3_pih3_2step_dwd.safetensors'
+export const MMH3_PIH3_4STEP_PATCH = 'minimax_h3_pih3_4step.safetensors'
+export const MMH3_PIH3_4STEP_DWD = 'minimax_h3_pih3_4step_dwd.safetensors'
 
 /** The canvases the turbo8 family was trained on; the shift pairs with the canvas. */
 export const MMH3_TURBO8_CANVAS: Record<'turbo8' | 'turbo8-544p', { width: number; height: number }> = {
@@ -203,6 +207,43 @@ export function mmh3VideoRecipe(id: Mmh3RecipeId, options: Mmh3RecipeOptions = {
           schedule: 'pih3',
           steps: 2,
           dwd: MMH3_PIH3_2STEP_DWD,
+          attention: 'sol',
+          'attention-precision': 'int8-fp8',
+          'sparse-start': 0,
+          ...shift,
+        },
+      }
+    case 'pih3-4step':
+      // The four-step student of the same distillation: more denoising steps
+      // than the two-step one, so the same engine pih3 grid (steps must be
+      // 2 or 4) with the 4-step patch and the video VAE decoding.
+      return {
+        id,
+        label: MMH3_RECIPE_LABELS[id],
+        target: 'main',
+        fields: {
+          schedule: 'pih3',
+          steps: 4,
+          patch: MMH3_PIH3_4STEP_PATCH,
+          attention: 'sol',
+          'attention-precision': 'int8-fp8',
+          'sparse-start': 0,
+          ...shift,
+        },
+      }
+    case 'pih3-dwd-4step':
+      // The four-step student with the DiT-side pixel refiner, subject to the
+      // same engine rule as the two-step DWD: no references, first or last
+      // frames, keyframes or draft steps — the callers gate on that.
+      return {
+        id,
+        label: MMH3_RECIPE_LABELS[id],
+        badge: 'DWD',
+        target: 'main',
+        fields: {
+          schedule: 'pih3',
+          steps: 4,
+          dwd: MMH3_PIH3_4STEP_DWD,
           attention: 'sol',
           'attention-precision': 'int8-fp8',
           'sparse-start': 0,
