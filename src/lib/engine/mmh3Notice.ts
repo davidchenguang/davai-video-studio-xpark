@@ -9,14 +9,19 @@
 // function the gates can pin. The same goes for a picture-model name neither
 // the engine nor the standing mirror knows.
 
-import type { Mmh3RecipeId } from './mmh3Recipe'
+import { MMH3_RECIPE_LABELS, type Mmh3RecipeId } from './mmh3Recipe'
+
+/**
+ * The canvases the turbo8 family runs on, as the picker names them.
+ */
+export const MMH3_TURBO8_CANVASES = '1344×768 与 960×544'
 
 /**
  * The pairing notice for one submit, or null when the chosen tier reached the
  * request unchanged. `wantedTier` is what the user picked, `tier` what
  * `mmh3TierForCanvas` resolved for the submitted canvas.
  */
-export function mmh3TierNotice(wantedTier: Mmh3RecipeId, tier: Mmh3RecipeId, width: number, height: number): string | null {
+export function mmh3TierNotice(wantedTier: Mmh3RecipeId, tier: Mmh3RecipeId, width: number, height: number, steps?: number): string | null {
   if (tier === wantedTier) return null
   if (tier === 'turbo8-544p') {
     // Landing on turbo8-544p is the intended canvas pairing, not a fallback;
@@ -24,8 +29,30 @@ export function mmh3TierNotice(wantedTier: Mmh3RecipeId, tier: Mmh3RecipeId, wid
     return `当前画布 ${width}×${height}：Turbo 8 已配对到 544p 变体（turbo8-544p，8 步）。`
   }
   // Any other re-aim means the canvas is not one turbo8 was trained on, so the
-  // render falls back to the standard recipe at the engine's default steps.
-  return `当前画布 ${width}×${height} 不提供 turbo8（只支持 1344×768 与 960×544），已回退到标准配方（引擎默认步数）。`
+  // render falls back to the standard recipe: no turbo8 LoRA, and the steps the
+  // picker shows. The step count is named because the fallback is where the
+  // number the user picked and the number that runs used to differ.
+  return `当前画布 ${width}×${height} 不提供 turbo8（只支持 ${MMH3_TURBO8_CANVASES}），已回退到标准配方（没有 turbo8 的 8 步 LoRA，${stepsPhrase(steps)}）。`
+}
+
+/**
+ * The warning shown the moment a turbo tier is picked on a canvas it was not
+ * trained on — before the submit, so the fallback is never a surprise. The
+ * standard recipe runs the steps the picker shows, but without turbo8's LoRA:
+ * that is the part the user has to know before the render, because the 8-step
+ * weights are what made 8 steps enough in the first place.
+ */
+export function mmh3CanvasTierWarning(tier: Mmh3RecipeId, width: number, height: number, steps?: number): string | null {
+  if (tier !== 'turbo8' && tier !== 'turbo8-544p') return null
+  const canvas = tier === 'turbo8' ? { width: 1344, height: 768 } : { width: 960, height: 544 }
+  if (width === canvas.width && height === canvas.height) return null
+  return `${MMH3_RECIPE_LABELS[tier]} 只在 ${canvas.width}×${canvas.height} 画布上提供；当前画布 ${width}×${height} 会回退到标准配方（没有 turbo8 的 8 步 LoRA，${stepsPhrase(steps)}）。改画幅可用 turbo8，或在「mmh3 配方」里另选一档。`
+}
+
+/** How the step count reads in the wording: the number the picker shows. */
+function stepsPhrase(steps?: number): string {
+  const count = Math.round(Number(steps))
+  return Number.isFinite(count) && count > 0 ? `按你选的 ${count} 步运行` : '按你选的步数运行'
 }
 
 /**

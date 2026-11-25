@@ -362,6 +362,36 @@ gate('G5', 'The mmh3 recipes keep the fields the server accepts', () => {
     assert.ok(!MMH3_MACHINE_OPTIONS.includes(name), `The engine recipe sends the machine option "${name}"`)
   }
 
+  // The standard recipe has no step count of its own, so the steps the user
+  // picked are what it runs on. The engine's base recipe answers with 20
+  // steps, and that default used to swallow the choice: a render quietly ran
+  // more steps than the picker said.
+  const standardWithUserSteps = mmh3VideoRequest({ engine, recipe: 'off', prompt: 'a wave', steps: 8, serverOptions: { 'shift-video': 12, 'shift-audio': 3, steps: 20 } })
+  assert.equal(standardWithUserSteps.fields.steps, 8, 'The standard recipe runs the steps the user picked, not the engine default')
+  assert.equal(standardWithUserSteps.fields['shift-video'], 12, 'The standard recipe keeps the engine shift when the user named none')
+  const standardWithUserShift = mmh3VideoRequest({ engine, recipe: 'off', prompt: 'a wave', steps: 8, shiftVideo: 6, shiftAudio: 2, serverOptions: { 'shift-video': 12, 'shift-audio': 3, steps: 20 } })
+  assert.equal(standardWithUserShift.fields['shift-video'], '6', 'The standard recipe runs the video shift the user picked')
+  assert.equal(standardWithUserShift.fields['shift-audio'], '2', 'The standard recipe runs the audio shift the user picked')
+  assert.equal(standardWithUserShift.fields.steps, 8, 'The standard recipe still runs the steps the user picked')
+  // The shift is a form field, so it travels as text — the same shape the
+  // local recipe table writes, which is why the two paths agree.
+  assert.equal(mmh3VideoRequest({ engine, recipe: 'off', prompt: 'a wave', shiftVideo: 6, shiftAudio: 2 }).fields['shift-video'], '6', 'The local table writes the same shift as text')
+
+  // A fixed recipe owns its step count: the 8-step LoRA is distilled for 8
+  // steps, so the user's number does not apply there.
+  const turbo8 = mmh3VideoRequest({ engine, recipe: 'turbo8', prompt: 'a wave', steps: 20, serverOptions: { 'shift-video': 6, 'shift-audio': 3, steps: 8 } })
+  assert.equal(turbo8.fields.steps, 8, 'A fixed recipe runs the steps its weights were distilled for')
+  const turbo8Local = mmh3VideoRequest({ engine, recipe: 'turbo8', prompt: 'a wave', steps: 20 })
+  assert.equal(turbo8Local.fields.steps, 8, 'The local table holds the same fixed step count when the engine cannot be asked')
+
+  // The canvas that runs turbo8: two canvases, and on any other one the
+  // request falls back to the standard recipe — which is why the picker warns
+  // instead of silently rendering something else.
+  assert.equal(mmh3TierForCanvas('turbo8', 1344, 768), 'turbo8', 'turbo8 runs on the canvas it was trained on')
+  assert.equal(mmh3TierForCanvas('turbo8', 960, 544), 'turbo8-544p', 'the 544p canvas pairs with the 544p variant')
+  assert.equal(mmh3TierForCanvas('turbo8', 1056, 608), 'off', 'a canvas turbo8 was not trained on falls back to the standard recipe')
+  assert.deepEqual(plain(mmh3TierCanvas('turbo8')), { width: 1344, height: 768 }, 'The turbo8 canvas is the one its LoRA was trained on')
+
   // The multi-anchor keyframes travel as paired keyframe/frame-index fields.
   const anchored = mmh3VideoRequest({ engine, recipe: 'off', prompt: 'a wave', duration: 5, keyframes: [{ frameIndex: 30, path: '/tmp/anchor-1.png' }, { frameIndex: 60, path: '/tmp/anchor-2.png' }] })
   assert.deepEqual(plain(anchored.files.map((file) => file.field)), ['keyframe', 'keyframe'], 'Each anchor uploads as a keyframe file')

@@ -84,6 +84,17 @@ export function mmh3VideoRequest(request: Mmh3VideoRequest): Mmh3Request {
       .filter(([name, value]) => value !== null && value !== undefined && !MMH3_MACHINE_OPTIONS.includes(name))
       .map(([name, value]) => [name, value as string | number]))
     : { ...recipe.fields }
+  // The step count of a fixed recipe (turbo8's 8, pdmd's 2) is part of the
+  // weights and stays the engine's. The standard recipe has no such number, so
+  // the steps the user picked are what it runs on — the engine's own default
+  // (20) would otherwise swallow the choice, and a render would quietly run
+  // more steps than the picker says. The shifts are the same story: a canvas-
+  // paired recipe owns its shifts, the standard recipe does not.
+  if (request.recipe === 'off') {
+    if (request.steps !== undefined) fields.steps = Math.max(1, Math.round(Number(request.steps) || 1))
+    if (request.shiftVideo !== undefined) fields['shift-video'] = String(request.shiftVideo)
+    if (request.shiftAudio !== undefined) fields['shift-audio'] = String(request.shiftAudio)
+  }
   if (request.prompt.trim()) fields.prompt = request.prompt.trim()
   if (request.seed !== undefined) fields.seed = Math.round(request.seed)
   if (request.width) fields.width = Math.round(request.width)

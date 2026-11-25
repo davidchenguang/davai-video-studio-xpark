@@ -31,7 +31,7 @@ export type Mmh3RecipeChoice = 'auto' | Mmh3RecipeId
 export const MMH3_RECIPE_CHOICES: Mmh3RecipeChoice[] = ['auto', ...MMH3_RECIPES]
 
 export const MMH3_RECIPE_LABELS: Record<Mmh3RecipeId, string> = {
-  off: '标准（引擎默认步数）',
+  off: '标准（按所选步数）',
   turbo4: 'Turbo 4（FastH3 patch）',
   'turbo4-lora': 'Turbo 4（lightx2v 同权重）',
   turbo8: 'Turbo 8（768p · lightx2v）',

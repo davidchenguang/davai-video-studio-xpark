@@ -18,7 +18,7 @@ const read = (file) => fs.readFileSync(path.join(root, file), 'utf8')
 const loadModule = (file) => load(path.join(root, file))
 
 const { mmh3EngineHealth, engineHealthAnnouncement, engineHealthStamp, ENGINE_HEALTH_REFRESH_MS, ENGINE_HEALTH_TTL_MS } = loadModule('src/lib/engine/engineHealth.ts')
-const { mmh3TierNotice, mmh3UnknownImageModelNotice } = loadModule('src/lib/engine/mmh3Notice.ts')
+const { mmh3TierNotice, mmh3CanvasTierWarning, mmh3UnknownImageModelNotice } = loadModule('src/lib/engine/mmh3Notice.ts')
 const { mmh3TierForCanvas } = loadModule('src/lib/engine/mmh3Recipe.ts')
 
 const engine = { id: 'mmh3', kind: 'mmh3', label: 'mmh3 (本机)', baseUrl: 'http://127.0.0.1:8888' }
@@ -151,8 +151,10 @@ gate('S6 the tier-pairing notice describes the real pairing', () => {
 
   // The fallback case: an untrained canvas falls back to the standard recipe.
   assert.equal(mmh3TierForCanvas('turbo8', 1344, 576), 'off')
-  const fallback = mmh3TierNotice('turbo8', 'off', 1344, 576)
+  const fallback = mmh3TierNotice('turbo8', 'off', 1344, 576, 8)
   assert.ok(fallback.includes('标准配方'), fallback)
+  assert.ok(fallback.includes('没有 turbo8 的 8 步 LoRA'), fallback)
+  assert.ok(fallback.includes('按你选的 8 步运行'), `the notice names the steps that will run: ${fallback}`)
   assert.ok(!fallback.includes('30 步'), fallback)
 
   // No re-aim, no notice.
@@ -161,8 +163,34 @@ gate('S6 the tier-pairing notice describes the real pairing', () => {
 
   // The component delegates instead of wording it inline.
   const app = read('src/App.tsx')
-  assert.ok(app.includes('mmh3TierNotice(wantedTier, tier, options.width, options.height)'), 'App.tsx uses the pure notice function')
+  assert.ok(app.includes('mmh3TierNotice(wantedTier, tier, options.width, options.height, options.steps)'), 'App.tsx uses the pure notice function')
   assert.ok(!/已回退到标准 \d+ 步/.test(app), 'no hardcoded step count remains in the component')
+})
+
+// S6b: the picker warns before the submit, not only after it. A turbo tier on
+// a canvas it was not trained on runs the standard recipe — the chosen steps,
+// but without the turbo8 LoRA, which is the part worth knowing before the
+// render, so the warning has to say both.
+gate('S6b the canvas warning names the fallback and its step count', () => {
+  const warning = mmh3CanvasTierWarning('turbo8', 1056, 608, 8)
+  assert.ok(warning, 'a turbo tier on an untrained canvas warns')
+  assert.ok(warning.includes('1056×608'), warning)
+  assert.ok(warning.includes('1344×768'), warning)
+  assert.ok(warning.includes('没有 turbo8 的 8 步 LoRA'), `the warning says the LoRA is not applied: ${warning}`)
+  assert.ok(warning.includes('按你选的 8 步运行'), `the warning names the steps that will actually run: ${warning}`)
+
+  // The canvas the tier runs on says nothing.
+  assert.equal(mmh3CanvasTierWarning('turbo8', 1344, 768, 8), null)
+  assert.equal(mmh3CanvasTierWarning('turbo8-544p', 960, 544, 8), null)
+  // A tier without a canvas of its own says nothing.
+  assert.equal(mmh3CanvasTierWarning('off', 1056, 608, 8), null)
+  assert.equal(mmh3CanvasTierWarning('pdmd', 1056, 608, 8), null)
+
+  // The picker shows it: the warning rides on the preset that resolves to a
+  // different tier on this canvas.
+  const app = read('src/App.tsx')
+  assert.ok(app.includes('mmh3CanvasTierWarning('), 'the inspector asks the pure warning function')
+  assert.ok(app.includes('presetTierRuns'), 'the inspector resolves the preset tier for the current canvas')
 })
 
 // S7: the picture models the engine offers ride on the health, each with
