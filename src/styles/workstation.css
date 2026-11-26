@@ -44,7 +44,7 @@ body { background: var(--bg); }
 .main-area { background: radial-gradient(circle at 80% -5%, rgba(44,112,178,.12), transparent 30%), var(--surface); }
 .create-page, .standard-page { width: min(1800px, 100%); padding: 24px clamp(20px, 3vw, 54px) 56px; }
 .page-heading { margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid var(--surface-3); }
-.page-heading h1 { font-size: clamp(26px, 2.1vw, 34px); letter-spacing: -.03em; }
+.page-heading h1 { letter-spacing: normal; }
 .page-heading p { font-size: 13px; }
 .eyebrow { color: var(--info-accent) !important; font-size: 9px !important; letter-spacing: .2em; }
 .heading-state span { border-color: rgba(112,188,255,.28); background: rgba(112,188,255,.07); }
@@ -155,7 +155,6 @@ body { background: var(--bg); }
   .connection-chip { margin-left: auto; }
   .create-page, .standard-page { padding: 16px 12px 32px; }
   .page-heading { align-items: flex-start; flex-direction: column; gap: 10px; }
-  .page-heading h1 { font-size: 25px; }
   .page-heading p { font-size: 12px; }
   .create-section { padding: 16px; }
   .prompt-field > textarea, .smart-prompt-editor > textarea { min-height: 190px; font-size: 14px; }
@@ -347,7 +346,7 @@ input[type='search']:disabled {
   border-radius: 9px;
   background: linear-gradient(100deg, var(--surface-2), var(--surface) 72%);
 }
-.minimax-workspace .page-heading h1 { margin-top: 1px; font-size: 23px; letter-spacing: -.025em; }
+.minimax-workspace .page-heading h1 { margin-top: 1px; }
 .minimax-workspace .page-heading > div > p:last-child { margin-top: 3px; font-size: 11px; }
 .minimax-workspace .page-heading .eyebrow { font-size: 8px !important; letter-spacing: .17em; }
 .minimax-workspace .heading-state { align-self: center; }
@@ -516,7 +515,6 @@ input[type='search']:disabled {
 @media (max-width: 620px) {
   .minimax-workspace { padding: 10px 8px 28px; }
   .minimax-workspace .page-heading { padding: 12px; }
-  .minimax-workspace .page-heading h1 { font-size: 21px; }
   .minimax-workspace .mode-tabs { grid-template-columns: 1fr; }
   .minimax-workspace .source-media-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .minimax-workspace .reference-media-strip > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }

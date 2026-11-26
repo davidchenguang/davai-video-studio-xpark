@@ -14,6 +14,9 @@
 }
 .character-workspace-v2 .character-titlebar > div:first-child { min-width: 0; }
 .character-workspace-v2 .character-titlebar > div:first-child > span { overflow: hidden; }
+/* The character name is the page's h1 — same display size as every other
+   workspace's masthead, but inline in the titlebar rather than a full row. */
+.character-workspace-v2 .character-titlebar .character-title-name { margin: 0; overflow: hidden; color: var(--text); font-family: inherit; font-size: var(--oy-font-display); font-weight: 600; line-height: 1.25; letter-spacing: normal; text-overflow: ellipsis; white-space: nowrap; }
 .character-workspace-v2 .character-titlebar small { max-width: 60ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .character-workspace-v2 .character-favorite { display: grid; flex: none; width: 28px; height: 28px; place-items: center; border: 1px solid var(--line); border-radius: 5px; background: var(--surface-3); color: var(--muted); cursor: pointer; }
 .character-workspace-v2 .character-favorite.active { color: var(--accent); }

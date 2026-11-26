@@ -385,7 +385,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
 .sidebar { padding-inline:10px; }
 .nav-section-label { color:var(--muted-2); font-size:9px; letter-spacing:.12em; }
 .page-heading { border-color:var(--line); }
-.page-heading h1 { color:var(--text); font-weight:680; letter-spacing:-.035em; }
+.page-heading h1 { color:var(--text); }
 .page-heading p,.page-heading small { color:var(--muted); }
 :where(.settings-section,.library-card,.job-list,.library-toolbar,.character-workbench,.character-project-list,.wardrobe-workspace,.location-workspace,.hair-workspace,.accessory-workspace,.reference-prep-panel,.reference-prep-assignment,.movie-media-panel,.movie-inspector,.movie-timeline-shell,.zimage-composer,.zimage-preview-panel,.ace-composer,.ace-preview-panel,.preview-panel,.composer-panel) { background:var(--surface); border-color:var(--line); box-shadow:none; }
 :where(.modal-backdrop,.media-lightbox-backdrop,.source-media-backdrop) { background:rgb(3 6 10 / 78%); backdrop-filter:blur(10px); }
@@ -616,7 +616,6 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
     align-items:center;
   }
   .page-heading .eyebrow { margin-bottom:8px; color:var(--info-accent); font-weight:800; letter-spacing:.15em; }
-  .page-heading h1 { line-height:1.1; }
   .page-heading>div>p:last-child { max-width:760px; margin-top:7px; line-height:1.55; }
   .heading-actions,.page-heading>.primary-button { flex:0 0 auto; }
 

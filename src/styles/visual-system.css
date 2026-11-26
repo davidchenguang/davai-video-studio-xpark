@@ -13,7 +13,6 @@
 
 .page-heading { position: relative; align-items: center; padding-bottom: 16px; }
 .page-heading::after { content: ''; position: absolute; right: 0; bottom: 0; left: 0; height: 2px; border-radius: 999px; background: var(--spectrum); opacity: .72; }
-.page-heading h1 { text-wrap: balance; }
 .page-heading > div:first-child { min-width: 0; }
 
 .nav-button { position: relative; }
@@ -515,7 +514,7 @@
 .nav-group .nav-button { min-height: 38px; }
 .nav-group .nav-button.active { box-shadow: inset 3px 0 0 var(--accent); }
 .page-heading { padding-bottom: 14px; }
-.page-heading h1 { max-width: 720px; font-size: clamp(25px, 2.35vw, 35px); letter-spacing: -.025em; }
+.page-heading h1 { max-width: 720px; text-wrap: balance; }
 .page-heading > div > p:last-child { max-width: 700px; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .workspace-stage-nav { margin-bottom: 12px; background: rgba(11,26,44,.62); border-color: rgba(52,81,113,.72); }
 .workspace-stage-nav button { color: var(--muted); }
