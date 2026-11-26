@@ -25,8 +25,18 @@ export function WorkspaceSidebar(props: WorkspaceSidebarProps) {
   const groups = workspaceGroups.filter(group => group.id !== 'settings')
   const activeItem = useRef<HTMLButtonElement>(null)
   // The navigation is taller than the rail; keep the workspace you are in
-  // visible when it changes from somewhere else in the product.
-  useEffect(() => { activeItem.current?.scrollIntoView({ block: 'nearest' }) }, [props.view, props.musicEngine])
+  // visible when it changes from somewhere else in the product. Line it up with
+  // the top of the rail instead of scrolling the minimum amount — "nearest"
+  // leaves the row above cut in half at the top edge.
+  useEffect(() => {
+    const item = activeItem.current
+    const rail = item?.closest('.sidebar-nav') as HTMLElement | null
+    if (!item || !rail) return
+    const railRect = rail.getBoundingClientRect()
+    const itemRect = item.getBoundingClientRect()
+    if (itemRect.top >= railRect.top && itemRect.bottom <= railRect.bottom) return
+    rail.scrollTop += itemRect.top - railRect.top
+  }, [props.view, props.musicEngine])
   return <>
     {props.open && <button className="mobile-sidebar-backdrop" aria-label="关闭工作区菜单" onClick={props.onClose} />}
     <aside className="sidebar" aria-label="工作区侧边栏" onClick={event => { if (window.innerWidth <= 680 && (event.target as HTMLElement).closest('.nav-button')) props.onClose() }}>

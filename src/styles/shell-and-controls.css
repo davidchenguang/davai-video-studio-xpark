@@ -372,7 +372,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .nav-button[data-item-type="location"] svg { color: var(--asset-teal, var(--info-accent)); }
 .nav-button[data-item-type].active { color: var(--text); }
 .sidebar-spacer { flex: 1; }
-.model-health { display: flex; align-items: center; gap: 10px; margin: 0 4px 10px; padding: 10px 8px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); color: var(--warning); white-space: nowrap; overflow: hidden; }
+.model-health { display: flex; align-items: center; gap: 8px; margin: 0 4px 10px; padding: 10px 10px 10px 30px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); color: var(--warning); white-space: nowrap; overflow: hidden; }
 .model-health.healthy { color: var(--accent); }
 .model-health div { display: grid; min-width: 0; }
 .model-health strong { font-size: 11px; font-weight: 600; }
@@ -396,10 +396,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .sidebar-spacer { flex: 0 0 auto; }
 .sidebar-status { display: grid; gap: 8px; flex-shrink: 0; }
 .sidebar-status .model-health { margin: 0; }
-.sidebar-status-current { display: flex; align-items: center; gap: 10px; margin: 0 4px; padding: 10px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--muted); white-space: nowrap; overflow: hidden; font: inherit; text-align: left; cursor: default; }
+.sidebar-status-current { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 10px 10px 30px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--muted); white-space: nowrap; overflow: hidden; font: inherit; text-align: left; cursor: default; }
 .sidebar-status-current.offline { cursor: pointer; border-color: rgba(240,188,102,.28); }
 .sidebar-status-current.offline:hover { background: var(--surface-3); color: var(--text); }
-.sidebar-status-dot { flex: 0 0 auto; width: 9px; height: 9px; border-radius: 50%; background: var(--muted-2); }
+.sidebar-status-dot { flex: 0 0 auto; width: 9px; height: 9px; margin: 4px; border-radius: 50%; background: var(--muted-2); }
 .sidebar-status-current.connected .sidebar-status-dot { background: var(--status-ok, #4fd68a) /* theme-exempt: status-ok is undefined; fallback is the green status pin (D15) */; box-shadow: 0 0 8px rgba(79,214,138,.45); }
 .sidebar-status-current.offline .sidebar-status-dot { background: var(--warning); }
 .sidebar-status-current div { display: grid; min-width: 0; line-height: 1.2; }
@@ -413,6 +413,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .sidebar-collapsed .sidebar-status-current { justify-content: center; padding: 8px 0; margin-inline: 0; }
 .sidebar-collapsed .sidebar-status-current div { display: none; }
 .sidebar-collapsed .sidebar-status .model-health { margin: 0; }
+
+/* The status block and the navigation above it share one icon column (30px).
+   The dot, the drive icon and the gear used to sit at 30px, 12px and 8px, so
+   the bottom of the rail read as a different layout from the list above it.
+   The narrow video shell is an icon-only rail — there the column collapses. */
+@media (max-width: 900px) {
+  .app-shell.studio-shell-active .sidebar-status-current,
+  .app-shell.video-shell-active .sidebar-status-current,
+  .app-shell.studio-shell-active .model-health,
+  .app-shell.video-shell-active .model-health { padding-inline: 0; gap: 0; }
+}
 
 .main-area { position: relative; min-width: 0; min-height: 0; overflow: auto; background: radial-gradient(circle at 85% -10%, rgba(198,255,99,.035), transparent 25%), var(--bg); }
 .create-page, .standard-page { width: min(1720px, 100%); min-height: 100%; margin: 0 auto; padding: 24px clamp(18px, 2.4vw, 38px) 40px; }

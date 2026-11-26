@@ -99,6 +99,10 @@
   .app-shell .sidebar .nav-section-label,
   .app-shell .sidebar .nav-subgroup-label { display: none; }
   .app-shell .sidebar .nav-button { justify-content: center; padding: 0; }
+  /* The rail is 64px wide here. The video shell already folds its labels
+     away; the studio shell used to keep them and spill out of the rail. */
+  .app-shell.studio-shell-active .sidebar :is(.sidebar-brand-text, .sidebar-browse span, .sidebar-browse kbd, .sidebar-status-current div, .model-health div) { display: none; }
+  .app-shell.studio-shell-active .sidebar :is(.sidebar-brand, .sidebar-browse, .sidebar-status-current) { justify-content: center; }
 }
 
 @media (max-width: 680px) {
