@@ -240,7 +240,7 @@ export function ZImageWorkspace({
 
   return <div className="standard-page zimage-workspace">
     <div className="page-heading">
-      <div><p className="eyebrow">创作 · Z‑IMAGE</p><h1>生成图片</h1><p>用专注的图片控制设计可投入生产的静帧与开场画面。</p></div>
+      <div><h1>Z-Image</h1><p>用专注的图片控制设计可投入生产的静帧与开场画面。</p></div>
       <div className="heading-state"><span className={connected && available ? 'ok' : 'warn'}>{connected && available ? <Check size={15} /> : <AlertCircle size={15} />}{connected ? available ? variant === 'turbo' ? 'Turbo 就绪' : '原版就绪' : variant === 'turbo' ? '需要 Turbo 模型' : '需要原版模型' : '引擎离线'}</span></div>
     </div>
 

@@ -21,9 +21,9 @@ import { thumbnailCachePath } from './lib/libraryReferences'
 import { H3_BENCHMARK_CONFIG_STORAGE_KEY, H3_BENCHMARK_STORAGE_KEY, benchmarkResultPatch, formatBenchmarkDuration, h3BenchmarkBackends, h3ImageStackReport, h3StackReport, loadH3BenchmarkConfig, loadH3BenchmarkResults, type H3BenchmarkConfig, type H3BenchmarkResult } from './lib/h3Diagnostics'
 import { findH3ParallelAttentionNode, findH3PreviewOverrideNode, findSolAttentionNode, findSolCompatibleCacheNode } from './lib/h3NodeDetection'
 import { engineModelFiles, mergeModelFiles } from './lib/modelInventory'
-import { workspaceTips } from './lib/workspaceTips'
+import { workspaceTipsFor } from './lib/workspaceTips'
 import { useLocalPersistence } from './lib/useLocalPersistence'
-import { workspaceLabel, workspaceProjectScope, workspaceProjectLabel, workspaceStorageKey, type WorkspaceProjectScope } from './lib/workspaceNavigation'
+import { workspaceLabel, workspaceNameIn, workspaceProjectScope, workspaceProjectLabel, workspaceStorageKey, type WorkspaceProjectScope } from './lib/workspaceNavigation'
 import { PreviewPanel } from './components/Workspace'
 import { importSceneDraft } from './lib/sceneLegacyAdapter'
 import { analyzeSceneReference } from './lib/referenceAnalysis'
@@ -3528,7 +3528,7 @@ function App() {
         {view !== 'create' && <StudioTopBar view={view} musicEngine={musicEngine} projectName={workspaceProjects.find(project => project.id === activeWorkspaceProjectId && project.scope === workspaceProjectScope(view, musicEngine))?.name ?? '当前工作区'} connected={status.connected} onOpenProjects={() => setProjectManagerOpen(true)} onFindSettings={openWorkspaceSearch} onOpenSettings={() => setView('settings')} onOpenCompare={() => setCompareOpen(true)} compareOpen={compareOpen} />}
         <button className="titlebar-mobile-menu" onClick={() => setSidebarOpen(true)} aria-label="打开工作区菜单"><Menu size={18} /></button>
         <div className="titlebar-brand"><span className="brand-mark"><Film size={18} /></span><span><strong>DavAi Video Studio</strong><small>创作&nbsp;&nbsp;•&nbsp;&nbsp;可视化&nbsp;&nbsp;•&nbsp;&nbsp;讲故事</small></span></div>
-        <button className="titlebar-search" type="button" onClick={openWorkspaceSearch} title={`在${workspaceTips[view].title}中搜索设置`} aria-haspopup="dialog" aria-expanded={workspaceSearchOpen} aria-keyshortcuts="Control+F Meta+F"><Search size={15} /><span>在{workspaceTips[view].title}中查找设置…</span><kbd>Ctrl+F</kbd></button>
+        <button className="titlebar-search" type="button" onClick={openWorkspaceSearch} title={`在${workspaceNameIn(workspaceTipsFor(view, musicEngine).title)}中搜索设置`} aria-haspopup="dialog" aria-expanded={workspaceSearchOpen} aria-keyshortcuts="Control+F Meta+F"><Search size={15} /><span>在{workspaceNameIn(workspaceTipsFor(view, musicEngine).title)}中查找设置…</span><kbd>Ctrl+F</kbd></button>
         {view === 'create' && <div className="titlebar-mode-widget" role="tablist" aria-label="视频输入模式">{modeInfo.map((item) => <button key={item.id} type="button" role="tab" aria-selected={mode === item.id} className={mode === item.id ? 'selected' : ''} title={`${item.label} · ${item.note}`} onClick={() => setMode(item.id)}><item.icon size={15} /><span>{item.label}</span></button>)}</div>}
         <div className="titlebar-drag" />
         {view === 'create' && <div className="titlebar-generation-actions" aria-label="视频生成操作">
@@ -3547,8 +3547,8 @@ function App() {
       <WorkspaceNavigator open={navigatorOpen} onOpenChange={setNavigatorOpen} view={view} engine={musicEngine} onNavigate={(next, engine) => { if (engine) setMusicEngine(engine); setView(next) }} onProjects={() => setProjectManagerOpen(true)} onTips={() => setHelpOpen(true)} onFind={openWorkspaceSearch} onReset={['create', 'ltx25', 'ltxripple', 'zimage', 'h3image'].includes(view) ? resetCurrentWorkspace : undefined} />
       {workspaceSearchOpen && <div className="workspace-search-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setWorkspaceSearchOpen(false) }}>
         <section className="workspace-search-dialog" role="dialog" aria-modal="true" aria-labelledby="workspace-search-title">
-          <div className="workspace-search-input-wrap"><Search size={17} /><input ref={workspaceSearchInputRef} type="search" value={workspaceSearchQuery} onChange={(event) => setWorkspaceSearchQuery(event.target.value)} onKeyDown={handleWorkspaceSearchKeyDown} placeholder={`搜索${workspaceTips[view].title}设置`} autoComplete="off" spellCheck={false} aria-labelledby="workspace-search-title" /><kbd>Esc</kbd></div>
-          <div className="workspace-search-heading"><span><strong id="workspace-search-title">查找工作区设置</strong><small>{workspaceSearchQuery ? `${workspaceSearchResults.length} 个匹配设置 · 选择一项即可跳转` : `在${workspaceTips[view].title}中搜索控件，然后直接跳转到目标。`}</small></span><button type="button" className="icon-button" onClick={() => setWorkspaceSearchOpen(false)} aria-label="关闭设置搜索"><X size={17} /></button></div>
+          <div className="workspace-search-input-wrap"><Search size={17} /><input ref={workspaceSearchInputRef} type="search" value={workspaceSearchQuery} onChange={(event) => setWorkspaceSearchQuery(event.target.value)} onKeyDown={handleWorkspaceSearchKeyDown} placeholder={`搜索${workspaceNameIn(workspaceTipsFor(view, musicEngine).title)}设置`} autoComplete="off" spellCheck={false} aria-labelledby="workspace-search-title" /><kbd>Esc</kbd></div>
+          <div className="workspace-search-heading"><span><strong id="workspace-search-title">查找工作区设置</strong><small>{workspaceSearchQuery ? `${workspaceSearchResults.length} 个匹配设置 · 选择一项即可跳转` : `在${workspaceNameIn(workspaceTipsFor(view, musicEngine).title)}中搜索控件，然后直接跳转到目标。`}</small></span><button type="button" className="icon-button" onClick={() => setWorkspaceSearchOpen(false)} aria-label="关闭设置搜索"><X size={17} /></button></div>
           <div className="workspace-search-results" role="listbox" aria-label="工作区设置搜索结果">
             {workspaceSearchResults.length === 0
               ? <div className="workspace-search-empty"><Search size={22} /><strong>未找到设置</strong><span>可以试试「分辨率」「时长」「采样器」「输出」或「预览」这样的标签。</span></div>
@@ -3558,7 +3558,7 @@ function App() {
         </section>
       </div>}
 
-      {helpOpen && <WorkspaceTips view={view} onClose={() => setHelpOpen(false)} />}
+      {helpOpen && <WorkspaceTips view={view} engine={musicEngine} onClose={() => setHelpOpen(false)} />}
       {compareOpen && <VideoCompare onClose={closeVideoCompare} />}
       {projectManagerOpen && <WorkspaceProjectManager activeScope={workspaceProjectScope(view, musicEngine)} projects={workspaceProjects} onClose={() => setProjectManagerOpen(false)} onSave={saveWorkspaceProject} onLoad={loadWorkspaceProject} onRename={renameWorkspaceProject} onDelete={deleteWorkspaceProject} feedback={notice} />}
 
@@ -3993,7 +3993,7 @@ function StudioTopBar({ view, musicEngine, projectName, connected, onOpenProject
     <span className="studio-topbar-current" aria-current="page">{workspaceLabel(view, musicEngine)}</span>
     <span className="video-mode-spacer" />
     <button type="button" className="video-project-name" onClick={onOpenProjects} title="打开项目">项目：{projectName}<ChevronDown size={13} /></button>
-    <button type="button" className="studio-topbar-find" onClick={onFindSettings} title={`在${workspaceLabel(view, musicEngine)}中查找设置（Ctrl+F）`} aria-label="查找工作区设置" aria-keyshortcuts="Control+F Meta+F"><Search size={15} /><span>查找设置</span></button>
+    <button type="button" className="studio-topbar-find" onClick={onFindSettings} title={`在${workspaceNameIn(workspaceLabel(view, musicEngine))}中查找设置（Ctrl+F）`} aria-label="查找工作区设置" aria-keyshortcuts="Control+F Meta+F"><Search size={15} /><span>查找设置</span></button>
     <button className="compare-titlebar-button" type="button" onClick={onOpenCompare} aria-haspopup="dialog" aria-expanded={compareOpen} title="打开视频对比"><Columns3 size={15} /><span>对比</span></button>
     <button type="button" className={`video-pipeline-state ${connected ? 'ready' : ''}`} onClick={onOpenSettings} title="打开连接设置"><i />{connected ? '引擎已连接' : '离线 · 去设置'}</button>
     <span className="video-window-gutter" aria-hidden="true" />
@@ -4462,7 +4462,7 @@ export function LegacyCreateView(props: CreateViewProps) {
   return (
     <div className="create-page minimax-workspace">
       <div className="page-heading">
-        <div><p className="eyebrow">创作 · MINIMAX H3</p><h1>视频创作</h1><p>借助参考素材、可复用资产与聚焦的生产控件生成电影级视频。</p></div>
+        <div><h1>H3 视频</h1><p>借助参考素材、可复用资产与聚焦的生产控件生成电影级视频。</p></div>
         <div className="heading-actions"><div className="heading-model-card"><span><small>模型</small><strong>MiniMax H3</strong><em>{modeInfo.find((item) => item.id === mode)?.note ?? '视频生成'}</em></span><Film size={22} /></div><div className="heading-state"><span className={modelReady && h3Validated ? 'ok' : 'warn'}>{modelReady && h3Validated ? <Check size={15} /> : <AlertCircle size={15} />}{!modelReady ? '请检查模型路径' : h3Validated ? 'H3 组件已验证' : '自定义 H3 组件'}</span></div></div>
       </div>
 

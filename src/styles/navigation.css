@@ -1,0 +1,116 @@
+/* Navigation — the sidebar's own visual system.
+ *
+ * Imported last, but every rule here is written with `.app-shell .sidebar`
+ * scope and `!important` where an older stylesheet already claims the same
+ * property. The sidebar used to be restyled by nine files with three
+ * different item heights; this file is the one place that decides how the
+ * navigation looks.
+ *
+ * Metrics follow docs/design-system.md: an 8px rhythm, 4/6/8px radii, one
+ * accent, and one bold element — the workspace you are in.
+ */
+
+.app-shell .sidebar .sidebar-nav { display: grid; gap: 0; padding: 2px 0 8px; }
+
+.app-shell .sidebar .nav-group { display: grid; gap: 2px; }
+.app-shell .sidebar .nav-group + .nav-group { margin-top: 14px; padding-top: 0; border-top: 0; }
+
+/* Group heading — the loudest thing in the nav is the rule, not the word. */
+.app-shell .sidebar .nav-section-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0 10px 5px;
+  color: var(--muted) !important;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 16px;
+}
+.app-shell .sidebar .nav-section-label::after { content: ''; flex: 1 1 auto; height: 1px; background: var(--line); }
+
+/* Output-type heading — quiet annotation under its group. */
+.app-shell .sidebar .nav-subgroup { display: grid; gap: 1px; }
+.app-shell .sidebar .nav-subgroup-label {
+  display: block;
+  margin: 8px 0 2px;
+  padding: 0 10px 0 22px;
+  color: var(--muted-2);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 15px;
+}
+
+.app-shell .sidebar .nav-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px !important;
+  margin-block: 0 !important;
+  padding: 0 10px 0 30px;
+  border-radius: 7px !important;
+  font-size: 13px;
+  line-height: 1.2;
+  /* The UA stylesheet centres button text; the label has to start at one
+     left edge or the names sit at a different x each. */
+  text-align: left;
+}
+.app-shell .sidebar .nav-button svg { flex: 0 0 auto; width: 17px; height: 17px; }
+.app-shell .sidebar .nav-button span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* One active treatment: the theme's gradient chip. The second marker that
+   visual-system.css draws (a gradient rail in ::before) would say the same
+   thing twice. */
+.app-shell .sidebar .nav-button.active::before { content: none !important; }
+
+/* The engine, when the name does not already carry it. Secondary by design. */
+.app-shell .sidebar .nav-button em.nav-engine {
+  min-width: 0;
+  margin-left: auto;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--muted-2);
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.app-shell .sidebar .nav-button em.nav-count {
+  min-width: 18px;
+  margin-left: auto;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--text);
+  font-size: 10px;
+  font-style: normal;
+}
+
+/* Collapsed rail and the narrow icon rail have no room for headings. */
+.app-shell.sidebar-collapsed .sidebar .nav-section-label,
+.app-shell.sidebar-collapsed .sidebar .nav-subgroup-label { display: none; }
+.app-shell.sidebar-collapsed .sidebar .nav-button { justify-content: center; padding: 0; }
+
+@media (max-width: 900px) {
+  .app-shell .sidebar .nav-section-label,
+  .app-shell .sidebar .nav-subgroup-label { display: none; }
+  .app-shell .sidebar .nav-button { justify-content: center; padding: 0; }
+}
+
+@media (max-width: 680px) {
+  .app-shell .sidebar .nav-section-label { display: flex; }
+  .app-shell .sidebar .nav-subgroup-label { display: block; }
+  .app-shell .sidebar .nav-button { justify-content: flex-start; min-height: 40px; padding: 0 10px 0 30px; }
+  /* The drawer is a full-width menu, so every label the icon rail hides comes
+     back — including the ones the video shell hides, which used to leave the
+     drawer showing icons without names. */
+  .app-shell .sidebar :is(.nav-button span, .nav-button em, .sidebar-browse span, .sidebar-browse kbd) { display: block; }
+  .app-shell .sidebar :is(.sidebar-brand-text, .sidebar-status-current div, .model-health div) { display: grid; }
+  /* In the drawer the whole sidebar scrolls, so the navigation keeps its own
+     height instead of being squeezed under the status cards. */
+  .app-shell .sidebar .sidebar-nav { flex: 0 0 auto; overflow: visible; }
+}

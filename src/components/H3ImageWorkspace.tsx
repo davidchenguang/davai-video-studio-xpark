@@ -448,7 +448,7 @@ export function H3ImageWorkspace({
 
   return <div className="standard-page h3image-workspace">
     <div className="page-heading">
-      <div><p className="eyebrow">创作 · H3‑IMAGE</p><h1>图片 · H3-Image</h1><p>生成可直接发往 H3 与 LTX 视频的静帧；推荐使用 MiniMax 官方 H3-Image 模型。</p><p className="h3image-attribution">{result ? h3ImageTierAttribution(result.tier) : h3ImageTierAttribution(tier)}</p></div>
+      <div><h1>H3 图片</h1><p>生成可直接发往 H3 与 LTX 视频的静帧；推荐使用 MiniMax 官方 H3-Image 模型。</p><p className="h3image-attribution">{result ? h3ImageTierAttribution(result.tier) : h3ImageTierAttribution(tier)}</p></div>
       <div className="heading-state"><span className={onMmh3 ? (engineReady ? 'ok' : 'warn') : (connected ? (available ? 'ok' : 'warn') : 'warn')}>{onMmh3 ? engineReady ? <Check size={15} /> : <AlertCircle size={15} /> : connected ? available ? <Check size={15} /> : <AlertCircle size={15} /> : <AlertCircle size={15} />}{onMmh3 ? (engineReady ? 'mmh3 就绪' : 'mmh3 不可用') : connected ? available ? '模型就绪' : !tierReady ? '需要模型或 0.45' : '需要选择模型' : '引擎离线'}</span></div>
     </div>
 

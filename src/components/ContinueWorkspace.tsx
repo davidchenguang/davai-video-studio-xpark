@@ -355,7 +355,7 @@ export function ContinueWorkspace({ openRequest, jobs, connected, liveConnected,
 
   return <div className={`continue-workspace ${settingsOpen ? '' : 'settings-collapsed'} ${script.beats.length === 1 ? 'single-beat' : ''}`}>
     <header className="continue-heading">
-      <div><p className="eyebrow">续接 / H3</p><h1>续接视频</h1><p>从一个已完成的片段构建下一个镜头。每个完成的节拍都可以作为可复用的来源。</p></div>
+      <div><h1>续接视频</h1><p>从一个已完成的片段构建下一个镜头。每个完成的节拍都可以作为可复用的来源。</p></div>
       <div className="continue-heading-actions"><button className="secondary-button" type="button" disabled={locked} onClick={openSourcePicker}><FolderOpen size={15} />{source ? '更换来源' : '选择来源'}</button><button className="secondary-button" type="button" aria-pressed={settingsOpen} onClick={() => setSettingsOpen(value => !value)}><PanelRight size={15} />{settingsOpen ? '收起设置' : '展开设置'}</button></div>
     </header>
 

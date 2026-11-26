@@ -95,7 +95,7 @@ export function AceStepWorkspace({ settings, models, connected, pipelineReady, m
 
   return <div className="create-page ace-workspace">
     <div className="page-heading">
-      <div><p className="eyebrow">创作 · ACE‑STEP 1.5</p><h1>音乐创作</h1><p>用音乐方向、歌词与专注的音频控制塑造完整歌曲与纯音乐。</p></div>
+      <div><h1>ACE-Step</h1><p>用音乐方向、歌词与专注的音频控制塑造完整歌曲与纯音乐。</p></div>
       <div className="heading-state"><span className={modelReady ? 'ok' : 'warn'}>{modelReady ? <Check size={15} /> : <AlertCircle size={15} />}{modelReady ? `${selectedVariant.label} 管线就绪` : missingNodes.length ? '请更新 ComfyUI' : '缺少 ACE-Step 模型'}</span></div>
     </div>
     <div className="workspace-grid ace-workspace-grid ace-generator-grid">

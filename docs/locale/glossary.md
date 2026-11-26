@@ -74,18 +74,20 @@
 | 英文 | 中文 | 类别 | 备注 |
 | --- | --- | --- | --- |
 | location | 地点 | translate | 工作区名用「地点」，避开 scene→场景 |
-| scratchpad | 草稿本 | translate | |
-| clip master | 片段工坊 | translate | |
-| queue | 队列 | translate | |
-| video library | 视频库 | translate | |
-| movie editor | 影片剪辑 | translate | |
-| reference prep | 参考图准备 | translate | |
-| characters | 角色 | translate | 侧栏/页签语境 |
-| hair | 发型 | translate | 工作区语境 |
-| wardrobe | 服装 | translate | 工作区语境 |
-| accessories | 配饰 | translate | 工作区语境 |
-| create image | 生成图片 | translate | 工作区名「生成图片 · Z-Image」；不写「创建图片」 |
-| photo edit | 图片编辑 | translate | 工作区名「图片编辑 · FireRed」（2026-11-12 由「照片编辑」更名，与 image→图片 口径一致）；文案内「照片」一词也已统一为「图片」（源图片 / 图片横向 · 3:2 等） |
+| scratchpad | 草稿本 | translate | 工作区名「草稿本」 |
+| clip master | 片段工坊 | translate | 工作区名「片段工坊」 |
+| queue | 队列 | translate | 工作区名「队列」 |
+| video library | 视频库 | translate | 工作区名「媒体库」 |
+| movie editor | 影片剪辑 | translate | 工作区名「影片剪辑」 |
+| reference prep | 参考图准备 | translate | 工作区名「参考图准备」 |
+| characters | 角色 | translate | 工作区名「角色」（侧栏/页签语境） |
+| hair | 发型 | translate | 工作区名「发型」（工作区语境） |
+| wardrobe | 服装 | translate | 工作区名「服装」（工作区语境） |
+| accessories | 配饰 | translate | 工作区名「配饰」（工作区语境） |
+| create image | 生成图片 | translate | 工作区名「Z-Image」（2026-11-26 与「H3 图片」「LTX 2.5」统一为引擎名）；搜索别名仍可搜「生成图片」；不写「创建图片」 |
+| photo edit | 图片编辑 | translate | 工作区名「图片编辑」，引擎 FireRed 改为条目副标注（2026-11-26 由「图片编辑 · FireRed」调整）；文案内「照片」一词也已统一为「图片」（源图片 / 图片横向 · 3:2 等） |
+
+工作区名称只写一次：`src/lib/workspaceCatalog.ts` 是唯一的命名与分组来源，侧栏、Ctrl+K 查找器、顶栏与状态栏都从这里读同一个名字。分组按**产出物类型**（视频 / 图片 / 音乐），引擎名只是条目里的副标注，不是分组依据；同名引擎写法必须与上表「品牌与型号（keep）」一致。
 
 ### 提示词预设分类（`src/lib/promptPresets.ts` 的 `promptPresetCategories`）
 
