@@ -8,7 +8,7 @@
 // fasth3/turbo/turbo8/turbo8-544p/pdmd entries for when the engine is
 // unreachable, and the canvas pairing lives with the tier itself.
 
-export type Mmh3RecipeId = 'off' | 'turbo4' | 'turbo4-lora' | 'turbo8' | 'turbo8-544p' | 'turbo8-any' | 'pih3' | 'pih3-dwd' | 'pih3-4step' | 'pih3-dwd-4step' | 'fast' | 'pdmd'
+export type Mmh3RecipeId = 'off' | 'turbo4' | 'turbo4-lora' | 'turbo8' | 'turbo8-544p' | 'turbo8-any' | 'pih3' | 'pih3dwd' | 'pih3-4step' | 'pih3dwd4' | 'fast' | 'pdmd'
 
 export type Mmh3Target = 'main' | 'fast'
 
@@ -23,7 +23,7 @@ export type Mmh3Recipe = {
   fields: Record<string, Mmh3FieldValue>
 }
 
-export const MMH3_RECIPES: Mmh3RecipeId[] = ['off', 'turbo4', 'turbo4-lora', 'turbo8', 'turbo8-544p', 'turbo8-any', 'pih3', 'pih3-dwd', 'pih3-4step', 'pih3-dwd-4step', 'fast', 'pdmd']
+export const MMH3_RECIPES: Mmh3RecipeId[] = ['off', 'turbo4', 'turbo4-lora', 'turbo8', 'turbo8-544p', 'turbo8-any', 'pih3', 'pih3dwd', 'pih3-4step', 'pih3dwd4', 'fast', 'pdmd']
 
 /** What the recipe picker holds: follow the quality preset, or one explicit recipe. */
 export type Mmh3RecipeChoice = 'auto' | Mmh3RecipeId
@@ -38,9 +38,9 @@ export const MMH3_RECIPE_LABELS: Record<Mmh3RecipeId, string> = {
   'turbo8-544p': 'Turbo 8（544p · lightx2v）',
   'turbo8-any': 'Turbo 8 · 任意画幅（实验）',
   pih3: 'pi-H3 2 步（VAE）',
-  'pih3-dwd': 'pi-H3 2 步 · DWD（最快）',
+  'pih3dwd': 'pi-H3 2 步 · DWD（最快）',
   'pih3-4step': 'pi-H3 4 步（VAE）',
-  'pih3-dwd-4step': 'pi-H3 4 步 · DWD',
+  'pih3dwd4': 'pi-H3 4 步 · DWD',
   fast: '极速 8 步（fastvideo DiT）',
   pdmd: 'PDMD 2 步（mmh3 专属）',
 }
@@ -192,7 +192,7 @@ export function mmh3VideoRecipe(id: Mmh3RecipeId, options: Mmh3RecipeOptions = {
           ...shift,
         },
       }
-    case 'pih3-dwd':
+    case 'pih3dwd':
       // The same student with the DiT-side pixel refiner: the final step's
       // features go straight to RGB, skipping the video VAE decode. The
       // engine refuses --dwd on a request that carries references, first or
@@ -231,7 +231,7 @@ export function mmh3VideoRecipe(id: Mmh3RecipeId, options: Mmh3RecipeOptions = {
           ...shift,
         },
       }
-    case 'pih3-dwd-4step':
+    case 'pih3dwd4':
       // The four-step student with the DiT-side pixel refiner, subject to the
       // same engine rule as the two-step DWD: no references, first or last
       // frames, keyframes or draft steps — the callers gate on that.

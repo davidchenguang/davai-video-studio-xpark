@@ -253,11 +253,11 @@ gate('G5', 'The mmh3 recipes keep the fields the server accepts', () => {
     'pi-H3 VAE sends the pih3 schedule, its patch and the shifts it was distilled with',
   )
   assert.deepEqual(
-    plain(mmh3VideoRecipe('pih3-dwd').fields),
+    plain(mmh3VideoRecipe('pih3dwd').fields),
     { schedule: 'pih3', steps: 2, dwd: MMH3_PIH3_2STEP_DWD, attention: 'sol', 'attention-precision': 'int8-fp8', 'sparse-start': 0, 'shift-video': '12', 'shift-audio': '3' },
     'pi-H3 DWD names the refiner file in the dwd field',
   )
-  assert.equal(mmh3VideoRecipe('pih3-dwd').badge, 'DWD', 'The DWD variant wears its badge')
+  assert.equal(mmh3VideoRecipe('pih3dwd').badge, 'DWD', 'The DWD variant wears its badge')
   assert.equal(mmh3TierForCanvas('pih3', 1056, 608), 'pih3', 'The pi-H3 tiers run on any canvas')
   assert.equal(mmh3TierCanvas('pih3'), null, 'The pi-H3 tiers name no canvas constraint')
   // The four-step students of the same distillation: same grid, same rule.
@@ -267,11 +267,11 @@ gate('G5', 'The mmh3 recipes keep the fields the server accepts', () => {
     'pi-H3 4-step sends the pih3 schedule with four steps and its own patch',
   )
   assert.deepEqual(
-    plain(mmh3VideoRecipe('pih3-dwd-4step').fields),
+    plain(mmh3VideoRecipe('pih3dwd4').fields),
     { schedule: 'pih3', steps: 4, dwd: MMH3_PIH3_4STEP_DWD, attention: 'sol', 'attention-precision': 'int8-fp8', 'sparse-start': 0, 'shift-video': '12', 'shift-audio': '3' },
     'pi-H3 4-step DWD names the 4-step refiner file',
   )
-  assert.equal(mmh3VideoRecipe('pih3-dwd-4step').badge, 'DWD', 'The 4-step DWD variant wears its badge too')
+  assert.equal(mmh3VideoRecipe('pih3dwd4').badge, 'DWD', 'The 4-step DWD variant wears its badge too')
   assert.equal(mmh3TierForCanvas('pih3-4step', 720, 1280), 'pih3-4step', 'The 4-step tier runs on any canvas as well')
 
   // The steps the inspector shows for an mmh3 recipe: a fixed recipe (one that
@@ -280,9 +280,9 @@ gate('G5', 'The mmh3 recipes keep the fields the server accepts', () => {
   // the user's steps.
   const { mmh3RecipeSteps } = loadModule('src/lib/engine/mmh3Recipe.ts')
   assert.equal(mmh3RecipeSteps('pih3'), 2, 'The pi-H3 VAE tier reports two steps')
-  assert.equal(mmh3RecipeSteps('pih3-dwd'), 2, 'The pi-H3 DWD tier reports two steps')
+  assert.equal(mmh3RecipeSteps('pih3dwd'), 2, 'The pi-H3 DWD tier reports two steps')
   assert.equal(mmh3RecipeSteps('pih3-4step'), 4, 'The pi-H3 4-step tier reports four steps')
-  assert.equal(mmh3RecipeSteps('pih3-dwd-4step'), 4, 'The pi-H3 4-step DWD tier reports four steps')
+  assert.equal(mmh3RecipeSteps('pih3dwd4'), 4, 'The pi-H3 4-step DWD tier reports four steps')
   assert.equal(mmh3RecipeSteps('pdmd'), 2, 'PDMD reports its two steps')
   assert.equal(mmh3RecipeSteps('turbo8'), 8, 'Turbo 8 reports its eight steps')
   assert.equal(mmh3RecipeSteps('off'), null, 'The standard recipe pins no steps — the user choice rules')
@@ -314,8 +314,8 @@ gate('G5', 'The mmh3 recipes keep the fields the server accepts', () => {
   // the DWD tier to its VAE sibling at the dispatch, not at the engine's 400 —
   // both step counts.
   const app = read('src/App.tsx')
-  assert.match(app, /wantedTier === 'pih3-dwd' \|\| wantedTier === 'pih3-dwd-4step'/, 'The dispatch recognizes both DWD tiers')
-  assert.match(app, /wantedTier === 'pih3-dwd-4step' \? 'pih3-4step' : 'pih3'/, 'A referenced draft drops each DWD tier to its own VAE sibling')
+  assert.match(app, /wantedTier === 'pih3dwd' \|\| wantedTier === 'pih3dwd4'/, 'The dispatch recognizes both DWD tiers')
+  assert.match(app, /wantedTier === 'pih3dwd4' \? 'pih3-4step' : 'pih3'/, 'A referenced draft drops each DWD tier to its own VAE sibling')
 
   // The turbo8 weights pair with the canvas they were trained on: 1344x768
   // takes the 768p LoRA, 960x544 the 544p one, and no other canvas gets turbo8.
@@ -392,7 +392,7 @@ gate('G5', 'The mmh3 recipes keep the fields the server accepts', () => {
 
   // Every field the app sends has to be a field the server knows, and no
   // request may set one of the machine options.
-  for (const id of ['off', 'turbo4', 'turbo4-lora', 'turbo8', 'turbo8-544p', 'turbo8-any', 'pih3', 'pih3-dwd', 'pih3-4step', 'pih3-dwd-4step', 'fast', 'pdmd']) {
+  for (const id of ['off', 'turbo4', 'turbo4-lora', 'turbo8', 'turbo8-544p', 'turbo8-any', 'pih3', 'pih3dwd', 'pih3-4step', 'pih3dwd4', 'fast', 'pdmd']) {
     for (const name of Object.keys(mmh3VideoRecipe(id).fields)) {
       assert.ok(MMH3_VIDEO_OPTIONS.includes(name), `The ${id} tier sends "${name}", which the mmh3 server does not accept`)
       assert.ok(!MMH3_MACHINE_OPTIONS.includes(name), `The ${id} tier sends the machine option "${name}"`)
@@ -474,11 +474,11 @@ gate('G5', 'The mmh3 recipes keep the fields the server accepts', () => {
   const pih3WithServer = mmh3VideoRequest({ engine, recipe: 'pih3', prompt: 'a wave', serverOptions: { steps: 20 } })
   assert.equal(pih3WithServer.fields.schedule, 'pih3', 'The engine answer never erases the pih3 schedule')
   assert.equal(pih3WithServer.fields.steps, 2, 'pi-H3 runs the two steps it was distilled for')
-  assert.equal(mmh3VideoRequest({ engine, recipe: 'pih3-dwd', prompt: 'a wave' }).fields.dwd, MMH3_PIH3_2STEP_DWD, 'The DWD refiner rides even without an engine answer')
+  assert.equal(mmh3VideoRequest({ engine, recipe: 'pih3dwd', prompt: 'a wave' }).fields.dwd, MMH3_PIH3_2STEP_DWD, 'The DWD refiner rides even without an engine answer')
   const pih3FourWithServer = mmh3VideoRequest({ engine, recipe: 'pih3-4step', prompt: 'a wave', serverOptions: { steps: 20 } })
   assert.equal(pih3FourWithServer.fields.schedule, 'pih3', 'The engine answer never erases the pih3 schedule of the 4-step tier either')
   assert.equal(pih3FourWithServer.fields.steps, 4, 'The 4-step student runs the four steps it was distilled for')
-  assert.equal(mmh3VideoRequest({ engine, recipe: 'pih3-dwd-4step', prompt: 'a wave' }).fields.dwd, MMH3_PIH3_4STEP_DWD, 'The 4-step refiner rides without an engine answer too')
+  assert.equal(mmh3VideoRequest({ engine, recipe: 'pih3dwd4', prompt: 'a wave' }).fields.dwd, MMH3_PIH3_4STEP_DWD, 'The 4-step refiner rides without an engine answer too')
 
   // The canvas that runs turbo8: two canvases, and on any other one the
   // request falls back to the standard recipe — which is why the picker warns
