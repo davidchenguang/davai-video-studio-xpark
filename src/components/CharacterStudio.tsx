@@ -114,9 +114,9 @@ const accessoryCategoryLabels: Record<string, string> = { jewelry: '珠宝', eye
 
 type CharacterWorkspaceSection = 'library' | 'design' | 'generate'
 const characterSections: readonly WorkspaceSectionTab<CharacterWorkspaceSection>[] = [
-  { id: 'library', label: '角色', description: '浏览已保存的身份' },
-  { id: 'design', label: '设计', description: '身份、外观与声音' },
-  { id: 'generate', label: '生成', description: '生成并确认参考图' },
+  { id: 'library', label: '角色', description: '已保存身份' },
+  { id: 'design', label: '设计', description: '身份与外观' },
+  { id: 'generate', label: '生成', description: '参考图' },
 ]
 
 function cleanSinglePrompt(value: string) {

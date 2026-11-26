@@ -79,8 +79,9 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
   const app = readSource('src/App.tsx')
   const detach = app.slice(app.indexOf("window.open('', 'davai-video-preview'"))
   assert.ok(detach.includes('dataset.theme'), 'video preview popout copies data-theme at detach')
-  const monitor = app.slice(app.indexOf("window.open('', 'davai-video-studio-preview'"))
-  assert.ok(monitor.slice(0, 900).includes('dataset.theme'), 'preview monitor popout copies data-theme at detach')
+  // While the popout is open it has to keep following the main document.
+  const sync = app.slice(app.indexOf('const popup = popoutRef.current'))
+  assert.ok(sync.slice(0, 400).includes('dataset.theme'), 'an open preview popout keeps data-theme in step with the main document')
 }
 
 // ---- Native shell theme table (structural + behavioral) ----

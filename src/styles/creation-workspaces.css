@@ -745,8 +745,13 @@ textarea::placeholder, input::placeholder { color: var(--line-strong); }
 .routing-status.warning { background: var(--warning); }
 .gpu-routing-summary, .create-gpu-routing-summary { display: flex; align-items: flex-start; gap: 9px; margin: 8px 17px; padding: 10px 11px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--bg); }
 .gpu-routing-summary span, .create-gpu-routing-summary span { display: grid; gap: 2px; }
-.gpu-routing-summary strong, .create-gpu-routing-summary strong { font-size: 9px; }
-.gpu-routing-summary small, .create-gpu-routing-summary small { color: var(--muted-2); font-size: 8px; line-height: 1.4; }
+.gpu-routing-summary strong, .create-gpu-routing-summary strong { font-size: var(--oy-font-meta); }
+.gpu-routing-summary small, .create-gpu-routing-summary small { color: var(--muted-2); font-size: var(--oy-font-micro); line-height: 1.4; }
+/* The routing reads as rows, not as one joined string. */
+.gpu-routing-list { display: grid; gap: 3px; margin: 6px 0 0; }
+.gpu-routing-list > div { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; align-items: baseline; }
+.gpu-routing-list dt { color: var(--muted); font-size: var(--oy-font-meta); }
+.gpu-routing-list dd { margin: 0; color: var(--text); font-size: var(--oy-font-meta); }
 .runtime-capability-panel { margin: 8px 17px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--bg); }
 .runtime-capability-panel summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 11px; cursor: pointer; list-style: none; }
 .runtime-capability-panel summary::-webkit-details-marker { display: none; }

@@ -55,7 +55,7 @@
   --oy-font-meta: 11px;
   --oy-font-body: 12px;
   --oy-font-label: 13px;
-  --oy-font-title: 16px;
+  --oy-font-title: 15px;
   --oy-font-display: 20px;
   /* 旧圆角变量的唯一出处；调用点迁到 --oy-radius-* 后删掉这一行 */
   --radius: var(--oy-radius-lg);

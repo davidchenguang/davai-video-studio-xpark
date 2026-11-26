@@ -26,6 +26,8 @@
 .character-workspace-v2 .workspace-section-tabs button { border-right-color: var(--line); color: var(--muted); }
 .character-workspace-v2 .workspace-section-tabs button:hover { background: var(--surface-2); color: var(--text); }
 .character-workspace-v2 .workspace-section-tabs button.active { border-bottom-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.character-workspace-v2 .workspace-section-tabs .tab-name { color: var(--text); }
+.character-workspace-v2 .workspace-section-tabs button.active .tab-name { color: var(--accent); }
 .character-workspace-v2 .character-library-tab-panel,
 .character-workspace-v2 .character-readiness-panel { grid-column: 1; grid-row: 3; min-width: 0; }
 .character-workspace-v2 .character-workspace-tabs { grid-column: 1; grid-row: 4; min-width: 0; }
