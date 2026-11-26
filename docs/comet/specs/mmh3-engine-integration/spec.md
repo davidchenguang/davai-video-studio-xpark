@@ -134,12 +134,16 @@ App 的 H3 主生成提交点（`src/App.tsx` 约 :2544 的 `submitPrompt` 调�
 | Turbo 8（960×544） | 服务端 `turbo8-544p` 条目的 `options` 原样透传 | 544p 变体与其 shift 同用；该变体 LoRA 未在本机就位时按「模型缺失」处理（§14） |
 | 极速 fast | 提交目标改为 `fastBaseUrl`（:8889），`steps=8, attention=dense, attention-precision=int8-fp8` | 整体 DiT 由第二实例钉死；主实例无法按请求换 DiT |
 | PDMD 2 步（mmh3 专属） | 服务端 `pdmd` 配方原样：`lora=minimax_h3_pdmd_2step_lora_rank128_bf16.safetensors, steps=2, shift-video=12, shift-audio=3, attention=sol, attention-precision=int8-fp8, sparse-start=0` | 带 mmh3 专属徽标，不占用 ComfyUI turbo 语义；补齐既往 DavAi 漏发的 `attention-precision` |
+| pi-H3 2 步 / 4 步（VAE） | `schedule=pih3, steps=2\|4, patch=minimax_h3_pih3_{2,4}step.safetensors, attention=sol, attention-precision=int8-fp8, sparse-start=0, shift-video=12, shift-audio=3` | pi-H3 蒸馏学生（MiniMax H3 的新模型）；**服务端不发布 pih3 配方条目**，字段只来自应用本地表 `mmh3Recipe.ts`；`--schedule pih3` 只接受 2 或 4 步 |
+| pi-H3 2 步 / 4 步（DWD） | 同上，但把 patch 换成 `dwd=minimax_h3_pih3_{2,4}step_dwd.safetensors` | 末步特征直接出 RGB，跳过视频 VAE 解码（实测 3.3s vs ~15s）；引擎拒绝带参考图/首尾帧/关键帧/draft-steps 的 DWD 请求，命中时在**分派处**落到同一步数的 VAE 兄弟档，不等引擎 400 |
 
 公共字段：`prompt`、`seed`、`width`、`height`、`frames`（按现有 H3 时长/帧率换算）、首尾帧参考图（有则作为 `first-frame`/`last-frame` 文件上传）、多锚点参考图（见 §17）。mmh3 档位带独立配方徽标，UI 明示「mmh3 配方与 ComfyUI 输出不等价」。
 
 **画布与档位配对**：受训画布约束的档位（turbo8 系）**按当前画布配对**——1344×768 用 `turbo8`、960×544 用 `turbo8-544p`；其他画布（超宽、竖屏、方形及阶梯中其余尺寸）**不提供 turbo8**，档位选择处说明「该档位仅支持 1344×768 / 960×544」。用户改画布时，turbo8 自动落到该画布对应的条目或被移除，不带着不匹配的权重提交。提交时的配对结果通知**如实描述实际结果**：配对到本画布变体（turbo8 → turbo8-544p）时说明已配对到的变体与步数，不写成「回退」；未配对画布回落标准档时说明回退到标准配方（没有 turbo8 的 8 步 LoRA，按所选步数运行）。
 
 **标准档的步数**：标准档没有自带步数，`off` 档的 `steps` 取用户在「采样步数」里选的值（服务端 `base` 配方的 `steps=20` 不再覆盖用户选择）；turbo4/turbo8/pdmd/fast 等固定配方仍按其权重蒸馏出的步数（4/8/2/8）。标准档的 `shift` 同理取用户所选（默认 12/3），服务端配方只覆盖配方专属字段（lora/patch/attention/sparse-start 等）。未配对画布回落标准档时，turbo8 的 8 步 LoRA 不参与渲染，界面在选档处与提交时都说明这一点。
+
+**步数控件跟随配方**：检查器的「采样步数」是配方的属性，不是独立的用户输入。选了**自带步数**的配方（turbo4/turbo8/pdmd/pi-H3 各档）时，该控件显示并锁定为配方自己的步数，分区摘要、数字框与滑块读同一个「有效步数」，三者不得互相矛盾；锁定步数可能低于可调区间（如 pi-H3 的 2 步），控件上下限随之收敛到该步数。选了标准档或「跟随画质预设」时，控件回到用户可编辑状态，跑用户所选步数。锁定的说明文字写明步数属于配方权重，改「画质预设」或步数输入都改不动它。
 
 **采样器与精度**：服务端默认的 euler + uniform + shift 12/3 即官方管线等价物，**用户侧不暴露采样器选项**；生图请求不发送 `linear-precision`（服务端 DiT 固定 INT8 linear，发送该字段会被拒绝）。
 
