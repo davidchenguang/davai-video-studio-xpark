@@ -18,7 +18,6 @@
   --accent: var(--info-accent);
   --accent-ink: var(--surface);
   --accent-soft: var(--info-accent-soft);
-  --radius: 10px;
 }
 
 body { background: var(--bg); }
