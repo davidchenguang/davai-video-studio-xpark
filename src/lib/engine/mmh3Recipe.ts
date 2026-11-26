@@ -288,6 +288,15 @@ export function mmh3VideoRecipe(id: Mmh3RecipeId, options: Mmh3RecipeOptions = {
   }
 }
 
+/** The steps a recipe pins in its own fields, or null when it has none — the
+ *  standard recipe runs whatever the user picked, every other tier's step
+ *  count is part of its weights and the UI shows that number locked. */
+export function mmh3RecipeSteps(tier: Mmh3RecipeId): number | null {
+  if (tier === 'off') return null
+  const fields = mmh3VideoRecipe(tier).fields
+  return typeof fields.steps === 'number' ? fields.steps : null
+}
+
 /** Which turbo8 tier a canvas gets, or null where the tier is not offered. */
 export function turbo8RecipeForCanvas(width: number, height: number): 'turbo8' | 'turbo8-544p' | null {
   const canvas = MMH3_TURBO8_CANVAS

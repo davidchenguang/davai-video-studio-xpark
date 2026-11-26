@@ -274,6 +274,19 @@ gate('G5', 'The mmh3 recipes keep the fields the server accepts', () => {
   assert.equal(mmh3VideoRecipe('pih3-dwd-4step').badge, 'DWD', 'The 4-step DWD variant wears its badge too')
   assert.equal(mmh3TierForCanvas('pih3-4step', 720, 1280), 'pih3-4step', 'The 4-step tier runs on any canvas as well')
 
+  // The steps the inspector shows for an mmh3 recipe: a fixed recipe (one that
+  // pins steps in its own fields) shows and locks its own number, whatever the
+  // ComfyUI quality preset underneath says; only the standard recipe follows
+  // the user's steps.
+  const { mmh3RecipeSteps } = loadModule('src/lib/engine/mmh3Recipe.ts')
+  assert.equal(mmh3RecipeSteps('pih3'), 2, 'The pi-H3 VAE tier reports two steps')
+  assert.equal(mmh3RecipeSteps('pih3-dwd'), 2, 'The pi-H3 DWD tier reports two steps')
+  assert.equal(mmh3RecipeSteps('pih3-4step'), 4, 'The pi-H3 4-step tier reports four steps')
+  assert.equal(mmh3RecipeSteps('pih3-dwd-4step'), 4, 'The pi-H3 4-step DWD tier reports four steps')
+  assert.equal(mmh3RecipeSteps('pdmd'), 2, 'PDMD reports its two steps')
+  assert.equal(mmh3RecipeSteps('turbo8'), 8, 'Turbo 8 reports its eight steps')
+  assert.equal(mmh3RecipeSteps('off'), null, 'The standard recipe pins no steps — the user choice rules')
+
   // The engine refuses --dwd on a request that carries references or anchors:
   // the refiner reads only the final DiT features, so a draft with them drops
   // the DWD tier to its VAE sibling at the dispatch, not at the engine's 400 —
