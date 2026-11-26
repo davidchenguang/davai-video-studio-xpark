@@ -287,6 +287,28 @@ gate('G5', 'The mmh3 recipes keep the fields the server accepts', () => {
   assert.equal(mmh3RecipeSteps('turbo8'), 8, 'Turbo 8 reports its eight steps')
   assert.equal(mmh3RecipeSteps('off'), null, 'The standard recipe pins no steps — the user choice rules')
 
+  // The inspector shows one number for the whole step control: the summary,
+  // the field and the slider must all read the count the render will use, or
+  // the panel claims one thing while the engine runs another.
+  const appSource = read('src/App.tsx')
+  assert.match(appSource, /const effectiveSteps = fixedSteps/, 'The inspector derives one effective step count')
+  assert.match(appSource, /stepsLockedByRecipe \? selectedTierSteps/, 'A pinned recipe owns the effective count')
+  assert.match(
+    appSource,
+    /画质与采样<small>\{effectiveSteps\} 步/,
+    'The section summary reads the effective count, not the raw user value',
+  )
+  assert.match(
+    appSource,
+    /aria-label="采样步数" min=\{stepMin\} max=\{stepMax\} disabled=\{fixedSteps\} value=\{fixedSteps \? effectiveSteps : stepsDraft\}/,
+    'The step field shows the effective count and follows the bounds of a pinned recipe',
+  )
+  assert.match(
+    appSource,
+    /aria-label="采样步数滑块" min=\{stepMin\} max=\{stepMax\} disabled=\{fixedSteps\} value=\{fixedSteps \? effectiveSteps : props\.steps\}/,
+    'The step slider shows the same effective count as the field',
+  )
+
   // The engine refuses --dwd on a request that carries references or anchors:
   // the refiner reads only the final DiT features, so a draft with them drops
   // the DWD tier to its VAE sibling at the dispatch, not at the engine's 400 —
