@@ -3,11 +3,11 @@
    and media to establish character. */
 :root {
   --spectrum-red: var(--info-accent);
-  --spectrum-amber: var(--playhead); /* spectrum slot keeps a functional gold — Arco gold 档 */
+  --spectrum-amber: var(--info-accent);
   --spectrum-lime: var(--info-accent);
   --spectrum-cyan: var(--info-accent);
   --spectrum-blue: var(--info-accent);
-  --spectrum-violet: var(--identity-movie);
+  --spectrum-violet: var(--info-accent);
 }
 
 .page-heading { position: relative; align-items: center; padding-bottom: 16px; }
@@ -37,11 +37,11 @@
 .character-reference-picker:not(.location-reference-picker) > div:first-child > span { background: color-mix(in srgb, var(--info-accent) 12%, transparent); color: var(--info-accent); }
 .character-reference-picker:not(.location-reference-picker) .character-reference-choices label.selected { border-color: color-mix(in srgb, var(--info-accent) 55%, transparent); background: color-mix(in srgb, var(--info-accent) 12%, transparent); }
 .character-reference-picker:not(.location-reference-picker) input { accent-color: var(--info-accent); }
-.location-reference-picker { border-left: 2px solid color-mix(in srgb, var(--asset-location-tone) 55%, transparent); background: color-mix(in srgb, var(--asset-location-tone) 4%, transparent); }
-.location-reference-picker > div:first-child > span { background: color-mix(in srgb, var(--asset-location-tone) 12%, transparent); color: var(--asset-location-tone); }
-.location-reference-picker .character-reference-choices label.selected { border-color: color-mix(in srgb, var(--asset-location-tone) 55%, transparent); background: color-mix(in srgb, var(--asset-location-tone) 10%, transparent); }
-.location-reference-picker input { accent-color: var(--asset-location-tone); }
-.reference-fidelity { border-left: 2px solid color-mix(in srgb, var(--playhead) 45%, transparent); background: color-mix(in srgb, var(--playhead) 2.5%, transparent); }
+.location-reference-picker { border-left: 2px solid color-mix(in srgb, var(--accent) 55%, transparent); background: color-mix(in srgb, var(--accent) 4%, transparent); }
+.location-reference-picker > div:first-child > span { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
+.location-reference-picker .character-reference-choices label.selected { border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.location-reference-picker input { accent-color: var(--accent); }
+.reference-fidelity { border-left: 2px solid color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 2.5%, transparent); }
 .reference-fidelity legend { color: var(--muted-2); }
 .reference-row { border-left: 2px solid color-mix(in srgb, var(--info-accent) 40%, transparent); }
 
@@ -202,8 +202,8 @@
 .source-media-modal > footer { border-top: 1px solid var(--line); }
 .source-media-modal > footer > span { min-width: 0; overflow: hidden; color: var(--muted); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
 .source-media-modal > footer .primary-button { flex: 0 0 auto; }
-.character-hair-render-callout { display: flex; align-items: center; gap: 10px; margin-top: 11px; padding: 10px; border: 1px solid color-mix(in srgb, var(--asset-hair-tone) 20%, transparent); border-radius: 8px; background: color-mix(in srgb, var(--asset-hair-tone) 4%, transparent); }
-.character-hair-render-callout > svg { flex: 0 0 auto; color: var(--spectrum-violet); }
+.character-hair-render-callout { display: flex; align-items: center; gap: 10px; margin-top: 11px; padding: 10px; border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent); border-radius: 8px; background: color-mix(in srgb, var(--accent) 4%, transparent); }
+.character-hair-render-callout > svg { flex: 0 0 auto; color: var(--accent); }
 .character-hair-render-callout > span { display: grid; min-width: 0; flex: 1; gap: 2px; }
 .character-hair-render-callout strong { font-size: 9px; }
 .character-hair-render-callout small { color: var(--muted); font-size: 8px; line-height: 1.4; }

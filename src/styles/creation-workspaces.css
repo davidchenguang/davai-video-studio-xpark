@@ -236,9 +236,7 @@ textarea::placeholder, input::placeholder { color: var(--line-strong); }
 .smart-insert-results em { color: var(--muted-2); font-size: 8px; font-style: normal; text-transform: uppercase; }
 .smart-insert-results .favorite { display: grid; width: 26px; height: 26px; padding: 0; place-items: center; border: 0; border-radius: 6px; background: transparent; color: var(--muted-2); cursor: pointer; }
 .smart-insert-results .favorite:hover, .smart-insert-results .favorite:focus-visible, .smart-insert-results .favorite.active { background: rgba(255,202,84,.1); color: var(--warning); outline: none; }
-.smart-insert-result[data-item-type="character"] { --item-tone: var(--info-accent); --item-soft: color-mix(in srgb, var(--info-accent) 9%, transparent); }
-.smart-insert-result[data-item-type="wardrobe"] { --item-tone: var(--asset-wardrobe-tone); --item-soft: color-mix(in srgb, var(--asset-wardrobe-tone) 9%, transparent); }
-.smart-insert-result[data-item-type="location"] { --item-tone: var(--asset-location-tone); --item-soft: color-mix(in srgb, var(--asset-location-tone) 9%, transparent); }
+/* 框架中性：类型 chip 统一走 accent 兜底（见 .active 规则的 --item-tone/--item-soft fallback） */
 .smart-insert-result[data-item-type]:hover,
 .smart-insert-result[data-item-type].active { background: var(--item-soft, var(--accent-soft)); box-shadow: inset 3px 0 var(--item-tone, var(--accent)); }
 .smart-insert-result[data-item-type] .smart-insert-result-main > span,
@@ -256,7 +254,7 @@ textarea::placeholder, input::placeholder { color: var(--line-strong); }
 .no-dialogue-toggle span { display: grid; gap: 1px; }
 .no-dialogue-toggle strong { font-size: 9px; }
 .no-dialogue-toggle small { color: var(--muted); font-size: 8px; }
-.natural-movement-toggle:has(input:checked) { border-color: color-mix(in srgb, var(--asset-location-tone) 42%, transparent); background: color-mix(in srgb, var(--asset-location-tone) 7%, transparent); }
+.natural-movement-toggle:has(input:checked) { border-color: color-mix(in srgb, var(--accent) 42%, transparent); background: color-mix(in srgb, var(--accent) 7%, transparent); }
 .prompt-tool-buttons { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
 .prompt-tool-buttons button { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 9px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface-2); color: var(--muted); font-size: 10px; cursor: pointer; }
 .prompt-tool-buttons button:hover:not(:disabled) { border-color: var(--line-strong); color: var(--accent); }

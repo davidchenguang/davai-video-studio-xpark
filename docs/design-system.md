@@ -37,7 +37,7 @@
 | 基础层 | 主题的原始色板，随主题切换 | `--bg` `--surface` `--surface-1` `--surface-2` `--surface-3` `--line` `--line-strong` `--text` `--muted` `--muted-2` `--accent` `--accent-ink` |
 | 语义层 | 组件按角色取值，不直接用基础层 | `--oy-bg` `--oy-panel` `--oy-panel-raised` `--oy-elevated` `--oy-border` `--oy-border-strong` `--oy-hover` `--oy-selected` `--oy-text` `--oy-muted` `--oy-muted-2` `--oy-accent` `--oy-accent-hover` `--oy-focus` |
 | 刻度层 | 只描述量级，与主题无关 | `--oy-space-*` `--oy-radius-*` `--oy-font-*` `--oy-control-*` `--oy-shadow-*` `--oy-z-*` `--oy-duration-*` `--oy-ease-standard` |
-| 身份层 | 资产类别与预览面 | `--asset-wardrobe-tone` `--asset-hair-tone` `--asset-location-tone` `--preview-*` |
+| 身份层 | 数据层身份与预览面 | `--identity-movie`（剪辑窗时间线）`--playhead`（播放头）`--preview-*`；工作区框架一律走语义层 accent，不设身份色 |
 
 四套主题（墨绿默认 / 蓝色经典 / Comfy 黄 / 亮色）只改基础层与状态层。语义层在 `src/original-theme.css` 里统一指向基础层（`--oy-panel: var(--surface)` 等），因此新增组件不需要为每个主题写一遍，也不会出现"组件库自带一套配色"。
 
@@ -332,18 +332,27 @@ H3 视频
 | `--action-from/to` | `#3c7eff → #306fff`（6→5 号） | `#165dff → #0e42d2`（6→7 号） |
 | `--info-accent` / `--check-tint` | `#689fff` / `#93beff`（7/8 号） | `#165dff` / `#165dff`（6 号） |
 | 状态色 | 橙 `#ff9626` / 红 `#f76965` / 绿 `#27c346`（暗色 6 号档） | 橙 `#ff7d00` / 红 `#cb272d`（7 号）/ 绿 `#00b42a` |
-| 身份/数据色 | 紫-purple-6 `#8e51da`、金-gold-6 `#f9cc44`、粉紫 `#e13ddb`、青 `#3fd4cf`、绿 `#27c346`（均暗色 6 号档） | 紫purple-7 `#551db0`、金gold-7 `#cc9213`、粉紫 `#b010b6`、青 `#0da5aa`、绿 `#009a29`（均亮色 7 号档） |
+| 身份/数据色 | 紫-purple-6 `#8e51da`（剪辑窗时间线）、金-gold-6 `#f9cc44`（播放头）（暗色 6 号档） | 紫purple-7 `#551db0`、金gold-7 `#cc9213`（亮色 7 号档） |
 
-**身份色族 → Arco 数据色板（2026-11-27，用户确认「换成 Arco 数据色板」）**：素材工作室的
-类型色仍用色彩区分，但色值整体搬上 Arco 数据可视化色板——`--asset-wardrobe-tone` =
-pinkpurple、`--asset-hair-tone` = purple、`--asset-location-tone` = cyan、`--music-accent` =
-green、`--playhead` = gold、`--identity-movie` = purple（影片紫只保留在 standalone 剪辑窗；
-与发型紫同档，两个家族不同屏出现）。暗色主题取各家族 dark-6 档，亮色主题取 light-7 档。
-同时收编三类游离色：彩虹 CTA 边框（`--studio-rainbow`、generation 系列、状态栏继续放大呼出）
-全部收成平色 accent；徽章族（`.ui-badge-*`）从钉死的字面量改为跟随主题 accent/状态色；
-`--status-ok` / `--status-err` 在 `:root` 定义为 `var(--success)` / `var(--danger)`，正文注记
-链接挂 `--info-accent`（此前暗色下吃 UA 默认 `#9E9EFF`）。四主题 × 六屏的 computed 扫描确认：
-屏上每个色相都来自 Arco 刻度。
+**框架中性、数据层留色（2026-11-27，用户确认方向）**：身份色只渲染在**数据对象**上，页面框架零彩色噪音。
+
+- 主流创作工具的定式即此：DaVinci / Premiere / Final Cut 的框架全中性，颜色编码时间线素材；
+  Figma / Linear / ComfyUI 同理；本产品参考站 liblib 与即梦同为单强调 + 中性底。原理：创作工具
+  里内容本身是彩色的（视频/图片/封面），框架应当是安静的舞台。
+- 保留：`--identity-movie`（standalone 剪辑窗时间线片段、violet marker、剪辑窗内紫家族）与
+  `--playhead`（时间线播放头）。删除：`--asset-wardrobe-tone` / `--asset-hair-tone` /
+  `--asset-location-tone` / `--music-accent` 四个 token（含 `--music-green` 旧字面量族）。
+- 衣橱/发型/地点/配饰四个工作室与 `character-studio` 走同一条语言：`--asset-tone: var(--accent)`。
+  音乐屏不再把整页 `--accent` 重指向绿色，页面洗墙删除（其他创作页本就是纯 `--bg`）；
+  歌词正文从 `--accent-soft` 改回 `--text`。此规则顺带消解了音乐绿与成功绿同值、发型紫与影片紫
+  同值两个张力。
+
+**身份色族 → Arco 数据色板（2026-11-27，已被上一条 supersede）**：素材工作室的类型色曾整体
+搬上 Arco 数据可视化色板（pinkpurple/purple/cyan/green/gold，暗 dark-6 / 亮 light-7）。同日用户
+确认改为「框架中性、数据层留色」后，仅紫/金两个数据层档位保留，其余家族随 token 删除。
+同时收编的游离色依然有效：彩虹 CTA 边框全部收成平色 accent；徽章族跟随主题 accent/状态色；
+`--status-ok` / `--status-err` 解析到 `var(--success)` / `var(--danger)`，注记链接挂
+`--info-accent`（此前暗色下吃 UA 默认 `#9E9EFF`）。
 
 偏离 Arco 原值的三处及原因（都留在 Arco 刻度内或为 AA 底线妥协，逐条有注释）：
 
@@ -351,7 +360,6 @@ green、`--playhead` = gold、`--identity-movie` = purple（影片紫只保留�
 2. **亮色 `--danger` 用 red-7 `#cb272d`**——red-6 在软危险底上 3.25:1；蓝主题则把 `--danger-soft-mix` 降到 8%。
 3. **媒体校色面（D7）不受主题对齐影响**——预览面板/监视器保持炭黑，面板内强调换 `--preview-accent`（蓝 `#689fff`、亮 `#4080ff`，均为深底可读的 arcoblue 档）。
 4. **徽章胶囊用中性墨水**——9px 胶囊文字带不动色相也过不了亮色 AA（绿-6 在软底上 2.6:1），故 `.ui-badge-*` 的边框/底色跟随主题色相、文字用 `--text`（`src/components/ui/ui.css` 有注释）。
-5. **身份色在亮色下作文字时**——purple-7 / pinkpurple-7 过 AA；cyan-7 / green-7 / gold-7 约 3–3.7:1，只用于图标与描边（非文字 AA 3:1 达标），正文一律不用身份色。
 
 原生窗口铬（`nativeShellTheme.ts`）、手机伴连性能条（`MobileApp.tsx`）与主题下拉标签（`蓝色（Arco）`/`亮色（Arco）`）同步更新；`test-theme.cjs` 的断言改为钉住新基准（含真实对比度校验）。
 

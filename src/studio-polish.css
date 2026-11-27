@@ -344,13 +344,13 @@
 .music3-page .music3-player .primary-button { min-height: 52px; font-size: 13px; }
 
 /* Wardrobe Studio — outfit sheets should read like large design boards. */
-.wardrobe-studio { max-width: 1720px; --wardrobe-glow: color-mix(in srgb, var(--asset-wardrobe-tone) 15%, transparent); }
+.wardrobe-studio { max-width: 1720px; --wardrobe-glow: color-mix(in srgb, var(--asset-tone) 15%, transparent); }
 .wardrobe-studio .character-studio-grid {
   grid-template-columns: minmax(270px, .28fr) minmax(0, 1fr);
   min-height: min(880px, calc(100dvh - 126px));
   border-color: color-mix(in srgb, var(--asset-tone) 30%, var(--line));
   border-radius: 16px;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--asset-wardrobe-tone) 5.5%, transparent), transparent 38%), var(--surface);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--asset-tone) 5.5%, transparent), transparent 38%), var(--surface);
   box-shadow: 0 20px 54px rgba(0,0,0,.2);
 }
 .wardrobe-studio .character-project-list > header,
@@ -398,8 +398,8 @@
 .wardrobe-studio .character-add-reference { min-height: 220px; border-radius: 11px; font-size: 10px; }
 
 /* Location Studio — preserve the wide, spatial nature of environment media. */
-.location-studio { max-width: 1760px; --character-glow: color-mix(in srgb, var(--asset-location-tone) 14%, transparent); }
-.location-studio .character-studio-grid { border-color: color-mix(in srgb, var(--asset-tone) 34%, var(--line)); background: linear-gradient(135deg, color-mix(in srgb, var(--asset-location-tone) 5.5%, transparent), transparent 38%), var(--surface); }
+.location-studio { max-width: 1760px; --character-glow: color-mix(in srgb, var(--asset-tone) 14%, transparent); }
+.location-studio .character-studio-grid { border-color: color-mix(in srgb, var(--asset-tone) 34%, var(--line)); background: linear-gradient(135deg, color-mix(in srgb, var(--asset-tone) 5.5%, transparent), transparent 38%), var(--surface); }
 .location-studio .location-nature-toggle { padding: 14px 16px; }
 .location-studio .location-nature-toggle strong { font-size: 11px; }
 .location-studio .location-nature-toggle small { font-size: 9px; line-height: 1.5; }
@@ -411,10 +411,10 @@
   padding: 16px;
   border-color: color-mix(in srgb, var(--asset-tone) 38%, var(--line));
   border-radius: 13px;
-  background: linear-gradient(100deg, color-mix(in srgb, var(--asset-location-tone) 12%, transparent), color-mix(in srgb, var(--asset-location-tone) 2.5%, transparent));
+  background: linear-gradient(100deg, color-mix(in srgb, var(--asset-tone) 12%, transparent), color-mix(in srgb, var(--asset-tone) 2.5%, transparent));
   box-shadow: inset 0 1px rgba(255,255,255,.025);
 }
-.location-studio .location-guided-icon { width: 46px; height: 46px; border-radius: 11px; background: color-mix(in srgb, var(--asset-location-tone) 14%, transparent); }
+.location-studio .location-guided-icon { width: 46px; height: 46px; border-radius: 11px; background: color-mix(in srgb, var(--asset-tone) 14%, transparent); }
 .location-studio .location-guided-option strong { font-size: 13px; }
 .location-studio .location-guided-option small { font-size: 10px; line-height: 1.5; }
 .location-studio .location-guided-option > button { min-height: 40px; padding: 9px 13px; }

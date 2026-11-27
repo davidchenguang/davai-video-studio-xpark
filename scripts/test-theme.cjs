@@ -380,18 +380,23 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
   assert.deepEqual(offenders, [], `no custom property may reference itself: ${offenders.join(', ')}`)
 }
 
-// ---- Pinned workspace identity tones (D15) ----
+// ---- Neutral chrome, data-layer identity (D15) ----
+// 框架中性：工作区身份色（衣橱粉紫/发型紫/地点青/音乐绿）已从框架层删除，
+// 交互一律走主题 accent；身份色只保留在数据层（剪辑窗时间线紫、播放头金）。
 {
   const themes = readSource('src/styles/themes.css')
-  for (const token of ['--asset-wardrobe-tone', '--asset-hair-tone', '--asset-location-tone', '--music-accent']) {
-    assert.ok(themes.includes(`${token}:`), `themes.css pins ${token}`)
+  for (const token of ['--asset-wardrobe-tone', '--asset-hair-tone', '--asset-location-tone', '--music-accent', '--music-green']) {
+    assert.ok(!themes.includes(`${token}:`), `themes.css must not define the retired identity token ${token}`)
   }
   const movie = readSource('src/styles/movie-and-mobile.css')
-  assert.ok(/--asset-tone:\s*var\(--asset-wardrobe-tone\)/.test(movie), 'the wardrobe studio uses the pinned wardrobe tone')
-  assert.ok(/--asset-tone:\s*var\(--asset-hair-tone\)/.test(movie), 'the hair studio uses the pinned hair tone')
-  assert.ok(/--asset-tone:\s*var\(--asset-location-tone\)/.test(movie), 'the location studio uses the pinned location tone')
+  assert.ok(/\.wardrobe-studio, \.hair-studio, \.location-studio \{ --asset-tone: var\(--accent\); --asset-soft: var\(--accent-soft\); \}/.test(movie), 'the asset studios ride the theme accent like character-studio')
   const feature = readSource('src/styles/feature-workspaces.css')
-  assert.ok(/--accent:\s*var\(--music-accent\)/.test(feature), 'the music workspace keeps its own accent identity')
+  assert.ok(!feature.includes('--accent: var(--music-accent)'), 'the music workspace must not re-point the page accent')
+  assert.ok(!feature.includes('--music-green'), 'no legacy spotify-green pins may remain')
+  for (const file of ['src/styles/visual-system.css', 'src/styles/creation-workspaces.css', 'src/styles/shell-and-controls.css', 'src/studio-polish.css']) {
+    const css = readSource(file)
+    assert.ok(!/--asset-(wardrobe|hair|location)-tone/.test(css), `${file} must not reference retired identity tones`)
+  }
 }
 
 // ---- Emphasis ink is opaque (readable as text) ----
@@ -489,20 +494,14 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
   assert.ok(!/#174a70|#4d3a23|#164b38|#785c35/.test(ui), 'no baseline pill literals remain in the badge family')
   const original = readSource('src/original-theme.css')
   assert.ok(!/\.ui-badge-primary\s*\{[^}]*#567a32/.test(original), 'the retheming layer no longer pins a lime primary badge')
-  // Identity tones sit on the Arco data-viz scale: dark themes on the dark-6
-  // stops, the light theme on the light-7 stops.
+  // Data-layer identity sits on the Arco scale (dark-6 / light-7); the retired
+  // framework tones (wardrobe/hair/location/music) must stay deleted.
   const themes = readSource('src/styles/themes.css')
-  assert.ok(/--asset-wardrobe-tone:\s*#e13ddb/.test(themes), 'the wardrobe tone is pinkpurple dark-6')
-  assert.ok(/--asset-hair-tone:\s*#8e51da/.test(themes), 'the hair tone is purple dark-6')
-  assert.ok(/--asset-location-tone:\s*#3fd4cf/.test(themes), 'the location tone is cyan dark-6')
-  assert.ok(/--music-accent:\s*#27c346/.test(themes), 'the music accent is green dark-6')
   assert.ok(/--identity-movie:\s*#8e51da/.test(themes), 'the movie identity is purple dark-6')
   assert.ok(/--playhead:\s*#f9cc44/.test(themes), 'the playhead is gold dark-6')
   const lightBlock = themes.slice(themes.indexOf('html[data-theme="light"] {'))
-  assert.ok(/--asset-wardrobe-tone:\s*#b010b6/.test(lightBlock), 'the light wardrobe tone is pinkpurple light-7')
-  assert.ok(/--asset-hair-tone:\s*#551db0/.test(lightBlock), 'the light hair tone is purple light-7')
-  assert.ok(/--asset-location-tone:\s*#0da5aa/.test(lightBlock), 'the light location tone is cyan light-7')
-  assert.ok(/--music-accent:\s*#009a29/.test(lightBlock), 'the light music accent is green light-7')
+  assert.ok(/--identity-movie:\s*#551db0/.test(lightBlock), 'the light movie identity is purple light-7')
+  assert.ok(/--playhead:\s*#cc9213/.test(lightBlock), 'the light playhead is gold light-7')
   // The status inks resolve to the per-theme status hues so the legacy
   // fallback literals stop painting non-theme greens/reds.
   assert.ok(/--status-ok:\s*var\(--success\)/.test(themes), '--status-ok resolves to the theme success hue')

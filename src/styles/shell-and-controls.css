@@ -211,7 +211,6 @@
 .ai-chat-modes { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; padding: 8px; border-bottom: 1px solid var(--line); }
 .ai-chat-modes button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--muted); font-size: 9px; cursor: pointer; }
 .ai-chat-modes button.active { border-color: var(--line-strong); background: var(--accent-soft); color: var(--accent); }
-.ai-chat-modes button:nth-child(2).active { border-color: color-mix(in srgb, var(--asset-wardrobe-tone) 45%, transparent); background: color-mix(in srgb, var(--asset-wardrobe-tone) 8%, transparent); color: var(--asset-wardrobe-tone); }
 .ai-chat-modes button:nth-child(3).active { border-color: color-mix(in srgb, var(--info-accent) 45%, transparent); background: color-mix(in srgb, var(--info-accent) 8%, transparent); color: var(--info-accent); }
 .ai-chat-model-row { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 8px; min-width: 0; padding: 7px 10px; border-bottom: 1px solid var(--line); }
 .ai-chat-model-row label { color: var(--muted-2); font-size: 8px; font-weight: 700; }
@@ -367,7 +366,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .nav-button:hover { background: var(--surface-2); color: var(--text); }
 .nav-button.active { background: var(--accent-soft); color: var(--accent); }
 .nav-button[data-item-type="character"] svg { color: var(--info-accent); }
-.nav-button[data-item-type="wardrobe"] svg { color: var(--asset-wardrobe-tone); }
 .nav-button[data-item-type="location"] svg { color: var(--asset-teal, var(--info-accent)); }
 .nav-button[data-item-type].active { color: var(--text); }
 .sidebar-spacer { flex: 1; }

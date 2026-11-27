@@ -123,9 +123,7 @@
 .bible-library-strip button > span { overflow: hidden; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
 
 .character-studio { --asset-tone: var(--accent); --asset-soft: var(--accent-soft); max-width: 1540px; }
-.wardrobe-studio { --asset-tone: var(--asset-wardrobe-tone); --asset-soft: color-mix(in srgb, var(--asset-wardrobe-tone) 9%, transparent); }
-.hair-studio { --asset-tone: var(--asset-hair-tone); --asset-soft: color-mix(in srgb, var(--asset-hair-tone) 9%, transparent); }
-.location-studio { --asset-tone: var(--asset-location-tone); --asset-soft: color-mix(in srgb, var(--asset-location-tone) 9%, transparent); }
+.wardrobe-studio, .hair-studio, .location-studio { --asset-tone: var(--accent); --asset-soft: var(--accent-soft); } /* 框架中性：与 character-studio 同一条语言 */
 .location-nature-toggle { display: grid; grid-template-columns: 16px 18px minmax(0, 1fr); align-items: start; gap: 8px; min-width: 0; margin: 0; padding: 11px 12px; border-bottom: 1px solid var(--line); color: var(--muted); cursor: pointer; }
 .location-nature-toggle:hover { background: color-mix(in srgb, var(--asset-soft) 45%, transparent); color: var(--text); }
 .location-nature-toggle.selected { background: var(--asset-soft); color: var(--text); }
@@ -214,7 +212,7 @@
 .character-form input:focus-visible, .character-form select:focus-visible, .character-form textarea:focus-visible { outline: 2px solid color-mix(in srgb, var(--asset-tone) 60%, transparent); outline-offset: 1px; }
 .character-hair-picker { border-top-color: rgba(215,166,255,.18); background: rgba(215,166,255,.025); }
 .character-hair-picker label.selected { border-color: rgba(215,166,255,.45); background: rgba(215,166,255,.08); }
-.character-hair-picker input { accent-color: var(--asset-tone, var(--identity-movie)); }
+.character-hair-picker input { accent-color: var(--asset-tone, var(--accent)); }
 .hair-reference-preview img { aspect-ratio: 1; max-height: 400px; }
 .character-assist { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 15px; padding: 10px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
 .character-assist > span { display: flex; align-items: center; min-width: 0; gap: 8px; }
@@ -808,8 +806,6 @@
 .mobile-primary-nav { position: sticky; z-index: 9; top: calc(58px + env(safe-area-inset-top)); display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; padding: 7px 0; border-bottom: 1px solid var(--line); background: rgba(11,14,13,.96); backdrop-filter: blur(14px); }
 .mobile-primary-nav button { display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 0; min-height: 46px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--muted); font-size: 10px; font-weight: 650; cursor: pointer; }
 .mobile-primary-nav button.active { border-color: var(--line-strong); background: var(--accent-soft); color: var(--accent); }
-.mobile-primary-nav button.image.active { border-color: color-mix(in srgb, var(--asset-wardrobe-tone) 42%, transparent); background: color-mix(in srgb, var(--asset-wardrobe-tone) 8%, transparent); color: var(--asset-wardrobe-tone); }
-.mobile-primary-nav button.character.active { border-color: rgba(141,184,255,.42); background: rgba(141,184,255,.08); color: var(--info-accent); }
 .mobile-menu-backdrop { position: fixed; z-index: 100; inset: 0; display: flex; background: rgba(2,4,3,.72); backdrop-filter: blur(6px); }
 .mobile-menu { display: grid; grid-template-rows: auto minmax(0,1fr) auto; width: min(360px, calc(100vw - 34px)); height: 100%; max-height: 100dvh; padding: max(14px, env(safe-area-inset-top)) 12px max(14px, env(safe-area-inset-bottom)); border-right: 1px solid var(--line-strong); background: var(--surface); box-shadow: 24px 0 70px rgba(0,0,0,.48); }
 .mobile-menu > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 3px 14px; border-bottom: 1px solid var(--line); }
