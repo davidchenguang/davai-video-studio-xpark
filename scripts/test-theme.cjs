@@ -380,6 +380,27 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
   assert.deepEqual(offenders, [], `no custom property may reference itself: ${offenders.join(', ')}`)
 }
 
+// ---- Strict Arco type + radius ladders (2026-11-27) ----
+// 字号阶梯 {12,14,16,20,24,28}、圆角四档 {2,4,8,999(+50%)}、全局行高 1.5715。
+{
+  const tokens = readSource('src/styles/tokens.css')
+  assert.ok(/--oy-font-micro:\s*12px/.test(tokens), 'font floor is 12px (Arco minimum)')
+  assert.ok(/--oy-font-body:\s*14px/.test(tokens), 'body type is 14px (Arco default)')
+  assert.ok(/--oy-radius:\s*2px/.test(tokens), 'controls ride the 2px radius token')
+  const shell = readSource('src/production-workspace.css')
+  assert.ok(/line-height:1\.5715/.test(shell), 'global line-height 1.5715 on the shell root')
+  const files = [...fs.readdirSync('src').filter(f => f.endsWith('.css')).map(f => `src/${f}`),
+                 ...fs.readdirSync('src/styles').filter(f => f.endsWith('.css')).map(f => `src/styles/${f}`),
+                 'src/components/ui/ui.css']
+  for (const file of files) {
+    const css = readSource(file)
+    const badFont = [...css.matchAll(/font-size:\s*(?:[0-9]|1[013579]|2[1357]|3\d)px/g)]
+    assert.deepEqual(badFont.map(m => m[0]), [], `${file} keeps type on the Arco ladder 12/14/16/20/24/28: ${badFont.map(m => m[0]).join(', ')}`)
+    const badRadius = [...css.matchAll(/border-radius:\s*(?!2px|4px|8px|999px|50%|var\()[0-9.]+px/g)]
+    assert.deepEqual(badRadius.map(m => m[0]), [], `${file} keeps radii on the Arco stops 2/4/8/999: ${badRadius.map(m => m[0]).join(', ')}`)
+  }
+}
+
 // ---- Control heights ride the Arco ladder (24/28/32/36, 4px steps) ----
 // The legacy layers carried nine adjacent heights (30..39) across three
 // parallel standards (production 38 / creation 34 / menus 30). They are

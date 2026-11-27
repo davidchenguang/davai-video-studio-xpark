@@ -23,7 +23,7 @@ body { background: var(--bg); }
 .titlebar, .sidebar, .status-bar { background: var(--surface); border-color: var(--line); }
 .titlebar { background: var(--titlebar-surface); border-bottom-color: var(--line-strong); color: var(--text); }
 .titlebar .titlebar-brand small { color: var(--muted); }
-.titlebar .titlebar-brand .brand-mark { background: var(--surface-3); color: var(--text); box-shadow: none; border-radius: 6px; }
+.titlebar .titlebar-brand .brand-mark { background: var(--surface-3); color: var(--text); box-shadow: none; border-radius: 4px; }
 .titlebar .titlebar-search { background: var(--surface); border-color: var(--line-strong); color: var(--text); }
 .titlebar .icon-button, .titlebar .titlebar-reset, .titlebar .titlebar-projects, .titlebar .tips-button, .titlebar .lan-button { color: var(--text); background: transparent; border-color: transparent; }
 .titlebar button:hover { background-color: var(--surface-3); }
@@ -32,7 +32,7 @@ body { background: var(--bg); }
 .titlebar-search { background: var(--bg); border-color: var(--line); }
 .brand-mark { background: var(--surface-3); box-shadow: none; color: var(--accent); }
 .sidebar { overflow-y: auto; overscroll-behavior: contain; }
-.nav-button { border-radius: 5px; min-height: 36px; font-size: 14px; }
+.nav-button { border-radius: 4px; min-height: 36px; font-size: 14px; }
 .nav-button.active { background: var(--surface-3); color: var(--text); box-shadow: inset 3px 0 var(--accent); border-color: transparent; }
 .nav-button svg { color: var(--muted); }
 .nav-button.active svg { color: var(--accent); }
@@ -63,8 +63,8 @@ body { background: var(--bg); }
 .primary-button { background: var(--action-from); border: 1px solid var(--action-to); color: var(--accent-ink); box-shadow: none; }
 .primary-button:hover:not(:disabled) { background: var(--action-from); }
 .secondary-button:hover:not(:disabled), .icon-button:hover:not(:disabled) { background: var(--surface-3); border-color: var(--line-strong); }
-.primary-button, .secondary-button, .danger-button { min-height: 32px; border-radius: 5px; font-size: 12px; }
-input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select { min-width: 0; max-width: 100%; background: var(--bg); border-color: var(--line-strong); color: var(--text); border-radius: 5px; }
+.primary-button, .secondary-button, .danger-button { min-height: 32px; border-radius: 4px; font-size: 12px; }
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select { min-width: 0; max-width: 100%; background: var(--bg); border-color: var(--line-strong); color: var(--text); border-radius: 4px; }
 textarea, input, select { font-family: inherit; }
 textarea { line-height: 1.55; }
 select option { background: var(--surface); color: var(--text); }
