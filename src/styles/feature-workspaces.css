@@ -733,7 +733,7 @@
 }
 .titlebar-mode-widget button span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .titlebar-mode-widget button:hover { background:var(--surface-3); color:var(--text); }
-.titlebar-mode-widget button.selected { border-color:rgb(192 132 252 / 48%); background:rgb(168 85 247 / 16%); color:var(--identity-movie); box-shadow:0 0 12px rgb(168 85 247 / 12%); }
+.titlebar-mode-widget button.selected { border-color:color-mix(in srgb, var(--accent) 48%, transparent); background:var(--accent-soft); color:var(--accent); box-shadow:none; }
 
 /* Electron's Windows caption buttons occupy the final 138 CSS pixels. Keep a
    little extra breathing room at every zoom level and let low-priority labels

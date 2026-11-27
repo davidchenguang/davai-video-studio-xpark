@@ -908,15 +908,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
 .minimax-workspace .reference-fit-toggle button.selected { background:var(--accent-soft); color:var(--info-accent); }
 .minimax-workspace .reference-crop-item>details { border-top:1px solid var(--line); }
 .minimax-workspace .reference-crop-item>details>summary { padding:8px 10px; color:var(--muted-2); font-size:9px; }
-.minimax-workspace .h3-pro-review-toggle { align-items:flex-start!important; gap:9px; margin-top:8px; padding:10px; border:1px solid rgb(180 104 255 / 32%); border-radius:8px; background:rgb(153 76 255 / 7%); }
-.minimax-workspace .h3-pro-review-toggle>span { display:grid; gap:3px; }
-.minimax-workspace .h3-pro-review-toggle strong { color:var(--identity-movie); font-size:10px; }
-.minimax-workspace .h3-pro-review-toggle small { color:var(--muted-2); font-size:9px; line-height:1.4; }
-.minimax-workspace .h3-pro-refine-control { display:grid; grid-template-columns:minmax(150px,220px) minmax(0,1fr); align-items:end; gap:10px; margin-top:8px; padding:10px; border:1px solid rgb(180 104 255 / 24%); border-radius:8px; background:rgb(153 76 255 / 5%); }
-.minimax-workspace .h3-pro-refine-control>.field-group { margin:0; }
-.minimax-workspace .h3-pro-refine-control>small { padding-bottom:6px; color:var(--muted-2); font-size:9px; line-height:1.45; }
-@media(max-width:700px) { .minimax-workspace .h3-pro-refine-control { grid-template-columns:1fr; } }
-.minimax-workspace .reference-framing-badge { position:absolute; z-index:2; top:7px; right:7px; padding:3px 6px; border-radius:5px; background:rgb(8 12 17 / 82%); color:var(--identity-movie); font-size:8px; font-style:normal; font-weight:800; letter-spacing:.08em; }
+.minimax-workspace .reference-framing-badge { position:absolute; z-index:2; top:7px; right:7px; padding:3px 6px; border-radius:5px; background:rgb(8 12 17 / 82%); color:var(--info-accent); font-size:8px; font-style:normal; font-weight:800; letter-spacing:.08em; }
 .minimax-workspace .scene-reference-framing { display:flex; align-items:center; justify-content:space-between; gap:8px; color:var(--muted-2); font-size:9px; }
 .minimax-workspace .scene-reference-framing select { min-height:28px; padding:3px 24px 3px 8px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--text); font-size:9px; }
 

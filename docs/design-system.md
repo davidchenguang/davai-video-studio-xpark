@@ -312,6 +312,9 @@ H3 视频
 | --- | --- | --- |
 | 标题层级 | `.page-heading h1` 五份竞争规则合一到 `--oy-font-display`；角色屏补语义 h1；续接屏规则链收编；其设置栏 h2 从 10px+uppercase 改回 13px 段标题 | ✅ 已落地（`c483489`） |
 | 页面外框 | `.create-page/.standard-page` 从 10 处定义（6 条基础 + 7 条死断点）收成一条：`padding: var(--oy-space-6) var(--oy-space-6) var(--oy-space-8)`，宽 1720px 居中；`--space-panel` 收编为 `--oy-space-panel`（定值 24px，替换 `clamp(20px,1.7vw,30px)`——实机 25.16px 落在半像素上）。改完 1480–480px 六个宽度下分数边距为 0，面板边缘全部落整数 | ✅ 已落地 |
+| 第二强调色 | 非影片屏上的 `--identity-movie` 紫色全部收编：Z-Image/H3 图片模式图标未选中态紫/青 → `--muted`；设置 GPU 路由选中卡紫框紫渐变 → accent 系 `color-mix`；状态栏渲染估时 → `--info-accent`；场景编排下区四色顶边（蓝/紫/蓝/黄）→ 单条 `--line-strong`；参考图构图徽标 → `--info-accent`；标题栏模式微件硬编码紫 → accent。删死样式：`.h3-pro-review-toggle`/`.h3-pro-refine-control`（TSX 无引用）、`.file-pill strong`、`.movie-summary-strip`、`.runtime-meter i`、被 `!important` 全量压制的 `--spectrum` 渐变边框组与定义。紫色现在只活在影片身份家族（`.movie-editor-standalone`、`--playhead`、`--asset-*`、D15 登记的生成 CTA 彩虹渐变）。四主题 × 四屏 computed 扫描紫色残留为 0 | ✅ 已落地 |
+
+保留为后续审计的死样式（本步不删，涉及面更广）：`source-media-*` 整族（`source-media-modal` 已无 TSX 引用）、`.movie-steps` 四色页签（影片屏身份家族，刻意保留）。
 
 原则：**先有一屏真的用上刻度，再把刻度推广开**。反过来做（先定义全套、再逐屏替换）会重演 `--oy-space-1..5` 的下场——定义了没人用，两套体系并存。
 

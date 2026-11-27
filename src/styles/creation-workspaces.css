@@ -730,7 +730,7 @@ textarea::placeholder, input::placeholder { color: var(--line-strong); }
 .gpu-routing-presets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 14px 17px 6px; }
 .gpu-loading-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 8px 17px 12px; }
 .gpu-loading-modes .settings-check { align-self: stretch; min-height: 72px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); }
-.gpu-loading-modes .settings-check.selected { border-color: color-mix(in srgb, var(--identity-movie) 52%, var(--line)); background: linear-gradient(135deg, rgba(168,85,247,.1), transparent 64%), var(--bg); box-shadow: inset 3px 0 0 var(--identity-movie); }
+.gpu-loading-modes .settings-check.selected { border-color: color-mix(in srgb, var(--accent) 52%, var(--line)); background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 10%, transparent), transparent 64%), var(--bg); box-shadow: inset 3px 0 0 var(--accent); }
 .gpu-loading-modes .settings-check:has(input:disabled) { opacity: .58; cursor: not-allowed; }
 .gpu-inventory { display: grid; gap: 6px; padding: 8px 17px; }
 .gpu-inventory article { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 9px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); }
