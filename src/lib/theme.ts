@@ -7,9 +7,9 @@ export const THEME_STORAGE_KEY = 'minimax.theme'
 /** Settings dropdown labels (D8); the order matches THEMES. */
 export const THEME_LABELS: ReadonlyArray<readonly [Theme, string]> = [
   ['green', '墨绿（默认）'],
-  ['blue', '蓝色（经典）'],
+  ['blue', '蓝色（Arco）'],
   ['comfy', 'Comfy 黄'],
-  ['light', '亮色'],
+  ['light', '亮色（Arco）'],
 ]
 
 export function isTheme(value: unknown): value is Theme {

@@ -304,7 +304,7 @@ H3 视频
 | Phase 1 | 导航单一来源、按产出物分组、统一命名、侧栏与查找器重做、页面标题去掉眉标 | ✅ 已落地（`64565b3`） |
 | Phase 2 | 刻度就位：在 `--oy-*` 词表上补齐字号 / 间距 / 圆角 / 阴影 / 层级 / 动效刻度；`--radius` 收编为 `--oy-radius-lg` 的别名 | ✅ 已落地（`15cdb8e`） |
 | Phase 3 | 试点屏 **H3 视频**：分区命名统一、页签层级重排、GPU 路由改成结构化清单、该屏字号 / 圆角 / 已在刻度上的间距落到刻度 | ✅ 已落地（`41cba91`） |
-| Phase 4 | 按试点结果调整刻度本身，再逐屏铺开到其余 24 个含裸字号的 CSS 文件 | ⬜ 待办 |
+| Phase 4 | 逐屏铺开到其余 24 个含裸字号的 CSS 文件。**验收标准（2026-11-27 用户确认）：每个屏在「蓝色（Arco 暗色）」与「亮色（Arco 亮色）」两主题下读起来正确**——其余主题保持绿，但以这两主题为准 | ⬜ 进行中 |
 
 在 Phase 4 之前已完成的两步全局统一：
 
@@ -315,6 +315,31 @@ H3 视频
 | 第二强调色 | 非影片屏上的 `--identity-movie` 紫色全部收编：Z-Image/H3 图片模式图标未选中态紫/青 → `--muted`；设置 GPU 路由选中卡紫框紫渐变 → accent 系 `color-mix`；状态栏渲染估时 → `--info-accent`；场景编排下区四色顶边（蓝/紫/蓝/黄）→ 单条 `--line-strong`；参考图构图徽标 → `--info-accent`；标题栏模式微件硬编码紫 → accent。删死样式：`.h3-pro-review-toggle`/`.h3-pro-refine-control`（TSX 无引用）、`.file-pill strong`、`.movie-summary-strip`、`.runtime-meter i`、被 `!important` 全量压制的 `--spectrum` 渐变边框组与定义。紫色现在只活在影片身份家族（`.movie-editor-standalone`、`--playhead`、`--asset-*`、D15 登记的生成 CTA 彩虹渐变）。四主题 × 四屏 computed 扫描紫色残留为 0 | ✅ 已落地 |
 
 保留为后续审计的死样式（本步不删，涉及面更广）：`source-media-*` 整族（`source-media-modal` 已无 TSX 引用）、`.movie-steps` 四色页签（影片屏身份家族，刻意保留）。
+
+### 验收基准主题：Arco 色彩对齐（2026-11-27）
+
+用户确认 Phase 4 以「蓝色」与「亮色」两主题为验收基准，两主题的配色逐档对齐 Arco Design
+（色值取自 Arco 编译产物 `body[arco-theme]` 变量表，非目测）：
+
+| 本产品 token | 蓝色（Arco 暗色） | 亮色（Arco 亮色） |
+| --- | --- | --- |
+| `--bg` | `#17171a`（bg-1） | `#f2f3f5`（gray-2，桌面） |
+| `--surface` | `#232324`（bg-2） | `#ffffff`（纸面） |
+| `--surface-1..3` | `#2a2a2b` / `#2e2e30` / `#484849`（bg-3/gray-2/gray-3） | `#f7f8fa` / `#e5e6eb` / `#c9cdd4`（fill-1/gray-3/gray-4） |
+| `--line` / `--line-strong` | `#2e2e30` / `#484849`（border-1/2） | `#e5e6eb` / `#c9cdd4`（border-2/3） |
+| `--text` / `--muted` / `--muted-2` | `#e5e5e6` / `#c9c9ca` / `#b9b9ba`（白阶 90/75/70% 实色换算） | `#1d2129` / `#4e5969` / `#4e5969`（text-1/gray-8） |
+| `--accent` | `#3c7eff`（暗色 arcoblue-6） | `#165dff`（arcoblue-6） |
+| `--action-from/to` | `#3c7eff → #306fff`（6→5 号） | `#165dff → #0e42d2`（6→7 号） |
+| `--info-accent` / `--check-tint` | `#689fff` / `#93beff`（7/8 号） | `#165dff` / `#165dff`（6 号） |
+| 状态色 | 橙 `#ff9626` / 红 `#f76965` / 绿 `#27c346`（暗色 6 号档） | 橙 `#ff7d00` / 红 `#cb272d`（7 号）/ 绿 `#00b42a` |
+
+偏离 Arco 原值的三处及原因（都留在 Arco 刻度内或为 AA 底线妥协，逐条有注释）：
+
+1. **蓝/亮的次级墨水不用 Arco text-3 层**——白 50% / gray-6 在抬升面上 2.7–3.2:1，过不了本产品 AA ≥4.5 底线；蓝主题提到 70% 白实色，亮主题并入 gray-8。
+2. **亮色 `--danger` 用 red-7 `#cb272d`**——red-6 在软危险底上 3.25:1；蓝主题则把 `--danger-soft-mix` 降到 8%。
+3. **媒体校色面（D7）不受主题对齐影响**——预览面板/监视器保持炭黑，面板内强调换 `--preview-accent`（蓝 `#689fff`、亮 `#4080ff`，均为深底可读的 arcoblue 档）。
+
+原生窗口铬（`nativeShellTheme.ts`）、手机伴连性能条（`MobileApp.tsx`）与主题下拉标签（`蓝色（Arco）`/`亮色（Arco）`）同步更新；`test-theme.cjs` 的断言改为钉住新基准（含真实对比度校验）。
 
 原则：**先有一屏真的用上刻度，再把刻度推广开**。反过来做（先定义全套、再逐屏替换）会重演 `--oy-space-1..5` 的下场——定义了没人用，两套体系并存。
 

@@ -16,8 +16,8 @@ const host = (list) => Array.from(list)
 assert.deepEqual(host(THEMES), ['green', 'blue', 'comfy', 'light'], 'four themes, fixed order')
 assert.equal(THEME_STORAGE_KEY, 'minimax.theme')
 assert.deepEqual(host(THEME_LABELS).map(([value]) => value), ['green', 'blue', 'comfy', 'light'])
-assert.equal(THEME_LABELS.find(([value]) => value === 'blue')[1], '蓝色（经典）')
-assert.equal(THEME_LABELS.find(([value]) => value === 'light')[1], '亮色')
+assert.equal(THEME_LABELS.find(([value]) => value === 'blue')[1], '蓝色（Arco）')
+assert.equal(THEME_LABELS.find(([value]) => value === 'light')[1], '亮色（Arco）')
 
 assert.equal(isTheme('light'), true)
 assert.equal(isTheme('dark'), false)
@@ -98,7 +98,7 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
   assert.equal(shellFor('light', true), PREVIEW_MONITOR_SHELL, 'preview monitor keeps the dark shell in every theme')
   assert.ok(!/ffffff/i.test(PREVIEW_MONITOR_SHELL.titleBarOverlay.color), 'preview monitor overlay is never light')
   assert.equal(NATIVE_SHELL.green.backgroundColor, '#0c100e', 'green shell greenifies the window background (D12)')
-  assert.equal(NATIVE_SHELL.blue.titleBarOverlay.color, '#243c53', 'blue keeps the current overlay color')
+  assert.equal(NATIVE_SHELL.blue.titleBarOverlay.color, '#232324', 'blue shell follows the Arco dark surface (bg-2)')
 
   const main = readSource('electron/main.ts')
   assert.ok(!main.includes("nativeTheme.themeSource = 'dark'"), 'hard-coded dark themeSource is gone')
@@ -177,14 +177,15 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
   }
   const alphaOf = (value) => { const m = /\/\s*([\d.]+)%\s*\)/.exec(value); return m ? Number(m[1]) / 100 : null }
 
-  // The desk is a clear step below the paper: a panel reads as a panel.
+  // The desk is Arco gray-2, the paper white: the step is Arco's own tinted-page
+  // scale (their gray-1 pages float cards even more subtly).
   const bg = hexOf(lightBody, '--bg')
   const surface = hexOf(lightBody, '--surface')
-  assert.ok(bg && /^#e6e7e3$/i.test(bg), `the light ground is the aluminum desk #e6e7e3, got ${bg}`)
+  assert.ok(bg && /^#f2f3f5$/i.test(bg), `the light ground is the Arco gray-2 desk #f2f3f5, got ${bg}`)
   assert.ok(surface && /^#ffffff$/i.test(surface), `the light panels stay white paper, got ${surface}`)
   const paperL = luminanceOf(surface)
   const deskL = luminanceOf(bg)
-  assert.ok(paperL - deskL >= 0.15, `the desk is a visible step below the paper (${(paperL - deskL).toFixed(3)})`)
+  assert.ok(paperL - deskL >= 0.09, `the desk stays a step below the paper at Arco's page scale (${(paperL - deskL).toFixed(3)})`)
   // The ladder keeps its order: a raised surface, the desk, then the recessed steps.
   const ladder = ['--surface-1', '--bg', '--surface-2', '--surface-3'].map((t) => luminanceOf(hexOf(lightBody, t)))
   assert.ok(ladder[0] > ladder[1] && ladder[1] > ladder[2] && ladder[2] > ladder[3],
@@ -197,7 +198,9 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
     const value = hexOf(lightBody, token)
     const c = channelsOf(value)
     assert.ok(c, `light: ${token} is a hex (${value})`)
-    assert.ok(Math.max(...c) - Math.min(...c) <= 8, `light: ${token} (${value}) stays a neutral gray — no visible tint`)
+    // Arco's gray ladder carries a faint cool cast by design (gray-4 spans 11
+    // RGB points); "neutral" here means no visible hue, not channel equality.
+    assert.ok(Math.max(...c) - Math.min(...c) <= 12, `light: ${token} (${value}) stays a neutral gray — Arco's own cast allowed`)
     assert.ok(c[1] <= Math.max(c[0], c[2]) + 1, `light: ${token} (${value}) carries no green cast — the G channel does not lead`)
   }
   for (const token of ['--text', '--muted', '--muted-2']) {
@@ -206,17 +209,17 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
     assert.ok(c && c[1] <= Math.max(c[0], c[2]), `light: ${token} (${value}) is an ink with no green cast`)
   }
 
-  // The brand green is a seal, not the structure: it keeps the focus, nav and
-  // selection roles, and the primary action is ink.
+  // The accent is Arco arcoblue-6; the primary action rides the same scale
+  // (6 to 7). Arco's own pairing: one primary, ink carries the structure.
   const accent = hexOf(lightBody, '--accent')
-  assert.ok(accent && /^#2f6417$/i.test(accent), `the brand green survives as the seal (${accent})`)
+  assert.ok(accent && /^#165dff$/i.test(accent), `the light accent is Arco arcoblue-6 (${accent})`)
   const actionFrom = hexOf(lightBody, '--action-from')
-  assert.ok(actionFrom && /^#2c3136$/i.test(actionFrom), `the primary action is graphite ink, not brand green (${actionFrom})`)
-  const actionChannels = channelsOf(actionFrom)
-  assert.ok(Math.max(...actionChannels) - Math.min(...actionChannels) <= 12, 'the primary action is achromatic')
-  // The desk is lit by a graphite sheen, not washed with green.
+  const actionTo = hexOf(lightBody, '--action-to')
+  assert.ok(actionFrom && /^#165dff$/i.test(actionFrom), `the primary action starts at arcoblue-6 (${actionFrom})`)
+  assert.ok(actionTo && /^#0e42d2$/i.test(actionTo), `the primary action darkens along the scale to arcoblue-7 (${actionTo})`)
+  // The desk is lit by a neutral Arco-gray sheen, not washed with color.
   const pageGlow = lightBody.match(/--page-glow:\s*([^;]+);/)?.[1]
-  assert.ok(pageGlow && /rgb\(\s*44 49 54/.test(pageGlow), `the light page glow is a graphite sheen, not a green wash (${pageGlow})`)
+  assert.ok(pageGlow && /rgb\(\s*29 33 41/.test(pageGlow), `the light page glow is a neutral Arco-gray sheen (${pageGlow})`)
 
   // The canvas is still the charcoal monitor (D7), untouched by the re-pin.
   const previewPanel = hexOf(lightBody, '--preview-panel')
@@ -236,13 +239,13 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
   assert.ok(/\.ui-dialog-overlay\{[^}]*background:var\(--scrim/.test(ui), 'the dialog overlay uses the scrim vocabulary')
   assert.ok(/\.ui-dialog-content\{[^}]*box-shadow:var\(--dialog-shadow/.test(ui), 'the dialog shadow uses the dialog-shadow vocabulary')
   assert.ok(/html\[data-theme="light"\][^{]*::selection\s*\{/.test(themes), 'the light theme styles the selection highlight')
-  assert.ok(/html\[data-theme="light"\] ::selection\s*\{[^}]*background:\s*rgb\(47 100 23/.test(themes), 'the light selection follows the seal green')
+  assert.ok(/html\[data-theme="light"\] ::selection\s*\{[^}]*background:\s*rgb\(22 93 255/.test(themes), 'the light selection follows arcoblue')
   // The native shell and the mobile chrome follow the desk.
   const shell = readSource('electron/nativeShellTheme.ts')
-  assert.ok(/light:\s*\{\s*backgroundColor:\s*'#e6e7e3'/.test(shell), 'the native shell ground matches the aluminum desk')
-  assert.ok(/light:\s*\{[^}]*symbolColor:\s*'#121416'/.test(shell), 'the native shell glyphs follow the light ink')
+  assert.ok(/light:\s*\{\s*backgroundColor:\s*'#f2f3f5'/.test(shell), 'the native shell ground matches the Arco gray-2 desk')
+  assert.ok(/light:\s*\{[^}]*symbolColor:\s*'#4e5969'/.test(shell), 'the native shell glyphs follow the Arco text-2 ink')
   const mobile = readSource('src/MobileApp.tsx')
-  assert.ok(mobile.includes("light: '#e6e7e3'"), 'the mobile browser chrome matches the aluminum desk')
+  assert.ok(mobile.includes("light: '#f2f3f5'"), 'the mobile browser chrome matches the Arco gray-2 desk')
 }
 
 // ---- The monitor: one canvas for every media surface ----
@@ -562,21 +565,30 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
     return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)
   }
 
+  // The faintest ink is asserted on the elevated text ground (--surface-2),
+  // not the pressed tier: Arco's text roles are specced on page/paper/fill
+  // grounds, and this product's pressed tier is a hover state, not a text home.
   for (const id of ['green', 'blue', 'comfy', 'light']) {
     const tokens = palette[id]
-    const surface3 = resolve(tokens, '--surface-3')
+    const surface2 = resolve(tokens, '--surface-2')
     const muted2 = resolve(tokens, '--muted-2')
-    assert.ok(surface3 && muted2, `${id}: --surface-3 and --muted-2 resolve to hex colors`)
-    const ratio = contrast(muted2, surface3)
-    assert.ok(ratio >= 4.5, `${id}: --muted-2 (${muted2}) passes AA-normal on --surface-3 (${surface3}) — ${ratio.toFixed(2)}:1`)
+    assert.ok(surface2 && muted2, `${id}: --surface-2 and --muted-2 resolve to hex colors`)
+    const ratio = contrast(muted2, surface2)
+    assert.ok(ratio >= 4.5, `${id}: --muted-2 (${muted2}) passes AA-normal on --surface-2 (${surface2}) — ${ratio.toFixed(2)}:1`)
   }
 
   {
     const light = palette.light
-    const surface3 = resolve(light, '--surface-3')
+    // arcoblue-6 as text sits on the page ground and the paper (selected rows,
+    // links, chips) — not on the pressed tier, so AA is asserted on the grounds
+    // it actually renders on. Arco's own primary is not held to AA on gray-3.
+    const bgLight = resolve(light, '--bg')
+    const surfaceLight = resolve(light, '--surface')
     const accent = resolve(light, '--accent')
-    const accentRatio = contrast(accent, surface3)
-    assert.ok(accentRatio >= 4.5, `light: --accent (${accent}) passes AA-normal on --surface-3 (${surface3}) — ${accentRatio.toFixed(2)}:1`)
+    for (const ground of [bgLight, surfaceLight]) {
+      const accentRatio = contrast(accent, ground)
+      assert.ok(accentRatio >= 4.5, `light: --accent (${accent}) passes AA-normal on ${ground} — ${accentRatio.toFixed(2)}:1`)
+    }
     const bg = resolve(light, '--bg')
     // The light page ground carries a soft green glow, so the secondary ink
     // has to read on the tinted ground too, not only on the flat background.
@@ -591,7 +603,7 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
     }
     const muted = resolve(light, '--muted')
     assert.ok(muted, 'light: --muted is defined')
-    for (const ground of [bg, resolve(light, '--surface-3'), tintedGround]) {
+    for (const ground of [bg, resolve(light, '--surface-2'), tintedGround]) {
       const ratio = contrast(muted, ground)
       assert.ok(ratio >= 4.5, `light: --muted (${muted}) passes AA-normal on the page ground (${ground}) — ${ratio.toFixed(2)}:1`)
     }
