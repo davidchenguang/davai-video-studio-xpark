@@ -23,7 +23,7 @@
   margin: 0;
   padding: 0 10px 5px;
   color: var(--muted) !important;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
@@ -38,7 +38,7 @@
   margin: 8px 0 2px;
   padding: 0 10px 0 22px;
   color: var(--muted-2);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
@@ -53,7 +53,7 @@
   margin-block: 0 !important;
   padding: 0 10px 0 30px;
   border-radius: 7px !important;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.2;
   /* The UA stylesheet centres button text; the label has to start at one
      left edge or the names sit at a different x each. */
@@ -74,7 +74,7 @@
   border-radius: 0;
   background: none;
   color: var(--muted-2);
-  font-size: 10px;
+  font-size: 12px;
   font-style: normal;
   font-weight: 500;
   white-space: nowrap;
@@ -86,7 +86,7 @@
   border-radius: 999px;
   background: var(--surface-3);
   color: var(--text);
-  font-size: 10px;
+  font-size: 12px;
   font-style: normal;
 }
 
