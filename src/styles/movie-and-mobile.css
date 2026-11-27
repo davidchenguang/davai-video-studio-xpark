@@ -611,7 +611,6 @@
   .sidebar-secondary { margin-top: 2px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.045); }
   .main-area { grid-column: 1; padding-bottom: 0; }
   .ai-chat-head { bottom: 18px; }
-  .create-page, .standard-page { padding: 24px 14px 32px; }
   .page-heading { align-items: flex-start; flex-direction: column; }
   .heading-state { align-self: stretch; }
   .frame-grid, .control-row, .advanced-grid { grid-template-columns: 1fr; }

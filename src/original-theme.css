@@ -100,16 +100,13 @@ html, body, .app-shell, .main-area, .app-shell.studio-shell-active,
 .video-mode-bar nav button:hover, .studio-topbar nav button:hover {
   background:var(--surface-2) !important; color:var(--text) !important;
 }
-.create-page, .standard-page {
-  width:min(1720px,100%) !important; max-width:1720px !important; margin-inline:auto !important;
-  padding:24px clamp(18px,2.4vw,38px) 40px !important;
-}
+/* The page frame lives in shell-and-controls.css now. */
 /* The one page-title rule. Every workspace's h1 reads at the display size
    from the scale — no clamp, no negative tracking, no per-screen overrides. */
 .page-heading h1 { font-size:var(--oy-font-display) !important; letter-spacing:normal !important; line-height:1.25 !important; font-weight:600 !important; }
 .page-heading p { font-size:13px !important; }
 .workspace-grid, .minimax-workspace .workspace-grid,
-.zimage-workspace-grid, .ace-workspace-grid { gap:16px !important; }
+.zimage-workspace-grid, .ace-workspace-grid { gap:var(--oy-space-panel) !important; }
 .minimax-workspace .workspace-command-deck, .composer-panel, .preview-panel,
 .zimage-composer, .zimage-preview-panel, .settings-section, .library-card,
 .job-list, .studio-panel {

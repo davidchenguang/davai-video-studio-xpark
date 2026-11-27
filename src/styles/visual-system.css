@@ -291,7 +291,6 @@
 }
 
 /* Workspace composition refinements */
-.create-page { padding-top: 14px; }
 .create-page .page-heading { margin-bottom: 14px; }
 .notice { position: fixed; z-index: 75; top: 52px; left: 50%; width: min(600px, calc(100vw - 28px)); margin: 0; transform: translateX(-50%); animation: notice-enter .16s ease-out; }
 @keyframes notice-enter { from { opacity: 0; transform: translate(-50%, -6px); } }
@@ -488,7 +487,6 @@
   .prompt-inspector-grid { grid-template-columns: 1fr; }
   .prompt-inspector-grid > section:last-child { grid-column: auto; }
   .prompt-inspector footer { align-items: flex-start; flex-direction: column; }
-  .create-page { padding-top: 12px; }
   .preview-output-settings .advanced-grid { grid-template-columns: 1fr; }
   .character-detail-references > header { align-items: stretch; flex-direction: column; }
   .character-detail-references > header .secondary-button { align-self: flex-start; }

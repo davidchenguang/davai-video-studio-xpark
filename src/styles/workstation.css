@@ -42,7 +42,6 @@ body { background: var(--bg); }
 .model-health { margin-top: 14px; border-color: var(--surface-3); }
 
 .main-area { background: radial-gradient(circle at 80% -5%, rgba(44,112,178,.12), transparent 30%), var(--surface); }
-.create-page, .standard-page { width: min(1800px, 100%); padding: 24px clamp(20px, 3vw, 54px) 56px; }
 .page-heading { margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid var(--surface-3); }
 .page-heading h1 { letter-spacing: normal; }
 .page-heading p { font-size: 13px; }
@@ -153,7 +152,6 @@ body { background: var(--bg); }
   .titlebar { padding-inline: 10px; }
   .titlebar-action, .gpu-meter, .titlebar-runtime, .titlebar-sampler { display: none; }
   .connection-chip { margin-left: auto; }
-  .create-page, .standard-page { padding: 16px 12px 32px; }
   .page-heading { align-items: flex-start; flex-direction: column; gap: 10px; }
   .page-heading p { font-size: 12px; }
   .create-section { padding: 16px; }

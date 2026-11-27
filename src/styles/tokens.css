@@ -57,6 +57,10 @@
   --oy-font-label: 13px;
   --oy-font-title: 15px;
   --oy-font-display: 20px;
+  /* 面板之间的间距：工作区两列之间、面板内边距、设置栏分栏共用这一个值。
+     原来是 clamp(20px, 1.7vw, 30px)——实机算出 25.16px，落在半像素上，
+     右栏的边框因此永远差半个像素对不齐。 */
+  --oy-space-panel: 24px;
   /* 旧圆角变量的唯一出处；调用点迁到 --oy-radius-* 后删掉这一行 */
   --radius: var(--oy-radius-lg);
 }

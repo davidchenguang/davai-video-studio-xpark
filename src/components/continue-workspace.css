@@ -76,8 +76,10 @@
   .continue-live-monitor .continue-preview,.continue-live-monitor .continue-render-preview figure>div,.continue-live-monitor>.continue-monitor-empty,.continue-live-monitor>.continue-render-placeholder{min-height:220px}
 }
 
-/* The Continue screen lives inside the main application shell. */
-.continue-workspace{width:100%;max-width:1680px;padding:22px clamp(14px,2.5vw,36px) 70px}
+/* The Continue screen lives inside the main application shell.
+   Same frame as every other workspace — the gutter comes from the scale,
+   not from the viewport (the old clamp put 27.5px on the left edge). */
+.continue-workspace{width:100%;max-width:1680px;padding:22px var(--oy-space-6) 70px}
 .continue-heading{margin-bottom:16px}
 .continue-heading p:last-child{max-width:610px;line-height:1.5}
 .continue-source-banner{display:flex;align-items:center;gap:13px;min-width:0;margin-bottom:14px;padding:13px 16px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:9px;background:var(--surface-1)}

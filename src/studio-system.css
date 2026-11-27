@@ -93,8 +93,8 @@
 .studio-shell-active .status-bar > * { flex-shrink: 0; }
 .studio-shell-active .status-bar-spacer { flex: 1 1 0; }
 
-/* Smaller page mastheads and flat, tightly-spaced panels match Video. */
-.studio-shell-active :is(.standard-page, .create-page) { width: 100%; max-width: none; min-height: 100%; padding: 16px 16px 24px; }
+/* Smaller page mastheads and flat, tightly-spaced panels match Video.
+   The frame itself (width, cap, gutter) is the one in shell-and-controls.css. */
 .studio-shell-active .page-heading { align-items: center; gap: 12px; min-height: 40px; margin: 0 0 12px; padding: 0 2px 9px; border-bottom: 1px solid var(--line); }
 .studio-shell-active .page-heading::after { display: none; }
 .studio-shell-active .page-heading .eyebrow { display: none; }
