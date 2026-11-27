@@ -61,7 +61,7 @@
 .studio-topbar nav button:hover, .studio-topbar nav button.active { color: var(--text); background: linear-gradient(rgb(27 39 48 / 0%), var(--surface-2)); } /* theme-exempt: gradient stop with alpha 0 kept as rgb */
 .studio-topbar nav button.active { border-bottom-color: var(--info-accent); }
 .studio-topbar .video-project-name { flex: 0 1 auto; }
-.studio-topbar-find { display: inline-flex; align-items: center; gap: 7px; align-self: center; min-height: 32px; margin-right: 8px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface-2); color: var(--text); cursor: pointer; }
+.studio-topbar-find { display: inline-flex; align-items: center; gap: 7px; align-self: center; min-height: 32px; margin-right: 8px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--surface-2); color: var(--text); cursor: pointer; }
 .studio-topbar-find svg { color: var(--accent); }
 .studio-topbar-find:hover, .studio-topbar-find:focus-visible { border-color: var(--accent); outline: none; }
 .studio-topbar-find span { white-space: nowrap; }
@@ -100,17 +100,17 @@
 .studio-shell-active .page-heading .eyebrow { display: none; }
 .studio-shell-active .page-heading h1 { font-weight: 600; }
 .studio-shell-active .page-heading > div > p:last-child { max-width: 750px; margin-top: 3px; color: var(--muted); font-size: 12px; line-height: 1.35; }
-.studio-shell-active .heading-state span { min-height: 28px; padding: 4px 9px; border-color: var(--line); border-radius: 5px; background: var(--surface-2); font-size: 12px; }
+.studio-shell-active .heading-state span { min-height: 28px; padding: 4px 9px; border-color: var(--line); border-radius: 4px; background: var(--surface-2); font-size: 12px; }
 .studio-shell-active :is(.composer-panel, .preview-panel, .zimage-composer, .zimage-preview-panel, .ace-composer, .ace-preview-panel, .settings-section, .library-card, .job-list, .library-toolbar, .reference-prep-panel, .character-studio-grid, .movie-stage, .movie-editor-workspace, .clip-master-picker) {
   border-color: var(--line);
   border-radius: 8px;
   background: var(--surface);
   box-shadow: none;
 }
-.studio-shell-active :is(.primary-button, .secondary-button, .danger-button) { border-radius: 5px; box-shadow: none; }
+.studio-shell-active :is(.primary-button, .secondary-button, .danger-button) { border-radius: 4px; box-shadow: none; }
 .studio-shell-active .primary-button { border-color: var(--action-to); background: linear-gradient(var(--action-from), var(--action-to)); color: var(--accent-ink); }
 .studio-shell-active .secondary-button { border-color: var(--line-strong); background: var(--surface-2); color: var(--text); }
-.studio-shell-active :is(input:not([type='checkbox']):not([type='radio']):not([type='range']), textarea, select) { border-color: var(--line-strong); border-radius: 5px; background: var(--surface); color: var(--text); }
+.studio-shell-active :is(input:not([type='checkbox']):not([type='radio']):not([type='range']), textarea, select) { border-color: var(--line-strong); border-radius: 4px; background: var(--surface); color: var(--text); }
 .studio-shell-active :is(button, input, textarea, select, summary):focus-visible { outline: 2px solid var(--info-accent); outline-offset: 2px; }
 .studio-shell-active .field-help { color: var(--muted); }
 
@@ -125,7 +125,7 @@
 }
 .studio-shell-active :is(.zimage-composer, .ace-composer) { padding: 14px; }
 .studio-shell-active .zimage-mode-picker { margin-bottom: 12px; }
-.studio-shell-active .zimage-mode-picker label { grid-template-columns: auto auto minmax(0, 1fr); gap: 6px; min-height: 36px; padding: 6px 8px; border-radius: 5px; }
+.studio-shell-active .zimage-mode-picker label { grid-template-columns: auto auto minmax(0, 1fr); gap: 6px; min-height: 36px; padding: 6px 8px; border-radius: 4px; }
 .studio-shell-active .zimage-mode-picker label.selected { border-color: var(--info-accent); background: var(--accent-soft); box-shadow: none; }
 .studio-shell-active .zimage-mode-picker strong { font-size: 12px; white-space: nowrap; }
 .studio-shell-active .zimage-mode-picker small, .studio-shell-active .zimage-mode-picker em { display: none; }
@@ -150,7 +150,7 @@
 .studio-shell-active .character-project-list header small, .studio-shell-active .character-workbench header small { font-size: 12px; }
 .studio-shell-active .character-workbench { background: var(--surface); }
 .studio-shell-active .character-workbench > header { min-height: 49px; padding: 7px 13px; }
-.studio-shell-active :is(.character-setup-panel, .character-master-card, .character-reference-set) { border-color: var(--line); border-radius: 6px; background: var(--surface-2); box-shadow: none; }
+.studio-shell-active :is(.character-setup-panel, .character-master-card, .character-reference-set) { border-color: var(--line); border-radius: 4px; background: var(--surface-2); box-shadow: none; }
 
 /* Reference prep, queues, libraries, settings and editors share the same rails. */
 .studio-shell-active .reference-prep-studio { max-width: none; }

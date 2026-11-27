@@ -21,8 +21,9 @@
   --oy-space-3: 12px;
   --oy-space-4: 16px;
   --oy-space-5: 20px;
+  /* 圆角 = Arco 四档：控件 2、面/弹层 4、大面板 8、胶囊 999（严格对齐，2026-11-27） */
   --oy-radius-sm: 4px;
-  --oy-radius: 6px;
+  --oy-radius: 2px;
   --oy-radius-lg: 8px;
   /* 控件高度阶梯对齐 Arco（24/28/32/36，4px 步进；Arco 编译产物实测档位）。
      本产品落三档：sm=28 小控件、default=32 创作层、lg=36 制作/设置层。 */
