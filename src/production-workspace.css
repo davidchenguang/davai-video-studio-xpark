@@ -288,9 +288,11 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
   :where(.character-studio,.wardrobe-studio,.location-studio,.hair-studio,.accessory-studio) .character-workbench>header { position:static; }
 }
 
-/* Standing spectrum theme: animated only on primary actions and high-value
-   selected features, so color remains a signal instead of background noise. */
-:root { --studio-rainbow:linear-gradient(105deg,var(--danger, var(--danger)),var(--warning),var(--accent),var(--accent),var(--info-accent),var(--identity-movie),var(--identity-movie),var(--danger, var(--danger))); }
+/* Standing accent theme: the former standing-spectrum gradient folded to a
+   flat accent edge (彩虹收编, Phase 4 Arco 对齐) — every consumer (CTA 边框、
+   必填呼出、弹窗外缘) now renders the theme accent; the flow animations that
+   referenced it animate a flat color and are inert by design. */
+:root { --studio-rainbow:linear-gradient(105deg,var(--accent),var(--accent)); }
 @keyframes studio-rainbow-flow { to { background-position:0 0,300% 50%; } }
 .titlebar-generation-actions .titlebar-generate-video:not(:disabled),
 .titlebar-generation-actions .titlebar-generate-image:not(:disabled),
@@ -301,7 +303,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
   background:linear-gradient(var(--surface-2),var(--surface-2)) padding-box,var(--studio-rainbow) border-box;
   background-size:auto,300% 100%;
   color:var(--text);
-  box-shadow:0 0 18px rgb(105 168 255 / 10%),inset 0 0 12px rgb(200 244 91 / 3%);
+  box-shadow:0 0 18px color-mix(in srgb,var(--accent) 12%,transparent);
   animation:studio-rainbow-flow 4s linear infinite;
 }
 .titlebar-generation-actions .titlebar-generate-video:hover:not(:disabled),
@@ -310,7 +312,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
 :where(.character-studio,.wardrobe-studio,.location-studio,.hair-studio,.accessory-studio) .primary-button:hover:not(:disabled) {
   background:linear-gradient(var(--surface-2),var(--surface-2)) padding-box,var(--studio-rainbow) border-box;
   background-size:auto,300% 100%;
-  box-shadow:0 0 24px rgb(84 230 212 / 18%),inset 0 0 14px rgb(200 244 91 / 4%);
+  box-shadow:0 0 24px color-mix(in srgb,var(--accent) 20%,transparent);
 }
 .minimax-workspace .mode-tabs button.selected,
 .minimax-workspace .frame-zero-guide-setting.active {
@@ -326,10 +328,10 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
   border:1px solid transparent;
   background:linear-gradient(var(--surface),var(--surface)) padding-box,var(--studio-rainbow) border-box;
   background-size:auto,300% 100%;
-  box-shadow:0 20px 50px rgb(0 0 0 / 28%),0 0 28px rgb(105 168 255 / 7%);
+  box-shadow:0 20px 50px rgb(0 0 0 / 28%),0 0 28px color-mix(in srgb,var(--accent) 8%,transparent);
   animation:studio-rainbow-flow 10s linear infinite;
 }
-.minimax-workspace .workspace-preview-panel>.studio-panel-heading { border-bottom:1px solid var(--line); background:linear-gradient(90deg,rgb(200 244 91 / 6%),transparent 35%),var(--bg); }
+.minimax-workspace .workspace-preview-panel>.studio-panel-heading { border-bottom:1px solid var(--line); background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 6%,transparent),transparent 35%),var(--bg); }
 .minimax-workspace .workspace-preview-panel>.studio-panel-heading>strong { letter-spacing:.02em; }
 .minimax-workspace .preview-monitor-heading { height:auto; min-height:62px; padding:10px 12px; border-bottom:1px solid var(--surface-2); background:var(--bg); }
 .minimax-workspace .preview-monitor-heading>div:first-child { display:grid; min-width:0; gap:2px; }

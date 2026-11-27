@@ -28,14 +28,23 @@
      ground needs less of it, or the danger text loses its contrast. */
   --danger-soft-mix: 14%;
 
-  /* Identity family (D15): functional accents that keep their hue in every theme. */
-  --identity-movie: #a879ff;
-  --playhead: #f4c85d;
-  /* Per-workspace identity tones — pinned, never re-tinted (D15). */
-  --asset-wardrobe-tone: #e9a5d2;
-  --asset-hair-tone: #d7a6ff;
-  --asset-location-tone: #65d6c2;
-  --music-accent: #7ee2ae;
+  /* Status inks for the working-seed / sol-runtime readouts: they resolve to
+     the per-theme status hues, so the legacy fallback literals
+     (var(--status-ok, #62d39f) …) stop painting non-theme greens and reds. */
+  --status-ok: var(--success);
+  --status-err: var(--danger);
+
+  /* Identity family (D15 → Arco 数据色板): the studio hues keep their meaning
+     in every theme, but the values now sit on Arco's data-viz stops — dark
+     themes take the dark-6 档，亮色主题在下方重钉 light-7 档。屏上每个色相
+     都属于一条 Arco 刻度。 */
+  --identity-movie: #8e51da; /* purple dark-6 — 只在 standalone 剪辑窗出现 */
+  --playhead: #f9cc44; /* gold dark-6 */
+  /* Per-workspace identity tones — Arco data palette, never re-tinted (D15). */
+  --asset-wardrobe-tone: #e13ddb; /* pinkpurple dark-6 */
+  --asset-hair-tone: #8e51da; /* purple dark-6 — 与影片紫同档，两个家族不同屏出现 */
+  --asset-location-tone: #3fd4cf; /* cyan dark-6 */
+  --music-accent: #27c346; /* green dark-6 */
 
   /* Preview family (D7): color-judging surfaces stay dark in every theme. */
   --preview-bg: rgb(0 0 0 / 12%);
@@ -307,11 +316,13 @@ html[data-theme="light"] {
   --danger: #cb272d;
   --success: #00b42a;
   --danger-soft-mix: 10%;
-  /* 身份色阶保持色相、按深色档落到纸面（D15）。 */
-  --asset-wardrobe-tone: #a83d75;
-  --asset-hair-tone: #6f3fc4;
-  --asset-location-tone: #0d7057;
-  --music-accent: #0d7057;
+  /* 身份色阶保持色相，落到 Arco 亮色 7 号档（D15 → Arco 数据色板）。 */
+  --identity-movie: #551db0;
+  --playhead: #cc9213;
+  --asset-wardrobe-tone: #b010b6;
+  --asset-hair-tone: #551db0;
+  --asset-location-tone: #0da5aa;
+  --music-accent: #009a29;
   --nav-active-from: #ffffff;
   --nav-active-to: #f2f3f5;
   --nav-active-line: #94bfff;

@@ -123,9 +123,9 @@
 .bible-library-strip button > span { overflow: hidden; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
 
 .character-studio { --asset-tone: var(--accent); --asset-soft: var(--accent-soft); max-width: 1540px; }
-.wardrobe-studio { --asset-tone: var(--asset-wardrobe-tone); --asset-soft: rgba(233,165,210,.09); }
-.hair-studio { --asset-tone: var(--asset-hair-tone); --asset-soft: rgba(215,166,255,.09); }
-.location-studio { --asset-tone: var(--asset-location-tone); --asset-soft: rgba(101,214,194,.09); }
+.wardrobe-studio { --asset-tone: var(--asset-wardrobe-tone); --asset-soft: color-mix(in srgb, var(--asset-wardrobe-tone) 9%, transparent); }
+.hair-studio { --asset-tone: var(--asset-hair-tone); --asset-soft: color-mix(in srgb, var(--asset-hair-tone) 9%, transparent); }
+.location-studio { --asset-tone: var(--asset-location-tone); --asset-soft: color-mix(in srgb, var(--asset-location-tone) 9%, transparent); }
 .location-nature-toggle { display: grid; grid-template-columns: 16px 18px minmax(0, 1fr); align-items: start; gap: 8px; min-width: 0; margin: 0; padding: 11px 12px; border-bottom: 1px solid var(--line); color: var(--muted); cursor: pointer; }
 .location-nature-toggle:hover { background: color-mix(in srgb, var(--asset-soft) 45%, transparent); color: var(--text); }
 .location-nature-toggle.selected { background: var(--asset-soft); color: var(--text); }
@@ -808,7 +808,7 @@
 .mobile-primary-nav { position: sticky; z-index: 9; top: calc(58px + env(safe-area-inset-top)); display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; padding: 7px 0; border-bottom: 1px solid var(--line); background: rgba(11,14,13,.96); backdrop-filter: blur(14px); }
 .mobile-primary-nav button { display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 0; min-height: 46px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--muted); font-size: 10px; font-weight: 650; cursor: pointer; }
 .mobile-primary-nav button.active { border-color: var(--line-strong); background: var(--accent-soft); color: var(--accent); }
-.mobile-primary-nav button.image.active { border-color: rgba(233,165,210,.42); background: rgba(233,165,210,.08); color: var(--asset-tone, var(--identity-movie)); }
+.mobile-primary-nav button.image.active { border-color: color-mix(in srgb, var(--asset-wardrobe-tone) 42%, transparent); background: color-mix(in srgb, var(--asset-wardrobe-tone) 8%, transparent); color: var(--asset-wardrobe-tone); }
 .mobile-primary-nav button.character.active { border-color: rgba(141,184,255,.42); background: rgba(141,184,255,.08); color: var(--info-accent); }
 .mobile-menu-backdrop { position: fixed; z-index: 100; inset: 0; display: flex; background: rgba(2,4,3,.72); backdrop-filter: blur(6px); }
 .mobile-menu { display: grid; grid-template-rows: auto minmax(0,1fr) auto; width: min(360px, calc(100vw - 34px)); height: 100%; max-height: 100dvh; padding: max(14px, env(safe-area-inset-top)) 12px max(14px, env(safe-area-inset-bottom)); border-right: 1px solid var(--line-strong); background: var(--surface); box-shadow: 24px 0 70px rgba(0,0,0,.48); }
@@ -824,7 +824,7 @@
 .mobile-menu nav button > span, .mobile-menu > a > span { display: grid; min-width: 0; gap: 3px; }
 .mobile-menu nav strong, .mobile-menu > a strong { font-size: 11px; }
 .mobile-menu nav small, .mobile-menu > a small { color: var(--muted); font-size: 9px; line-height: 1.35; }
-.mobile-menu > a { border-color: rgba(198,255,99,.22); background: var(--accent-soft); }
+.mobile-menu > a { border-color: color-mix(in srgb, var(--accent) 22%, transparent); background: var(--accent-soft); }
 .mobile-hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; padding: 28px 0 20px; }
 .mobile-hero div { min-width: 0; }
 .mobile-hero p { margin: 0 0 6px; color: var(--accent); font-size: 9px; font-weight: 700; letter-spacing: .16em; }

@@ -332,12 +332,26 @@ H3 视频
 | `--action-from/to` | `#3c7eff → #306fff`（6→5 号） | `#165dff → #0e42d2`（6→7 号） |
 | `--info-accent` / `--check-tint` | `#689fff` / `#93beff`（7/8 号） | `#165dff` / `#165dff`（6 号） |
 | 状态色 | 橙 `#ff9626` / 红 `#f76965` / 绿 `#27c346`（暗色 6 号档） | 橙 `#ff7d00` / 红 `#cb272d`（7 号）/ 绿 `#00b42a` |
+| 身份/数据色 | 紫-purple-6 `#8e51da`、金-gold-6 `#f9cc44`、粉紫 `#e13ddb`、青 `#3fd4cf`、绿 `#27c346`（均暗色 6 号档） | 紫purple-7 `#551db0`、金gold-7 `#cc9213`、粉紫 `#b010b6`、青 `#0da5aa`、绿 `#009a29`（均亮色 7 号档） |
+
+**身份色族 → Arco 数据色板（2026-11-27，用户确认「换成 Arco 数据色板」）**：素材工作室的
+类型色仍用色彩区分，但色值整体搬上 Arco 数据可视化色板——`--asset-wardrobe-tone` =
+pinkpurple、`--asset-hair-tone` = purple、`--asset-location-tone` = cyan、`--music-accent` =
+green、`--playhead` = gold、`--identity-movie` = purple（影片紫只保留在 standalone 剪辑窗；
+与发型紫同档，两个家族不同屏出现）。暗色主题取各家族 dark-6 档，亮色主题取 light-7 档。
+同时收编三类游离色：彩虹 CTA 边框（`--studio-rainbow`、generation 系列、状态栏继续放大呼出）
+全部收成平色 accent；徽章族（`.ui-badge-*`）从钉死的字面量改为跟随主题 accent/状态色；
+`--status-ok` / `--status-err` 在 `:root` 定义为 `var(--success)` / `var(--danger)`，正文注记
+链接挂 `--info-accent`（此前暗色下吃 UA 默认 `#9E9EFF`）。四主题 × 六屏的 computed 扫描确认：
+屏上每个色相都来自 Arco 刻度。
 
 偏离 Arco 原值的三处及原因（都留在 Arco 刻度内或为 AA 底线妥协，逐条有注释）：
 
 1. **蓝/亮的次级墨水不用 Arco text-3 层**——白 50% / gray-6 在抬升面上 2.7–3.2:1，过不了本产品 AA ≥4.5 底线；蓝主题提到 70% 白实色，亮主题并入 gray-8。
 2. **亮色 `--danger` 用 red-7 `#cb272d`**——red-6 在软危险底上 3.25:1；蓝主题则把 `--danger-soft-mix` 降到 8%。
 3. **媒体校色面（D7）不受主题对齐影响**——预览面板/监视器保持炭黑，面板内强调换 `--preview-accent`（蓝 `#689fff`、亮 `#4080ff`，均为深底可读的 arcoblue 档）。
+4. **徽章胶囊用中性墨水**——9px 胶囊文字带不动色相也过不了亮色 AA（绿-6 在软底上 2.6:1），故 `.ui-badge-*` 的边框/底色跟随主题色相、文字用 `--text`（`src/components/ui/ui.css` 有注释）。
+5. **身份色在亮色下作文字时**——purple-7 / pinkpurple-7 过 AA；cyan-7 / green-7 / gold-7 约 3–3.7:1，只用于图标与描边（非文字 AA 3:1 达标），正文一律不用身份色。
 
 原生窗口铬（`nativeShellTheme.ts`）、手机伴连性能条（`MobileApp.tsx`）与主题下拉标签（`蓝色（Arco）`/`亮色（Arco）`）同步更新；`test-theme.cjs` 的断言改为钉住新基准（含真实对比度校验）。
 

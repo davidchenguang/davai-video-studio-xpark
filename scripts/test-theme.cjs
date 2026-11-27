@@ -475,14 +475,38 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
   assert.ok(!/\.field-border:\s*var\(--info-accent\)/.test(workstation), 'field borders stay neutral (not the accent)')
 }
 
-// ---- Badges keep their baseline pill palette (identity, D15) ----
+// ---- Badges follow the theme accent/status hues (Arco 数据色板, Phase 4) ----
+// The old baseline pinned literal pill colors (#174a70 lime etc.); the pills now
+// derive from --accent/--warning/--success/--danger with a neutral ink, because
+// 9px pill text cannot carry the hue and keep AA on a light ground (documented
+// deviation, docs/design-system.md).
 {
   const ui = readSource('src/components/ui/ui.css')
-  assert.ok(/\.ui-badge-warning\{[^}]*#785c35/.test(ui), 'the warning badge keeps its warm pill border')
-  assert.ok(/\.ui-badge-warning\{[^}]*#4d3a23/.test(ui), 'the warning badge keeps its warm pill ground')
-  assert.ok(/\.ui-badge-warning\{[^}]*#f0cf98/.test(ui), 'the warning badge keeps its warm pill ink')
-  assert.ok(/\.ui-badge-primary\{[^}]*#174a70/.test(ui), 'the primary badge keeps its baseline pill ground')
-  assert.ok(/\.ui-badge-success\{[^}]*#164b38/.test(ui), 'the success badge keeps its baseline pill ground')
+  assert.ok(/\.ui-badge-warning\{[^}]*var\(--warning\)/.test(ui), 'the warning badge derives from the theme warning hue')
+  assert.ok(/\.ui-badge-primary\{[^}]*var\(--accent-soft\)/.test(ui), 'the primary badge derives from the theme accent')
+  assert.ok(/\.ui-badge-success\{[^}]*var\(--success\)/.test(ui), 'the success badge derives from the theme success hue')
+  assert.ok(/\.ui-badge-danger\{[^}]*var\(--danger\)/.test(ui), 'the danger badge derives from the theme danger hue')
+  assert.ok(!/#174a70|#4d3a23|#164b38|#785c35/.test(ui), 'no baseline pill literals remain in the badge family')
+  const original = readSource('src/original-theme.css')
+  assert.ok(!/\.ui-badge-primary\s*\{[^}]*#567a32/.test(original), 'the retheming layer no longer pins a lime primary badge')
+  // Identity tones sit on the Arco data-viz scale: dark themes on the dark-6
+  // stops, the light theme on the light-7 stops.
+  const themes = readSource('src/styles/themes.css')
+  assert.ok(/--asset-wardrobe-tone:\s*#e13ddb/.test(themes), 'the wardrobe tone is pinkpurple dark-6')
+  assert.ok(/--asset-hair-tone:\s*#8e51da/.test(themes), 'the hair tone is purple dark-6')
+  assert.ok(/--asset-location-tone:\s*#3fd4cf/.test(themes), 'the location tone is cyan dark-6')
+  assert.ok(/--music-accent:\s*#27c346/.test(themes), 'the music accent is green dark-6')
+  assert.ok(/--identity-movie:\s*#8e51da/.test(themes), 'the movie identity is purple dark-6')
+  assert.ok(/--playhead:\s*#f9cc44/.test(themes), 'the playhead is gold dark-6')
+  const lightBlock = themes.slice(themes.indexOf('html[data-theme="light"] {'))
+  assert.ok(/--asset-wardrobe-tone:\s*#b010b6/.test(lightBlock), 'the light wardrobe tone is pinkpurple light-7')
+  assert.ok(/--asset-hair-tone:\s*#551db0/.test(lightBlock), 'the light hair tone is purple light-7')
+  assert.ok(/--asset-location-tone:\s*#0da5aa/.test(lightBlock), 'the light location tone is cyan light-7')
+  assert.ok(/--music-accent:\s*#009a29/.test(lightBlock), 'the light music accent is green light-7')
+  // The status inks resolve to the per-theme status hues so the legacy
+  // fallback literals stop painting non-theme greens/reds.
+  assert.ok(/--status-ok:\s*var\(--success\)/.test(themes), '--status-ok resolves to the theme success hue')
+  assert.ok(/--status-err:\s*var\(--danger\)/.test(themes), '--status-err resolves to the theme danger hue')
 }
 
 // ---- Danger buttons keep their baseline soft-danger treatment ----
