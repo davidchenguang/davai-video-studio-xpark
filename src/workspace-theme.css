@@ -63,7 +63,7 @@ body { background: var(--bg); }
 .primary-button { background: var(--action-from); border: 1px solid var(--action-to); color: var(--accent-ink); box-shadow: none; }
 .primary-button:hover:not(:disabled) { background: var(--action-from); }
 .secondary-button:hover:not(:disabled), .icon-button:hover:not(:disabled) { background: var(--surface-3); border-color: var(--line-strong); }
-.primary-button, .secondary-button, .danger-button { min-height: 34px; border-radius: 5px; font-size: 12px; }
+.primary-button, .secondary-button, .danger-button { min-height: 32px; border-radius: 5px; font-size: 12px; }
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select { min-width: 0; max-width: 100%; background: var(--bg); border-color: var(--line-strong); color: var(--text); border-radius: 5px; }
 textarea, input, select { font-family: inherit; }
 textarea { line-height: 1.55; }
@@ -103,7 +103,7 @@ select option { background: var(--surface); color: var(--text); }
 .character-workbench { background: var(--surface); }
 .character-setup-panel { background: transparent; border: 0; }
 .character-form label, .character-preset-row label { font-size: 11px; line-height: 1.45; }
-.character-form input, .character-form select, .character-preset-row select { min-height: 34px; padding: 6px 8px; }
+.character-form input, .character-form select, .character-preset-row select { min-height: 32px; padding: 6px 8px; }
 .character-workbench > header strong, .character-section-heading strong { font-size: 13px; }
 .character-workbench > header small, .character-section-heading small { font-size: 11px; white-space: normal; }
 .character-preset-row { grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; }

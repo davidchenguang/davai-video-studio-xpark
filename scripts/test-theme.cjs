@@ -380,6 +380,26 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
   assert.deepEqual(offenders, [], `no custom property may reference itself: ${offenders.join(', ')}`)
 }
 
+// ---- Control heights ride the Arco ladder (24/28/32/36, 4px steps) ----
+// The legacy layers carried nine adjacent heights (30..39) across three
+// parallel standards (production 38 / creation 34 / menus 30). They are
+// re-quantized onto the ladder; fractional computed heights are content-driven.
+{
+  const tokens = readSource('src/styles/tokens.css')
+  assert.ok(/--oy-control-sm:\s*28px/.test(tokens), 'control sm tier is 28px')
+  assert.ok(/--oy-control:\s*32px/.test(tokens), 'control default tier is 32px')
+  assert.ok(/--oy-control-lg:\s*36px/.test(tokens), 'control lg tier is 36px')
+  const files = [...fs.readdirSync('src').filter(f => f.endsWith('.css')).map(f => `src/${f}`),
+                 ...fs.readdirSync('src/styles').filter(f => f.endsWith('.css')).map(f => `src/styles/${f}`),
+                 'src/components/ui/ui.css']
+  assert.ok(files.length > 20, 'height sweep covers the stylesheet set')
+  for (const file of files) {
+    const css = readSource(file)
+    const bad = [...css.matchAll(/(?:min-)?height:\s*3[01345789]px/g)] // control range 30-39: only 32/36 are on the ladder; sub-30 values are pixel-tuned micro-elements (timeline zone)
+    assert.deepEqual(bad.map(m => m[0]), [], `${file} keeps control heights on the 4px ladder (24/28/32/36): ${bad.map(m => m[0]).join(', ')}`)
+  }
+}
+
 // ---- Neutral chrome, data-layer identity (D15) ----
 // 框架中性：工作区身份色（衣橱粉紫/发型紫/地点青/音乐绿）已从框架层删除，
 // 交互一律走主题 accent；身份色只保留在数据层（剪辑窗时间线紫、播放头金）。

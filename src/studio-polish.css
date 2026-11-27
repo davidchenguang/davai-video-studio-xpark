@@ -23,7 +23,7 @@
 .app-shell .titlebar .titlebar-search::after { display: none; }
 .app-shell .titlebar .titlebar-search svg { color: var(--accent); filter: none; }
 .app-shell .sidebar { background: var(--surface); border-right: 1px solid var(--line); }
-.app-shell .nav-button { border-radius: 9px; min-height: 39px; margin-block: 3px; transition: background-color .15s, color .15s; }
+.app-shell .nav-button { border-radius: 9px; min-height: 36px; margin-block: 3px; transition: background-color .15s, color .15s; }
 .app-shell .nav-button:hover { background: var(--surface-2); }
 .app-shell .nav-button.active { background: var(--surface-3); color: var(--text); box-shadow: inset 3px 0 var(--info-accent); }
 .app-shell .nav-button.active svg { color: var(--info-accent); }
@@ -78,7 +78,7 @@
 .minimax-workspace .scene-composer button { border-radius: 8px; border-color: var(--line); background: var(--surface-2); color: var(--text); box-shadow: none; }
 .minimax-workspace .scene-composer button:hover:not(:disabled) { border-color: var(--info-accent); background: var(--surface-3); }
 .minimax-workspace .scene-composer button.selected { background: var(--surface-3); border-color: var(--info-accent); color: var(--text); }
-.minimax-workspace .scene-composer summary { min-height: 30px; font-weight: 600; color: var(--text); }
+.minimax-workspace .scene-composer summary { min-height: 32px; font-weight: 600; color: var(--text); }
 .minimax-workspace .scene-composer .scene-lower-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .minimax-workspace .scene-references-panel { border: 1px solid var(--line-strong); border-radius: 14px; background: var(--surface-2); box-shadow: none; animation: none; }
 .minimax-workspace .scene-reference-card { border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); box-shadow: none; animation: none; }
@@ -214,7 +214,7 @@
   background: var(--surface-2);
 }
 .character-studio .character-survey-render-controls label { gap: 6px; font-size: 10px; }
-.character-studio .character-survey-render-controls select { height: 39px; font-size: 10px; }
+.character-studio .character-survey-render-controls select { height: 36px; font-size: 10px; }
 .character-studio .character-survey-render-controls > small { align-self: center; color: var(--muted); font-size: 10px; line-height: 1.5; }
 
 .character-studio .character-production-grid {
@@ -332,7 +332,7 @@
 .music3-page .music3-keywords,
 .music3-page .music3-quick-picks { gap: 7px; }
 .music3-page .music3-keywords button,
-.music3-page .music3-lyric-helpers button { min-height: 30px; padding: 6px 10px; }
+.music3-page .music3-lyric-helpers button { min-height: 32px; padding: 6px 10px; }
 .music3-page .music3-player { top: 16px; gap: 19px; padding: 26px; border-radius: 18px; }
 .music3-page .music3-now-playing { padding: 8px 0 25px; }
 .music3-page .music3-art { width: min(100%, 220px); box-shadow: 0 22px 48px rgba(0,0,0,.34); }
@@ -383,7 +383,7 @@
 .wardrobe-studio .wardrobe-render-panel .character-reference-prompt { padding: 15px; }
 .wardrobe-studio .wardrobe-render-panel .character-reference-prompt textarea { min-height: 430px; padding: 14px; font-size: 12px; line-height: 1.65; }
 .wardrobe-studio .wardrobe-render-panel footer { min-height: 62px; gap: 9px; padding: 13px 15px; }
-.wardrobe-studio .wardrobe-render-panel footer button { min-height: 38px; padding: 9px 12px; font-size: 10px; }
+.wardrobe-studio .wardrobe-render-panel footer button { min-height: 36px; padding: 9px 12px; font-size: 10px; }
 .wardrobe-studio .wardrobe-accessory-moved { margin: 14px 16px 16px; padding: 13px; border-radius: 0 9px 9px 0; }
 .wardrobe-studio .wardrobe-accessory-moved strong { font-size: 11px; }
 .wardrobe-studio .wardrobe-accessory-moved small { margin-top: 3px; font-size: 9px; }

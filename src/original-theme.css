@@ -36,7 +36,7 @@ html, body, .app-shell, .main-area, .app-shell.studio-shell-active,
 }
 .studio-shell-active > .main-area { grid-column:2 !important; grid-row:2 !important; }
 .studio-shell-active > .status-bar {
-  grid-column:1 / -1 !important; grid-row:3 !important; min-height:34px !important;
+  grid-column:1 / -1 !important; grid-row:3 !important; min-height:32px !important;
 }
 .app-shell.studio-shell-active.sidebar-collapsed { --sidebar:64px !important; }
 .app-shell.video-shell-active {

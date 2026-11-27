@@ -39,7 +39,7 @@
   border-right-color: var(--line) !important;
 }
 .app-shell .nav-group + .nav-group { margin-top: 12px; }
-.app-shell .nav-button { min-height: 38px !important; margin-block: 1px !important; }
+.app-shell .nav-button { min-height: 36px !important; margin-block: 1px !important; }
 .app-shell .nav-button.active {
   border-color: var(--nav-active-line) !important;
   background: linear-gradient(90deg, var(--nav-active-from), var(--nav-active-to)) !important;

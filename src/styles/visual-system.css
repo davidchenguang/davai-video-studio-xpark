@@ -94,14 +94,14 @@
 .source-media-modal > header, .source-media-modal > footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 17px 22px; background: var(--surface); }
 .source-media-modal > header { border-bottom: 1px solid var(--line); }
 .source-media-modal > header > div:first-child { display: flex; align-items: center; min-width: 0; gap: 11px; }
-.source-media-modal > header > div:first-child > span { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border-radius: 8px; background: rgba(232,121,249,.1); color: var(--spectrum-violet); }
+.source-media-modal > header > div:first-child > span { display: grid; width: 32px; height: 32px; flex: 0 0 auto; place-items: center; border-radius: 8px; background: rgba(232,121,249,.1); color: var(--spectrum-violet); }
 .source-media-modal > header > div:first-child > div { display: grid; min-width: 0; gap: 2px; }
 .source-media-modal > header small { color: var(--spectrum-violet); font-size: 7px; font-weight: 750; letter-spacing: .12em; }
 .source-media-modal > header strong { font-size: 14px; }
 .source-media-modal > header p { margin: 0; color: var(--muted); font-size: 9px; line-height: 1.4; }
 .source-media-header-actions { display: flex; align-items: center; flex: 0 0 auto; gap: 9px; }
 .source-media-header-actions em { padding: 4px 7px; border: 1px solid rgba(232,121,249,.22); border-radius: 999px; background: rgba(232,121,249,.06); color: var(--asset-lilac, var(--identity-movie)); font-size: 8px; font-style: normal; font-weight: 700; white-space: nowrap; }
-.source-media-header-actions button { display: grid; width: 33px; height: 33px; place-items: center; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--muted); cursor: pointer; }
+.source-media-header-actions button { display: grid; width: 32px; height: 32px; place-items: center; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--muted); cursor: pointer; }
 .source-media-header-actions button:hover { background: var(--surface-3); color: var(--text); }
 .source-media-modal-body { min-height: 0; padding: 0 22px 24px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
 .source-media-modal-section { min-width: 0; padding-top: 22px; }
@@ -136,7 +136,7 @@
 .frame-zero-guide-setting { display: grid; gap: 11px; margin: 12px 0 16px; padding: 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
 .frame-zero-guide-setting.active { border-color: rgb(105 168 255 / 48%); background: linear-gradient(135deg, rgb(64 126 203 / 12%), var(--bg) 58%); box-shadow: inset 3px 0 0 var(--accent); }
 .frame-zero-guide-heading { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; }
-.frame-zero-guide-heading > span { display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid rgb(105 168 255 / 28%); border-radius: 8px; background: var(--accent-soft); color: var(--accent); }
+.frame-zero-guide-heading > span { display: grid; width: 32px; height: 32px; place-items: center; border: 1px solid rgb(105 168 255 / 28%); border-radius: 8px; background: var(--accent-soft); color: var(--accent); }
 .frame-zero-guide-heading > div { display: grid; gap: 2px; min-width: 0; }
 .frame-zero-guide-heading small { color: var(--accent); font-size: 8px; font-weight: 800; letter-spacing: .12em; }
 .frame-zero-guide-heading strong { font-size: 12px; }
@@ -294,12 +294,12 @@
 .character-dialogue-modal > header, .character-dialogue-modal > footer { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 17px; background: var(--surface); }
 .character-dialogue-modal > header { border-bottom: 1px solid var(--line); }
 .character-dialogue-modal > header > div { display: flex; align-items: center; min-width: 0; gap: 11px; }
-.character-dialogue-modal > header > div > span { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border-radius: 8px; background: color-mix(in srgb,var(--info-accent) .1,transparent); color: var(--asset-teal, var(--info-accent)); }
+.character-dialogue-modal > header > div > span { display: grid; width: 32px; height: 32px; flex: 0 0 auto; place-items: center; border-radius: 8px; background: color-mix(in srgb,var(--info-accent) .1,transparent); color: var(--asset-teal, var(--info-accent)); }
 .character-dialogue-modal > header > div > div { display: grid; min-width: 0; gap: 2px; }
 .character-dialogue-modal > header small { color: var(--asset-teal, var(--info-accent)); font-size: 7px; font-weight: 750; letter-spacing: .12em; }
 .character-dialogue-modal > header strong { font-size: 14px; }
 .character-dialogue-modal > header p { margin: 0; color: var(--muted); font-size: 9px; line-height: 1.4; }
-.character-dialogue-modal > header > button { display: grid; width: 33px; height: 33px; flex: 0 0 auto; place-items: center; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--muted); cursor: pointer; }
+.character-dialogue-modal > header > button { display: grid; width: 32px; height: 32px; flex: 0 0 auto; place-items: center; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--muted); cursor: pointer; }
 .character-dialogue-modal > header > button:hover:not(:disabled) { background: var(--surface-3); color: var(--text); }
 .character-dialogue-modal > header > button:disabled { opacity: .45; cursor: wait; }
 .character-dialogue-body { min-height: 0; padding: 0 17px 18px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
@@ -385,7 +385,7 @@
 .character-detail-references { display: grid; gap: 10px; margin-top: 14px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }
 .character-detail-references > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .character-detail-references > header > div { display: flex; align-items: flex-start; gap: 9px; min-width: 0; }
-.character-detail-references > header > div > span:first-child { display: grid; flex: 0 0 auto; width: 30px; height: 30px; place-items: center; border-radius: 7px; background: var(--surface-3); color: var(--accent); }
+.character-detail-references > header > div > span:first-child { display: grid; flex: 0 0 auto; width: 32px; height: 32px; place-items: center; border-radius: 7px; background: var(--surface-3); color: var(--accent); }
 .character-detail-references > header > div > span:last-child { display: grid; gap: 2px; min-width: 0; }
 .character-detail-references strong { font-size: 10px; }
 .character-detail-references small, .character-detail-empty, .character-detail-disabled small { color: var(--muted); font-size: 8px; line-height: 1.45; }
@@ -432,8 +432,8 @@
 .wardrobe-accessory-list { display: grid; gap: 7px; margin-top: 9px; }
 .wardrobe-accessory-list label { display: grid; grid-template-columns: 46px minmax(0, 1fr) 30px; align-items: center; gap: 7px; min-width: 0; }
 .wardrobe-accessory-list label > span { color: var(--muted-2); font-size: 8px; }
-.wardrobe-accessory-list input { width: 100%; min-width: 0; height: 35px; padding: 0 9px; border: 1px solid var(--line-strong); border-radius: 7px; background: var(--bg); color: var(--text); font-size: 9px; }
-.wardrobe-accessory-list button { display: grid; width: 30px; height: 30px; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; }
+.wardrobe-accessory-list input { width: 100%; min-width: 0; height: 32px; padding: 0 9px; border: 1px solid var(--line-strong); border-radius: 7px; background: var(--bg); color: var(--text); font-size: 9px; }
+.wardrobe-accessory-list button { display: grid; width: 32px; height: 32px; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; }
 .wardrobe-accessory-list button:hover { border-color: rgba(255,127,127,.35); color: var(--danger); }
 .wardrobe-accessory-empty { margin: 9px 0 0; padding: 10px; border: 1px dashed var(--line); border-radius: 7px; color: var(--muted-2); font-size: 8px; }
 
@@ -482,7 +482,7 @@
    technical controls available without letting them dominate the workspace. */
 .nav-section-label { color: var(--muted); letter-spacing: .16em; }
 .nav-group + .nav-group { margin-top: 18px; }
-.nav-group .nav-button { min-height: 38px; }
+.nav-group .nav-button { min-height: 36px; }
 .nav-group .nav-button.active { box-shadow: inset 3px 0 0 var(--accent); }
 .page-heading { padding-bottom: 14px; }
 .page-heading h1 { max-width: 720px; text-wrap: balance; }

@@ -9,12 +9,12 @@
 .minimax-workspace .workspace-command-deck{padding:0 0 10px!important;gap:10px;background:transparent;align-items:center;border:0}
 .minimax-workspace .workspace-command-deck .mode-tabs{display:flex!important;flex:1;gap:4px;margin:0;padding:0;background:transparent;border:0}
 .minimax-workspace .mode-tabs:before,.minimax-workspace .creative-tools-bar>span{display:none!important}
-.minimax-workspace .mode-tabs button{min-height:34px!important;padding:6px 10px!important;display:flex;gap:7px;border:1px solid transparent;background:transparent;border-radius:5px}
+.minimax-workspace .mode-tabs button{min-height:32px!important;padding:6px 10px!important;display:flex;gap:7px;border:1px solid transparent;background:transparent;border-radius:5px}
 .minimax-workspace .mode-tabs button small{display:none}
 .minimax-workspace .mode-tabs button strong{font-size:12px;font-weight:500}
 .minimax-workspace .mode-tabs button.selected{background:var(--surface-3);border-color:var(--info-accent);color:var(--info-accent);box-shadow:none}
 .minimax-workspace .workspace-command-deck .creative-tools-bar{display:flex!important;flex:0 0 auto!important;gap:6px;padding:0;margin:0}
-.minimax-workspace .workspace-command-deck .creative-tools-bar button{min-height:31px!important;font-size:11px;padding:5px 9px}
+.minimax-workspace .workspace-command-deck .creative-tools-bar button{min-height:32px!important;font-size:11px;padding:5px 9px}
 .minimax-workspace .workspace-stage-nav{display:none}
 .minimax-workspace .page-heading{margin-bottom:14px;padding:0!important}
 .minimax-workspace .ref2va-intent-bar{margin:0 0 14px;padding:8px 10px;min-height:0}
@@ -37,7 +37,7 @@
 .minimax-workspace .preview-generate-bar{display:flex;flex-direction:column;padding:12px;border-top:1px solid var(--line);gap:10px}
 .minimax-workspace .preview-generate-bar .generation-summary{font-size:11px}
 .minimax-workspace .preview-generate-bar .generate-actions{display:flex;flex-direction:column;width:100%}
-.minimax-workspace .preview-generate-bar .generation-button{width:100%;min-height:39px;font-size:12px;background:var(--info-accent)}
+.minimax-workspace .preview-generate-bar .generation-button{width:100%;min-height:36px;font-size:12px;background:var(--info-accent)}
 .minimax-workspace .h3-render-readiness{margin:10px 12px;padding:10px;font-size:11px}
 .minimax-workspace .advanced-workspace-section{padding:10px 0;border:0;background:transparent}
 .minimax-workspace .scene-composer{gap:10px}
@@ -52,7 +52,7 @@
 .minimax-workspace .scene-add-reference{min-height:188px}
 .minimax-workspace .scene-reference-card:only-child{max-width:240px}
 .minimax-workspace .scene-camera-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.minimax-workspace .scene-camera-grid input,.minimax-workspace .scene-camera-grid select{padding:6px 7px;min-height:31px}
+.minimax-workspace .scene-camera-grid input,.minimax-workspace .scene-camera-grid select{padding:6px 7px;min-height:32px}
 .minimax-workspace .scene-lower-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .minimax-workspace .scene-lower-grid>.scene-section{padding:10px}
 .minimax-workspace .scene-lower-grid summary{font-size:12px;font-weight:600}
@@ -159,7 +159,7 @@
 .minimax-workspace .preview-panel>.preview-stage{flex:0 0 auto;min-height:132px!important;max-height:235px!important;aspect-ratio:16/9;border:0;border-bottom:1px solid var(--line);border-radius:0}
 .minimax-workspace .preview-panel>.preview-stage:has(.empty-preview){height:132px;aspect-ratio:auto}
 .minimax-workspace .preview-panel>.preview-stage:has(.render-state),.minimax-workspace .preview-stage:has(.live-render-status){height:auto;min-height:150px!important;max-height:210px!important;aspect-ratio:auto}
-.minimax-workspace .empty-preview{padding:16px 20px;gap:6px}.minimax-workspace .empty-preview .preview-icon{width:38px;height:38px}.minimax-workspace .empty-preview span{max-width:290px;font-size:9px;line-height:1.4}
+.minimax-workspace .empty-preview{padding:16px 20px;gap:6px}.minimax-workspace .empty-preview .preview-icon{width: 36px;height: 36px}.minimax-workspace .empty-preview span{max-width:290px;font-size:9px;line-height:1.4}
 
 .inspector-tabs{display:grid;grid-template-columns:repeat(3,1fr);flex:0 0 auto;padding:5px 6px 0;border-bottom:1px solid var(--line);background:var(--surface)}
 .inspector-tabs button{min-height:32px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.02em;cursor:pointer}
@@ -175,7 +175,7 @@
 
 .minimax-workspace .h3-render-readiness{flex:0 0 auto;margin:6px 9px;padding:7px 9px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px}.minimax-workspace .h3-render-readiness strong{font-size:10px}.minimax-workspace .h3-render-readiness span{font-size:9px;line-height:1.3}
 .minimax-workspace .preview-generate-bar{position:relative!important;bottom:auto;flex:0 0 auto;margin:0!important;padding:8px 9px;border-top:1px solid var(--line);background:var(--surface-3)!important;box-shadow:0 -8px 20px rgb(0 0 0 / 33%)!important}
-.minimax-workspace .preview-generate-bar .generation-summary{display:none}.minimax-workspace .preview-generate-bar .generate-actions{grid-template-columns:minmax(0,1fr) auto}.minimax-workspace .preview-generate-bar .generation-button{min-height:38px}
+.minimax-workspace .preview-generate-bar .generation-summary{display:none}.minimax-workspace .preview-generate-bar .generate-actions{grid-template-columns:minmax(0,1fr) auto}.minimax-workspace .preview-generate-bar .generation-button{min-height:36px}
 
 /* Center canvas keeps the film-making path visible and compact. */
 .minimax-workspace .workspace-command-deck{position:sticky;top:0;z-index:9;padding:5px 0 7px!important;background:rgba(8,16,23,.96);backdrop-filter:blur(12px)}

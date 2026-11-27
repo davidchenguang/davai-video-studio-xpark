@@ -24,9 +24,11 @@
   --oy-radius-sm: 4px;
   --oy-radius: 6px;
   --oy-radius-lg: 8px;
+  /* 控件高度阶梯对齐 Arco（24/28/32/36，4px 步进；Arco 编译产物实测档位）。
+     本产品落三档：sm=28 小控件、default=32 创作层、lg=36 制作/设置层。 */
   --oy-control-sm: 28px;
-  --oy-control: 34px;
-  --oy-control-lg: 40px;
+  --oy-control: 32px;
+  --oy-control-lg: 36px;
   --oy-shadow-popover: 0 16px 42px rgb(0 0 0 / 48%);
   --oy-shadow-1: 0 2px 5px rgb(0 0 0 / 10%);
   --oy-shadow-2: 0 4px 10px rgb(0 0 0 / 14%);
