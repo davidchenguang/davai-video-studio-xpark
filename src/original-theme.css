@@ -4,9 +4,9 @@
  --titlebar-surface:var(--surface) !important; --workflow-lime:var(--accent) !important;
   --workflow-cyan:var(--accent) !important; --oy-bg:var(--bg) !important; --oy-panel:var(--surface) !important;
   --oy-panel-raised:var(--surface-2) !important; --oy-elevated:var(--surface-3) !important; --oy-border:var(--line) !important;
-  --oy-border-strong:var(--line-strong) !important; --oy-hover:var(--accent-soft) !important; --oy-selected:var(--accent-soft) !important;
+  --oy-border-strong:var(--line-strong) !important; --oy-hover:var(--surface-2) !important; --oy-selected:var(--surface-2) !important;
   --oy-text:var(--text) !important; --oy-muted:var(--muted) !important; --oy-muted-2:var(--muted-2) !important;
-  --oy-accent:var(--accent) !important; --oy-accent-hover:var(--accent) !important; --oy-focus:var(--accent) !important;
+  --oy-accent:var(--accent) !important; --oy-accent-hover:var(--accent-hover) !important; --oy-focus:var(--accent) !important;
   --video-line:var(--line) !important; --video-panel:var(--surface) !important; --video-raised:var(--surface-2) !important;
   --video-muted:var(--muted) !important;
 }
@@ -113,15 +113,15 @@ html, body, .app-shell, .main-area, .app-shell.studio-shell-active,
   background:var(--surface) !important; box-shadow:none !important;
 }
 .app-shell .primary-button, .primary-button, .ui-button-primary {
-  border:1px solid var(--accent) !important; border-radius:0px !important;
+  border:1px solid transparent !important; border-radius:2px !important;
   background:var(--accent) !important; color:var(--accent-ink) !important; box-shadow:none !important;
 }
 .app-shell .primary-button:hover:not(:disabled), .primary-button:hover:not(:disabled),
 .ui-button-primary:hover:not(:disabled) {
-  border-color:var(--accent) !important; background:var(--accent) !important; color:var(--accent-ink) !important;
+  border-color:transparent !important; background:var(--accent-hover) !important; color:var(--accent-ink) !important;
 }
 .app-shell .primary-button:disabled, .primary-button:disabled {
-  border-color:var(--line-strong) !important; background:var(--surface-2) !important; color:var(--muted) !important;
+  border-color:transparent !important; background:var(--accent-soft) !important; color:var(--text) !important;
 }
 .ui-button-secondary, .ui-button-outline, .app-shell .secondary-button,
 .app-shell .icon-button { border-color:var(--line-strong) !important; background:var(--surface-2) !important; color:var(--text) !important; }

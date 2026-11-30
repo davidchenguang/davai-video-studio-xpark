@@ -515,6 +515,26 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
     assert.ok(/\.page-heading h1 \{[^}]*line-height: 1\.4/.test(polish), 'the page title rides the Arco h5 line-height (20px/1.4)')
     const cmp = readSource('src/components/video-compare.css')
     assert.ok(/\.video-compare-heading h2 \{[^}]*font-size: 28px/.test(cmp), 'the compare heading rides the Arco h3 stop (28px, not a clamp)')
+    // Button primitives: every cascade layer must carry the same Arco shape,
+    // because the !important layer in original-theme.css wins at runtime.
+    const orig = readSource('src/original-theme.css')
+    assert.ok(/--oy-hover:var\(--surface-2\) !important/.test(orig) && /--oy-selected:var\(--surface-2\) !important/.test(orig), 'the winning alias layer keeps hover/selected neutral (fill-2, Arco menu idiom)')
+    assert.ok(!/--oy-accent-hover:var\(--accent\) !important/.test(orig), 'the winning alias layer must not flatten accent-hover into accent')
+    assert.ok(/\.ui-button-primary \{[^}]*border-radius:2px !important/.test(orig) || /\.app-shell \.primary-button, \.primary-button, \.ui-button-primary \{[^}]*border-radius:2px !important/.test(orig), 'the !important layer pins the primary radius at 2px (Arco radius-small)')
+    assert.ok(/:not\(:disabled\),[^}]*\{[^}]*background:var\(--accent-hover\) !important/.test(orig), 'the !important layer lets the primary hover reach the 5-level stop')
+    assert.ok(/\.primary-button:disabled \{[^}]*background:var\(--accent-soft\) !important/.test(orig), 'the primary disabled state is a washed accent (Arco light-3 idiom), not a gray swap')
+    const cw = readSource('src/styles/creation-workspaces.css')
+    assert.ok(/\.primary-button, \.secondary-button, \.danger-button \{[^}]*padding: 0 15px[^}]*border-radius: 2px[^}]*font-size: 14px[^}]*font-weight: 400/.test(cw), 'the creation-layer button primitive carries the Arco default shape (32/14px/0 15px/2px/400)')
+    const wt = readSource('src/workspace-theme.css')
+    assert.ok(/\.primary-button, \.secondary-button, \.danger-button \{[^}]*border-radius: 2px[^}]*font-size: 14px/.test(wt), 'the workspace-theme button primitive matches the Arco default shape')
+    // Scratchpad controls (2026-11-30 red-box audit)
+    const sc = readSource('src/scratchpad.css')
+    assert.ok(/\.scratchpad-canvas header button, \.scratchpad-compiler header button \{[^}]*min-height: 28px;[^}]*padding: 0 15px;[^}]*border-radius: 2px;[^}]*font-size: 14px/.test(sc), 'scratchpad panel buttons ride the Arco small shape (28/14px/0 15px/2px)')
+    assert.ok(/\.scratchpad-model select \{[^}]*padding: 0 12px;[^}]*border-radius: 2px;[^}]*font-size: 14px/.test(sc), 'the model select pads 0 12px at 14px (Arco select)')
+    assert.ok(/\.scratchpad-duration input \{[^}]*padding: 0 12px;[^}]*border-radius: 2px/.test(sc), 'the duration input pads 0 12px (Arco input)')
+    const sys = readSource('src/studio-system.css')
+    assert.ok(/\.studio-topbar-find \{[^}]*padding: 0 12px;[^}]*border-radius: 2px/.test(sys), 'the topbar find control pads 0 12px at radius 2')
+    assert.ok(/\.compare-titlebar-button \{[^}]*align-self: center;[^}]*padding: 0 12px;[^}]*border-radius: 2px;[^}]*font-size: 14px; font-weight: 400/.test(cmp), 'the topbar compare button centers at 32px (not bar-stretched) with the Arco text shape')
   }
 }
 

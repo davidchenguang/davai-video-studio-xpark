@@ -180,6 +180,19 @@ select 同梯）。本产品采纳该阶梯并落三档（`src/styles/tokens.css
 全仓 11 处生成/品牌/导航 CTA 已拍平。`--action-to` 保留为 action 家族小字墨水（眉标/强调文字，
 AA 档），不再做渐变端点；装饰性弱化一律改中性墨水档（`--muted` / `--muted-2`），不乘透明度。
 
+**基元级联单一真形（2026-11-30 红框审计）**：`.primary-button / .secondary-button / .danger-button`
+在三层级联里都有定义（creation-workspaces → workspace-theme → original-theme `!important`）——
+三层必须携带同一 Arco 形状（32/14px/0 15px/2px/400），因为运行时以 `!important` 层为准；
+`original-theme.css` 头部的 `--oy-*` 别名块同理是**实际生效层**（`--oy-hover/--oy-selected` =
+surface-2、`--oy-accent-hover` = accent-hover 必须在这里也成立，只在 tokens.css 写是死码）。
+按钮状态惯法：primary 悬停 = accent-hover；primary 禁用 = **洗 accent 底**（accent-soft + text 墨水，
+对应 Arco light-3 惯法）而非灰替换；secondary 悬停 = 中性 fill-3，不着色。顶栏控件 32 高
+`align-self: center`，不被 58px 顶栏 stretch 成 48px。
+
+**登记待办**：全仓仍有约 140 条控件规则圆角 4px（本轮已修：按钮基元三层、studio 壳全局 input/
+select、scratchpad 全页、顶栏 find/compare）；其余文件（movie/character/mobile 等）待逐条按
+「控件 2 / 面板 0|4」分类清剿。
+
 ---
 
 ## 6. 阴影与层级

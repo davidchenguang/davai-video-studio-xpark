@@ -381,12 +381,12 @@ textarea::placeholder, input::placeholder { color: var(--line-strong); }
 .generation-summary span { display: grid; }
 .generation-summary strong { color: var(--muted); font-size: 12px; }
 .generation-summary small { color: var(--muted-2); font-size: 12px; }
-.primary-button, .secondary-button, .danger-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 0 13px; border-radius: 0px; font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer; }
-.primary-button { border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); }
-.primary-button:hover:not(:disabled) { background: var(--check-tint); }
-.primary-button:disabled { border-color: var(--line-strong); background: var(--surface-2); color: var(--muted); cursor: not-allowed; }
-.secondary-button { border: 1px solid var(--line-strong); background: var(--surface-3); color: var(--text); }
-.secondary-button:hover:not(:disabled) { border-color: var(--info-accent); background: var(--surface-3); }
+.primary-button, .secondary-button, .danger-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 32px; padding: 0 15px; border-radius: 2px; font-size: 14px; font-weight: 400; text-decoration: none; cursor: pointer; }
+.primary-button { border: 1px solid transparent; background: var(--accent); color: var(--accent-ink); }
+.primary-button:hover:not(:disabled) { background: var(--accent-hover); }
+.primary-button:disabled { border-color: transparent; background: var(--accent-soft); color: var(--text); cursor: not-allowed; }
+.secondary-button { border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text); }
+.secondary-button:hover:not(:disabled) { border-color: var(--line-strong); background: var(--surface-3); }
 .secondary-button:disabled { opacity: .4; cursor: not-allowed; }
 .danger-button { border: 1px solid rgba(249, 141, 134, .25); background: rgba(249, 141, 134, .06); color: var(--danger); }
 .danger-button:hover:not(:disabled) { border-color: rgba(249, 141, 134, .5); background: rgba(249, 141, 134, .1); }

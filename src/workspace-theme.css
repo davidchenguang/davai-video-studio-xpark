@@ -63,7 +63,7 @@ body { background: var(--bg); }
 .primary-button { background: var(--accent); border: 1px solid transparent; color: var(--accent-ink); box-shadow: none; }
 .primary-button:hover:not(:disabled) { background: var(--accent-hover); }
 .secondary-button:hover:not(:disabled), .icon-button:hover:not(:disabled) { background: var(--surface-3); border-color: var(--line-strong); }
-.primary-button, .secondary-button, .danger-button { min-height: 32px; border-radius: 4px; font-size: 12px; }
+.primary-button, .secondary-button, .danger-button { min-height: 32px; border-radius: 2px; font-size: 14px; font-weight: 400; }
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select { min-width: 0; max-width: 100%; background: var(--bg); border-color: var(--line-strong); color: var(--text); border-radius: 4px; }
 textarea, input, select { font-family: inherit; }
 textarea { line-height: 1.5715; }
