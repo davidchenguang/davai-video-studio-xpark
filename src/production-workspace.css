@@ -388,8 +388,8 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
 .page-heading h1 { color:var(--text); }
 .page-heading p,.page-heading small { color:var(--muted); }
 :where(.settings-section,.library-card,.job-list,.library-toolbar,.character-workbench,.character-project-list,.wardrobe-workspace,.location-workspace,.hair-workspace,.accessory-workspace,.reference-prep-panel,.reference-prep-assignment,.movie-media-panel,.movie-inspector,.movie-timeline-shell,.zimage-composer,.zimage-preview-panel,.ace-composer,.ace-preview-panel,.preview-panel,.composer-panel) { background:var(--surface); border-color:var(--line); box-shadow:none; }
-:where(.modal-backdrop,.media-lightbox-backdrop,.source-media-backdrop) { background:rgb(3 6 10 / 78%); backdrop-filter:blur(10px); }
-:where(.source-media-modal,.intent-builder-modal,.media-lightbox,.dialogue-modal,.reference-approval-modal) { background:var(--surface); border-color:var(--line-strong); box-shadow:0 26px 80px rgb(0 0 0 / 48%); }
+:where(.modal-backdrop,.media-lightbox-backdrop) { background:rgb(3 6 10 / 78%); backdrop-filter:blur(10px); }
+:where(.intent-builder-modal,.media-lightbox,.dialogue-modal,.reference-approval-modal) { background:var(--surface); border-color:var(--line-strong); box-shadow:0 26px 80px rgb(0 0 0 / 48%); }
 :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select) { background:var(--bg); border-color:var(--line-strong); color:var(--text); border-radius:0px; }
 :where(button,.primary-button,.secondary-button,.danger-button,.icon-button) { font-family:inherit; }
 

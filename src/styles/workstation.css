@@ -122,9 +122,7 @@ body { background: var(--bg); }
 .provider-note strong { font-size: 12px; }
 .provider-note small { color: var(--muted); font-size: 12px; }
 
-.source-media-summary, .reference-media-strip, .selected-reference-strip { border-color: var(--line-strong); background: var(--surface-2); }
-.source-media-stat small, .source-media-summary-footer small { color: var(--muted); }
-.source-media-stat strong { color: var(--text); }
+.reference-media-strip, .selected-reference-strip { border-color: var(--line-strong); background: var(--surface-2); }
 .reference-chip, .reference-role-chip { border-color: var(--line-strong); background: var(--surface-3); }
 
 .ltx-msr-control { border-color: var(--line-strong); background: var(--surface-2); }
@@ -405,13 +403,6 @@ input[type='search']:disabled {
 .minimax-workspace .create-section-heading { margin-bottom: 10px; }
 .minimax-workspace .create-section-heading > span { width: 26px; height: 26px; }
 .minimax-workspace .create-section-heading small { font-size: 12px; }
-.minimax-workspace .source-media-section { border-top: 1px solid var(--surface-3); border-bottom: 1px solid var(--surface-3); background: var(--surface-2); }
-.minimax-workspace .source-media-summary { border-radius: 4px; background: var(--surface); }
-.minimax-workspace .source-media-overview { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.minimax-workspace .source-media-stat { min-width: 0; padding: 9px 10px; }
-.minimax-workspace .source-media-stat strong { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
-.minimax-workspace .source-media-summary-footer { min-height: 44px; padding: 7px 9px 7px 12px; }
-.minimax-workspace .source-media-manage { min-height: 32px; }
 
 .minimax-workspace .reference-prompt-builder { background: var(--surface); }
 .minimax-workspace .automatic-reference-summary { margin-bottom: 9px; border-radius: 4px; }
@@ -514,7 +505,6 @@ input[type='search']:disabled {
   .minimax-workspace { padding: 10px 8px 28px; }
   .minimax-workspace .page-heading { padding: 12px; }
   .minimax-workspace .mode-tabs { grid-template-columns: 1fr; }
-  .minimax-workspace .source-media-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .minimax-workspace .reference-media-strip > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .minimax-workspace .prompt-tools { align-items: stretch; }
   .minimax-workspace .prompt-tool-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -612,7 +602,6 @@ select option { background: var(--surface-2); color: var(--text); }
 
 /* Shared secondary panels that pre-date the blue design system. */
 .render-extras,
-.source-media-overview,
 .reference-row,
 .readonly-value,
 .bible-library-strip button,
