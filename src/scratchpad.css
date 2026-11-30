@@ -4,7 +4,7 @@
 .scratchpad-hero h1 { margin: 6px 0 5px; font-size: clamp(30px, 4vw, 52px); font-weight: 650; letter-spacing: -.045em; }
 .scratchpad-hero p { max-width: 720px; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
 .scratchpad-kicker { display: inline-flex; align-items: center; gap: 6px; color: var(--info-accent); font-size: 12px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; }
-.scratchpad-status { display: flex; align-items: center; gap: 11px; min-width: 250px; padding: 12px 14px; border: 1px solid var(--scratch-line); border-radius: 8px; background: var(--scratch-chip, rgb(13 21 27 / 72%)); }
+.scratchpad-status { display: flex; align-items: center; gap: 11px; min-width: 250px; padding: 12px 14px; border: 1px solid var(--scratch-line); border-radius: 0px; background: var(--scratch-chip, rgb(13 21 27 / 72%)); }
 .scratchpad-status > i { width: 9px; height: 9px; border-radius: 50%; background: var(--muted-2); box-shadow: 0 0 0 5px rgb(103 119 130 / 10%); }
 .scratchpad-status > i.ready { background: var(--status-ok, #50d266); /* theme-exempt: status pin fallback (D15) */ box-shadow: 0 0 0 5px rgb(80, 210, 102, 10%); }
 .scratchpad-status span { display: grid; min-width: 0; }
@@ -12,7 +12,7 @@
 .scratchpad-status strong { font-size: 12px; }.scratchpad-status small { margin-top: 3px; color: var(--muted); font-size: 12px; }
 .scratchpad-status.error { border-color: var(--danger, #a1161f); /* theme-exempt: danger pin fallbacks (D15) */ }.scratchpad-status.error small { color: var(--danger, #f98d86); white-space: normal; }.scratchpad-status > button { display: grid; place-items: center; width: 32px; height: 32px; flex: 0 0 32px; padding: 0; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--surface-2); color: var(--text); }.scratchpad-status > button:hover:not(:disabled) { background: var(--surface-3); color: var(--text); }.scratchpad-status > button:disabled { opacity: .55; }
 .scratchpad-layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(260px, .65fr); grid-template-areas: "canvas tools" "compiler compiler"; gap: 16px; align-items: start; }
-.scratchpad-canvas, .scratchpad-tools > section, .scratchpad-compiler { border: 1px solid var(--scratch-line); border-radius: 8px; background: var(--scratch-panel); box-shadow: 0 15px 45px rgb(0 0 0 / 16%); backdrop-filter: blur(12px); }
+.scratchpad-canvas, .scratchpad-tools > section, .scratchpad-compiler { border: 1px solid var(--scratch-line); border-radius: 0px; background: var(--scratch-panel); box-shadow: 0 15px 45px rgb(0 0 0 / 16%); backdrop-filter: blur(12px); }
 .scratchpad-canvas { position: relative; z-index: 30; grid-area: canvas; overflow: visible; }
 .scratchpad-canvas:has(.h3-tag-autocomplete) { z-index: 20; }
 .scratchpad-tools, .scratchpad-compiler { position: relative; z-index: 1; }
@@ -40,7 +40,7 @@
 .scratchpad-destinations { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; padding: 10px; background: var(--surface); }
 .scratchpad-destinations button { display: grid; gap: 4px; min-height: 54px; padding: 8px 12px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--text); text-align: left; }.scratchpad-destinations button.active { border-color: var(--info-accent); background: var(--accent-soft); color: var(--text); }.scratchpad-destinations small { color: var(--muted-2); font-size: 12px; }
 .scratchpad-duration { display: flex; align-items: center; gap: 8px; padding: 10px 15px 0; color: var(--muted); font-size: 12px; }.scratchpad-duration input { width: 64px; height: 29px; padding: 0 7px; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--surface-2); color: var(--text); }
-.scratchpad-compiler pre { min-height: 170px; max-height: 360px; overflow: auto; margin: 10px 15px; padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: 12px/1.65 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre-wrap; }
+.scratchpad-compiler pre { min-height: 170px; max-height: 360px; overflow: auto; margin: 10px 15px; padding: 16px; border: 1px solid var(--line); border-radius: 0px; background: var(--bg); color: var(--text); font: 12px/1.65 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre-wrap; }
 .scratchpad-compiler > footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 12px 15px; border-top: 1px solid var(--scratch-line); }.scratchpad-compiler > footer > span { max-width: 70ch; color: var(--muted); font-size: 12px; }.scratchpad-compiler > footer button { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
 @media (max-width: 900px) { .scratchpad-layout { grid-template-columns: 1fr; grid-template-areas: "canvas" "tools" "compiler"; }.scratchpad-hero { align-items: start; flex-direction: column; }.scratchpad-status { width: 100%; }.scratchpad-destinations { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) { .scratchpad-workspace { padding: 12px; }.scratchpad-tool-grid, .scratchpad-destinations { grid-template-columns: 1fr; }.scratchpad-canvas > header { align-items: start; flex-direction: column; }.scratchpad-compiler > footer { align-items: stretch; flex-direction: column; } }

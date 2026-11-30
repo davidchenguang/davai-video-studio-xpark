@@ -86,7 +86,7 @@ html, body, .app-shell, .main-area, .app-shell.studio-shell-active,
   border-color:var(--accent) !important;
 }
 .video-asset-rail, .video-inspector { border-color:var(--line) !important; border-radius:var(--radius) !important; background:var(--surface) !important; }
-.app-shell .nav-button { min-height:42px !important; margin-block:2px !important; border-radius:8px !important; }
+.app-shell .nav-button { min-height:42px !important; margin-block:2px !important; border-radius:0px !important; }
 .app-shell .nav-button:hover { background:var(--surface-2) !important; }
 .app-shell .nav-button.active, .app-shell .mode-tabs button.active,
 .minimax-workspace .mode-tabs button.active {
@@ -114,7 +114,7 @@ html, body, .app-shell, .main-area, .app-shell.studio-shell-active,
   background:var(--surface) !important; box-shadow:none !important;
 }
 .app-shell .primary-button, .primary-button, .ui-button-primary {
-  border:1px solid var(--accent) !important; border-radius:8px !important;
+  border:1px solid var(--accent) !important; border-radius:0px !important;
   background:var(--accent) !important; color:var(--accent-ink) !important; box-shadow:none !important;
 }
 .app-shell .primary-button:hover:not(:disabled), .primary-button:hover:not(:disabled),

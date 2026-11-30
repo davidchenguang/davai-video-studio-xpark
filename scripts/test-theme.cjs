@@ -399,8 +399,14 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
     const badFont = [...css.matchAll(/font-size:\s*(?:[0-9]|1[013579]|2[1357]|3\d)px/g),
                      ...css.matchAll(/font:\s*(?!\s*(?:inherit|normal)[^a-z])[^;{}]*?(?:\s|:)([0-9]|1[013579]|2[1357]|3\d)px/g).filter(m => m[0].includes('px'))]
     assert.deepEqual(badFont.map(m => m[0]), [], `${file} keeps type on the Arco ladder 12/14/16/20/24/28: ${badFont.map(m => m[0]).join(', ')}`)
-    const badRadius = [...css.matchAll(/border-radius:\s*(?!2px|4px|8px|999px|50%|var\()[0-9.]+px/g)]
-    assert.deepEqual(badRadius.map(m => m[0]), [], `${file} keeps radii on the Arco stops 2/4/8/999: ${badRadius.map(m => m[0]).join(', ')}`)
+    // Arco's compiled components use only none(0)/small(2)/medium(4) (+circle
+    // / pill 999): the large 8px stop exists in the scale but zero components
+    // use it, and .arco-card itself is border-radius-none. Every px token
+    // inside every declaration (multi-value shorthands included) must sit on
+    // {0,2,4,999}.
+    const badRadius = [...css.matchAll(/border-radius:\s*([^;{}]+)/g)]
+      .flatMap(m => (m[1].match(/[0-9.]+px/g) || []).filter(v => !['0px', '2px', '4px', '999px'].includes(v)))
+    assert.deepEqual(badRadius, [], `${file} keeps radii on the Arco stops 0/2/4/999: ${badRadius.join(', ')}`)
   }
 }
 

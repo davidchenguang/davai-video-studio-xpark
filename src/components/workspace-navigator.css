@@ -31,7 +31,7 @@
 .video-pipeline-state { border: 0; background: transparent; cursor: pointer; }
 .video-pipeline-state:hover { background: #001a4d; }
 .video-shell-active > .main-area > .notice { max-height: min(300px, 50vh); overflow: auto; }
-.app-shell .storage-failure { position: fixed; z-index: 140; bottom: 82px; left: 20px; max-width: min(520px, calc(100vw - 40px)); padding: 14px; border: 1px solid #cb2e34; border-radius: 8px; background: #4d000a; color: #fdf4be; }
+.app-shell .storage-failure { position: fixed; z-index: 140; bottom: 82px; left: 20px; max-width: min(520px, calc(100vw - 40px)); padding: 14px; border: 1px solid #cb2e34; border-radius: 0px; background: #4d000a; color: #fdf4be; }
 .storage-failure p { margin: 6px 0 10px; }
 .workspace-project-modal.ui-dialog-content { top: calc(50% + 20px); width: min(980px, calc(100vw - 32px)); max-height: calc(100dvh - 100px); }
 .workspace-project-modal > header { padding-right: 50px; }

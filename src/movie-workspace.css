@@ -157,7 +157,7 @@
 .movie-desktop .movie-editor-bottom-actions { gap: 4px; }
 .movie-desktop .movie-editor-bottom-actions { flex-wrap: nowrap; }
 .movie-desktop .movie-project-button { max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.movie-desktop .movie-project-dialog { margin: auto; width: min(520px, calc(100vw - 40px)); max-height: calc(100vh - 40px); box-sizing: border-box; overflow: auto; padding: 20px; color: var(--text); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px; }
+.movie-desktop .movie-project-dialog { margin: auto; width: min(520px, calc(100vw - 40px)); max-height: calc(100vh - 40px); box-sizing: border-box; overflow: auto; padding: 20px; color: var(--text); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 0px; }
 .movie-desktop .movie-project-dialog::backdrop { background: rgb(0 0 0 / 65%); }
 .movie-desktop .movie-project-dialog > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .movie-desktop .movie-project-dialog h2 { margin: 0; font-size: 16px; }

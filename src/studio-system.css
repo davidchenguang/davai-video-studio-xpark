@@ -103,7 +103,7 @@
 .studio-shell-active .heading-state span { min-height: 28px; padding: 4px 9px; border-color: var(--line); border-radius: 4px; background: var(--surface-2); font-size: 12px; }
 .studio-shell-active :is(.composer-panel, .preview-panel, .zimage-composer, .zimage-preview-panel, .ace-composer, .ace-preview-panel, .settings-section, .library-card, .job-list, .library-toolbar, .reference-prep-panel, .character-studio-grid, .movie-stage, .movie-editor-workspace, .clip-master-picker) {
   border-color: var(--line);
-  border-radius: 8px;
+  border-radius: 0px;
   background: var(--surface);
   box-shadow: none;
 }
@@ -158,7 +158,7 @@
 .studio-shell-active .reference-prep-panel { min-height: 460px; }
 .studio-shell-active .reference-prep-panel > header, .studio-shell-active .reference-prep-panel > footer { padding: 9px 12px; }
 .studio-shell-active .settings-layout { grid-template-columns: 220px minmax(0, 1fr); gap: 12px; }
-.studio-shell-active .settings-sidebar { top: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.studio-shell-active .settings-sidebar { top: 12px; border: 1px solid var(--line); border-radius: 0px; background: var(--surface); }
 .studio-shell-active .settings-section { margin-bottom: 10px; }
 .studio-shell-active .library-grid { gap: 10px; }
 .studio-shell-active .job-list { overflow: hidden; }
