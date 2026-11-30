@@ -391,10 +391,13 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
   assert.ok(/line-height:1\.5715/.test(shell), 'global line-height 1.5715 on the shell root')
   const files = [...fs.readdirSync('src').filter(f => f.endsWith('.css')).map(f => `src/${f}`),
                  ...fs.readdirSync('src/styles').filter(f => f.endsWith('.css')).map(f => `src/styles/${f}`),
+                 ...fs.readdirSync('src/components').filter(f => f.endsWith('.css')).map(f => `src/components/${f}`),
                  'src/components/ui/ui.css']
   for (const file of files) {
     const css = readSource(file)
-    const badFont = [...css.matchAll(/font-size:\s*(?:[0-9]|1[013579]|2[1357]|3\d)px/g)]
+    // covers `font-size:11px` and the `font:` shorthand (first px number is the size)
+    const badFont = [...css.matchAll(/font-size:\s*(?:[0-9]|1[013579]|2[1357]|3\d)px/g),
+                     ...css.matchAll(/font:\s*(?!\s*(?:inherit|normal)[^a-z])[^;{}]*?(?:\s|:)([0-9]|1[013579]|2[1357]|3\d)px/g).filter(m => m[0].includes('px'))]
     assert.deepEqual(badFont.map(m => m[0]), [], `${file} keeps type on the Arco ladder 12/14/16/20/24/28: ${badFont.map(m => m[0]).join(', ')}`)
     const badRadius = [...css.matchAll(/border-radius:\s*(?!2px|4px|8px|999px|50%|var\()[0-9.]+px/g)]
     assert.deepEqual(badRadius.map(m => m[0]), [], `${file} keeps radii on the Arco stops 2/4/8/999: ${badRadius.map(m => m[0]).join(', ')}`)
@@ -412,6 +415,7 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
   assert.ok(/--oy-control-lg:\s*36px/.test(tokens), 'control lg tier is 36px')
   const files = [...fs.readdirSync('src').filter(f => f.endsWith('.css')).map(f => `src/${f}`),
                  ...fs.readdirSync('src/styles').filter(f => f.endsWith('.css')).map(f => `src/styles/${f}`),
+                 ...fs.readdirSync('src/components').filter(f => f.endsWith('.css')).map(f => `src/components/${f}`),
                  'src/components/ui/ui.css']
   assert.ok(files.length > 20, 'height sweep covers the stylesheet set')
   for (const file of files) {

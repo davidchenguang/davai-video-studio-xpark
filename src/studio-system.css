@@ -17,7 +17,7 @@
   grid-template: 58px minmax(0, 1fr) 28px / minmax(0, 1fr);
   background: var(--bg);
   color: var(--text);
-  font: 13px/1.4 Inter, 'Segoe UI', sans-serif;
+  font: 14px/1.4 Inter, 'Segoe UI', sans-serif;
 }
 .studio-shell-active > .sidebar,
 .studio-shell-active > .mobile-sidebar-backdrop { display: none !important; }

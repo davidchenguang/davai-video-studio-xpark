@@ -38,7 +38,7 @@
 .movie-editor .movie-program-transport button:hover:not(:disabled) { border-color: var(--accent); background: var(--surface-3); }
 .movie-editor .movie-program-transport button:disabled { opacity: .42; cursor: not-allowed; }
 .movie-editor .movie-program-transport .movie-transport-play { width: 34px; color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 28%, var(--surface-2)); }
-.movie-editor .movie-program-transport output { color: var(--text); font: 600 11px/1 ui-monospace, SFMono-Regular, Consolas, monospace; font-variant-numeric: tabular-nums; }
+.movie-editor .movie-program-transport output { color: var(--text); font: 600 12px/1 ui-monospace, SFMono-Regular, Consolas, monospace; font-variant-numeric: tabular-nums; }
 .movie-editor .movie-program-transport > span { justify-self: end; min-width: 0; max-width: 100%; overflow: hidden; color: var(--muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .movie-editor .movie-program-scrubber { grid-column: 1 / -1; width: 100%; height: 14px; margin: 0; padding: 0; accent-color: var(--accent); cursor: ew-resize; }
 .movie-editor .movie-program-feedback { z-index: 2; }
