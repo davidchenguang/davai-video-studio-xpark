@@ -69,33 +69,25 @@
      the ground behind it there is paper. */
   --preview-empty-ground: transparent;
 
-  /* Page-ground accents of the two tool workspaces that keep their own
-     palette (LTX Ripple, photo edit). They darken for the light theme. */
-  --ripple-kicker: #a1d5fd;
-  --photo-edit-eyebrow: #fadc6c;
-
-  /* Ink for the two tool workspaces that keep their own dark palette: their
-     cards stay dark in every theme, so the ink on them is constant. Only
-     their page-ground text follows the theme. */
-  --tool-ink: #eaf8ff;
-  --tool-ink-muted: #c7bdcb;
-
-  /* The dark-room tools (LTX Ripple, photo edit) are instruments, not themed
-     panels: they keep their own palette in every theme. These tokens are the
-     one place that palette is written down, so the two tools read as one
-     family instead of six unrelated near-blacks. The card is each tool's
-     face, so each one keeps its own card stops; the stages and insets are
-     the family's shared near-blacks. */
-  --tool-card-from: #272733;
-  --tool-card-to: #1b1d29;
-  --tool-card-line: #3b3d4d;
-  --tool-shadow: 0 10px 32px #0002;
-  --ripple-card-from: #252637;
-  --ripple-card-to: #1b1d2a;
-  --ripple-card-line: #37394a;
-  --ripple-shadow: 0 10px 34px #0002;
-  --tool-stage: #001a4d;
-  --tool-inset: #181923;
+  /* LTX Ripple and photo edit are normal themed workspaces (2026-11-30,
+     user decision): panels follow the theme, only media frames stay dark.
+     The tool tokens alias the theme vocabulary instead of a private palette. */
+  /* Eyebrows ride arcoblue-7 (not 6): the tinted light page ground needs the
+     deeper stop to keep AA-normal (guard-pinned below). */
+  --ripple-kicker: var(--action-to);
+  --photo-edit-eyebrow: var(--action-to);
+  --tool-ink: var(--text);
+  --tool-ink-muted: var(--muted);
+  --tool-card-from: var(--panel-glow-from, var(--surface));
+  --tool-card-to: var(--panel-glow-to, var(--surface));
+  --tool-card-line: var(--line);
+  --tool-shadow: var(--oy-shadow-panel, 0 10px 32px #0002);
+  --ripple-card-from: var(--tool-card-from);
+  --ripple-card-to: var(--tool-card-to);
+  --ripple-card-line: var(--line);
+  --ripple-shadow: var(--tool-shadow);
+  --tool-stage: var(--bg);
+  --tool-inset: var(--surface-2);
 
   /* The scratchpad is a normal workspace, not a media surface: its glass
      panels follow the theme, so the theme inks inside them keep reading. */
@@ -299,8 +291,6 @@ html[data-theme="light"] {
   --preview-strong-ink: var(--preview-ink);
   --preview-checker: #3a3e42;
   --preview-empty-ground: var(--preview-panel);
-  --ripple-kicker: #5b3fc9;
-  --photo-edit-eyebrow: #8f4520;
   --scratch-glass: #ffffff;
   --scratch-field: #f0f2f3;
   --scratch-chip: #ffffff;

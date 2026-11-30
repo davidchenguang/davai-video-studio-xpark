@@ -739,33 +739,24 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
   assert.ok(/\.photo-edit-workspace\{[^}]*color:var\(--text/.test(photo), 'the photo-edit page text follows the theme ground')
   assert.ok(/\.photo-edit-heading p\{[^}]*color:var\(--muted/.test(photo), 'the photo-edit subtitle follows the theme ground')
   assert.ok(/\.photo-edit-eyebrow\{[^}]*color:var\(--photo-edit-eyebrow/.test(photo), 'the photo-edit eyebrow uses its theme token')
-  // The cards keep their own dark surface in every theme, so the ink that
-  // reads on them is constant: the card declares it, the page ground does not.
-  assert.ok(/\.ripple-card\{[^}]*color:var\(--tool-ink/.test(ripple), 'the Ripple card declares the ink that reads on its dark surface')
-  assert.ok(/\.photo-edit-card\{[^}]*color:var\(--tool-ink/.test(photo), 'the photo-edit card declares the ink that reads on its dark surface')
-  assert.ok(/\.photo-edit-back\{[^}]*color:var\(--tool-ink-muted/.test(photo), 'the photo-edit back link sits inside the dark card, so it uses the card ink')
+  // The tool workspaces are normal themed panels (2026-11-30): cards follow
+  // the theme, the media frames (video/image stages) stay dark as content
+  // surfaces. The card ink is therefore the theme's own ink.
+  assert.ok(/\.ripple-card\{[^}]*color:var\(--tool-ink/.test(ripple), 'the Ripple card declares the themed card ink')
+  assert.ok(/\.photo-edit-card\{[^}]*color:var\(--tool-ink/.test(photo), 'the photo-edit card declares the themed card ink')
+  assert.ok(/\.photo-edit-back\{[^}]*color:var\(--tool-ink-muted/.test(photo), 'the photo-edit back link uses the muted card ink')
 
-  // The tool ink is constant across themes and has to read on the card's own
-  // gradient, whose stops are hardcoded in the tool stylesheets.
-  const toolInk = resolve(palette.green, '--tool-ink')
-  assert.ok(toolInk, '--tool-ink is defined')
+  // --tool-ink aliases the theme text in every theme; the card ground is the
+  // themed panel gradient, so the ink must pass AA there in all four themes.
   for (const id of ['green', 'blue', 'comfy', 'light']) {
-    assert.equal(resolve(palette[id], '--tool-ink'), toolInk, `${id}: --tool-ink stays the same in every theme`)
-  }
-  // The card gradient stops now live in the tool vocabulary, so the contrast
-  // check reads the stops from the tokens rather than from the stylesheet.
-  // Each tool keeps its own card stops — the card is that tool's face.
-  const cardStops = ['--ripple-card-from', '--ripple-card-to'].map((token) => resolve(palette.green, token))
-  assert.ok(cardStops.every(Boolean), 'the Ripple card gradient stops resolve from the tool vocabulary')
-  for (const stop of cardStops) {
-    const ratio = contrast(toolInk, stop)
-    assert.ok(ratio >= 4.5, `--tool-ink (${toolInk}) passes AA-normal on the Ripple card ground (${stop}) — ${ratio.toFixed(2)}:1`)
-  }
-  const photoStops = ['--tool-card-from', '--tool-card-to'].map((token) => resolve(palette.green, token))
-  assert.ok(photoStops.every(Boolean), 'the photo-edit card gradient stops resolve from the tool vocabulary')
-  for (const stop of photoStops) {
-    const ratio = contrast(toolInk, stop)
-    assert.ok(ratio >= 4.5, `--tool-ink (${toolInk}) passes AA-normal on the photo-edit card ground (${stop}) — ${ratio.toFixed(2)}:1`)
+    const ink = resolve(palette[id], '--tool-ink')
+    assert.ok(ink, `${id}: --tool-ink is defined`)
+    for (const stop of ['--ripple-card-from', '--ripple-card-to', '--tool-card-from', '--tool-card-to']) {
+      const ground = resolve(palette[id], stop)
+      assert.ok(ground, `${id}: ${stop} is defined`)
+      const ratio = contrast(ink, ground)
+      assert.ok(ratio >= 4.5, `${id}: --tool-ink (${ink}) passes AA-normal on ${stop} (${ground}) — ${ratio.toFixed(2)}:1`)
+    }
   }
 
   // The character primary preview is a fixed dark surface: its caption needs a
