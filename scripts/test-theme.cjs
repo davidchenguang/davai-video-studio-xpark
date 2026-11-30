@@ -130,8 +130,15 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
   for (const block of themeBlocks) assert.ok(themes.includes(block), `themes.css has a ${block} override block`)
   assert.ok((themes.match(/color-scheme/g) ?? []).length >= 3, 'each theme declares color-scheme')
   assert.ok(!themes.includes('[data-theme="green"]'), 'green keeps no override block (the base cascade is green)')
-  for (const variable of ['--action-from', '--action-to', '--action-soft', '--info-accent', '--info-accent-soft', '--check-tint', '--preview-bg', '--preview-panel', '--preview-line', '--identity-movie', '--playhead']) {
+  for (const variable of ['--action-to', '--action-soft', '--accent-hover', '--info-accent', '--info-accent-soft', '--check-tint', '--preview-bg', '--preview-panel', '--preview-line', '--identity-movie', '--playhead']) {
     assert.ok(themes.includes(`${variable}:`), `:root defines ${variable}`)
+  }
+  // Arco button idiom (2026-11-30): primary CTAs are FLAT — the action-gradient
+  // pair is retired; --action-from must not come back anywhere.
+  assert.ok(!themes.includes('--action-from:'), 'the action-gradient pair is retired')
+  for (const id of ['blue', 'comfy', 'light']) {
+    const re = new RegExp(`html\\[data-theme="${id}"\\][^{]*\\{[^}]*--accent-hover:`)
+    assert.ok(re.test(themes), `${id} defines --accent-hover (the Arco button hover stop)`)
   }
 
   const readme = readSource('src/styles/README.md')
@@ -212,14 +219,14 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
     assert.ok(c && c[1] <= Math.max(c[0], c[2]), `light: ${token} (${value}) is an ink with no green cast`)
   }
 
-  // The accent is Arco arcoblue-6; the primary action rides the same scale
-  // (6 to 7). Arco's own pairing: one primary, ink carries the structure.
+  // The accent is Arco arcoblue-6; primary CTAs are flat accent with the
+  // Arco hover stop (light 5 号). Arco's own pairing: one primary, ink carries the structure.
   const accent = hexOf(lightBody, '--accent')
   assert.ok(accent && /^#165dff$/i.test(accent), `the light accent is Arco arcoblue-6 (${accent})`)
-  const actionFrom = hexOf(lightBody, '--action-from')
+  const accentHover = hexOf(lightBody, '--accent-hover')
   const actionTo = hexOf(lightBody, '--action-to')
-  assert.ok(actionFrom && /^#165dff$/i.test(actionFrom), `the primary action starts at arcoblue-6 (${actionFrom})`)
-  assert.ok(actionTo && /^#0e42d2$/i.test(actionTo), `the primary action darkens along the scale to arcoblue-7 (${actionTo})`)
+  assert.ok(accentHover && /^#4080ff$/i.test(accentHover), `the primary hover is arcoblue-5 (${accentHover})`)
+  assert.ok(actionTo && /^#0e42d2$/i.test(actionTo), `the action text ink stays on arcoblue-7 (${actionTo})`)
   // The desk is lit by a neutral Arco-gray sheen, not washed with color.
   const pageGlow = lightBody.match(/--page-glow:\s*([^;]+);/)?.[1]
   assert.ok(pageGlow && /rgb\(\s*29 33 41/.test(pageGlow), `the light page glow is a neutral Arco-gray sheen (${pageGlow})`)
@@ -442,7 +449,73 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
     const value = tokens.match(new RegExp(`${name}:\\s*([^;]+);`))?.[1].trim()
     assert.ok(value && value.startsWith('var('), `tokens.css ${name} aliases the theme vocabulary, got ${value}`)
   }
-  assert.ok(/--oy-hover:\s*var\(--accent-soft\)/.test(tokens) && /--oy-selected:\s*var\(--accent-soft\)/.test(tokens), 'menu/tab highlight rides the chip-ink pairing')
+  assert.ok(/--oy-hover:\s*var\(--surface-2\)/.test(tokens) && /--oy-selected:\s*var\(--surface-2\)/.test(tokens), 'menu/tab highlight rides the neutral fill-2 (Arco dropdown idiom)')
+}
+
+// ---- Arco 排版/微交互刻度（2026-11-30 组件合规审计） ----
+// Arco 编译产物实测：字重只有 400/500/600；行高 1.5715（正文）+ 标题档
+// {16:1.5, 20:1.4, 24:1.33, 28:1.29} + 控件像素档 {24,28,32,36}；过渡时长
+// {0.1,0.2,0.3,0.4}s（主打 all .1s cubic-bezier(0,0,1,1)）；几乎不用
+// letter-spacing；禁用态透明度 0.4；非零边框宽度 ≤2px。
+{
+  const cssFiles = [...fs.readdirSync('src').filter(f => f.endsWith('.css')).map(f => `src/${f}`),
+                    ...fs.readdirSync('src/styles').filter(f => f.endsWith('.css')).map(f => `src/styles/${f}`),
+                    ...fs.readdirSync('src/components').filter(f => f.endsWith('.css')).map(f => `src/components/${f}`),
+                    'src/components/ui/ui.css']
+  const TITLE_LH = new Set(['1.23', '1.25', '1.29', '1.33', '1.4', '1.5'])
+  const CONTROL_LH = new Set(['24px', '28px', '32px', '36px'])
+  for (const file of cssFiles) {
+    const css = readSource(file)
+    assert.ok(!css.includes('--action-from'), `${file} does not resurrect the retired --action-from`)
+    const weights = [...css.matchAll(/font-weight:\s*([^;}]+)/g)].map(m => m[1].replace(/!important/g, '').trim())
+    for (const w of weights) assert.ok(['400', '500', '600', 'normal', 'inherit', 'bolder'].includes(w), `${file}: font-weight ${w} is off the Arco weight scale (400/500/600)`)
+    assert.ok(!/letter-spacing\s*:/.test(css), `${file} carries no letter-spacing (Arco does not track text)`)
+    const lhs = [...css.matchAll(/line-height:\s*([^;}]+?);/g)].map(m => m[1].replace(/!important/g, '').trim())
+    for (const lh of lhs) {
+      assert.ok(lh === '1.5715' || lh === '1' || lh === '0' || TITLE_LH.has(lh) || CONTROL_LH.has(lh),
+        `${file}: line-height ${lh} is off the Arco ladder (1.5715 body, title stops, control px)`)
+    }
+    for (const d of css.matchAll(/(?:transition|animation)[^;}]*/g)) {
+      for (const s of d[0].matchAll(/(?<![\d.])(0?\.\d+)s/g)) {
+        const norm = s[1].replace(/^\./, '0.')
+        assert.ok(['0.1', '0.2', '0.3', '0.4'].includes(norm), `${file}: transition duration ${s[1]}s is off the Arco motion ladder`)
+      }
+    }
+    // CSS triangle carets (transparent flanks) are geometry, not borders.
+    const wideBorders = [...css.matchAll(/border-left:\s*([3-9]\d*)px\s+solid\s+(?!transparent)/g)]
+    assert.ok(wideBorders.length === 0, `${file}: no accent bar wider than Arco's 2px border`)
+  }
+  // disabled opacity = Arco's 0.4
+  for (const file of cssFiles) {
+    const css = readSource(file)
+    for (const m of css.matchAll(/([^{}]*:disabled[^{}]*)\{([^{}]*)\}/g)) {
+      for (const o of m[2].matchAll(/opacity:\s*([^;}]+)/g)) {
+        assert.ok(o[1].trim() === '.4', `${file}: disabled rule uses the Arco disabled opacity 0.4, got ${o[1]}`)
+      }
+    }
+  }
+  // Flat primary CTAs: no gradient may ride the retired action pair
+  for (const file of cssFiles) {
+    const css = readSource(file)
+    assert.ok(!/linear-gradient\([^)]*var\(--action/.test(css), `${file}: no linear-gradient on the action family (Arco buttons are flat)`)
+  }
+  // Primitive pins (Arco compiled geometry)
+  {
+    const ui = readSource('src/components/ui/ui.css')
+    assert.ok(/\.ui-button \{[^}]*padding:0 15px/.test(ui), 'ui-button rides the Arco default padding 0 15px')
+    assert.ok(/\.ui-button \{[^}]*font:400 14px\/1\.5715/.test(ui), 'ui-button rides the Arco default size (32px control, 14px text)')
+    assert.ok(/\.ui-button \{[^}]*transition:all \.1s cubic-bezier\(0,0,1,1\)/.test(ui), 'ui-button rides the Arco transition curve')
+    assert.ok(/\.ui-button-primary \{[^}]*background:var\(--accent\)/.test(ui), 'the primary button is flat accent (Arco color-6)')
+    assert.ok(/\.ui-button-primary:hover:not\(:disabled\)\{background:var\(--accent-hover\)\}/.test(ui), 'the primary hover is the Arco 5-level stop')
+    assert.ok(/\.ui-select-item,\.ui-menu-item\{[^}]*min-height:36px/.test(ui), 'menu items are 36px tall (Arco dropdown-menu-item)')
+    assert.ok(/\.ui-select-item,\.ui-menu-item\{[^}]*padding:0 12px/.test(ui), 'menu items pad 0 12px (Arco dropdown-menu-item)')
+    assert.ok(/\.ui-select-item,\.ui-menu-item\{[^}]*font-size:14px/.test(ui), 'menu items are 14px (Arco dropdown-menu-item)')
+    assert.ok(/\.ui-select-item\[data-state='checked'\]\{font-weight:500\}/.test(ui), 'the checked item emphasizes via weight 500, not a hue (Arco select)')
+    const polish = readSource('src/studio-polish.css')
+    assert.ok(/\.page-heading h1 \{[^}]*line-height: 1\.4/.test(polish), 'the page title rides the Arco h5 line-height (20px/1.4)')
+    const cmp = readSource('src/components/video-compare.css')
+    assert.ok(/\.video-compare-heading h2 \{[^}]*font-size: 28px/.test(cmp), 'the compare heading rides the Arco h3 stop (28px, not a clamp)')
+  }
 }
 
 // ---- Control heights ride the Arco ladder (24/28/32/36, 4px steps) ----

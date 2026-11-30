@@ -1,21 +1,20 @@
 :root {
   /* The oy layer holds no color literals: every color token aliases the theme
      vocabulary, so legacy files ride the same single neutral ramp and the
-     per-theme accent/status hues. Hover/selected ride the soft accent fill
-     (the chip-ink pairing). */
+     per-theme accent/status hues. Hover/selected ride the neutral fill-2 (Arco dropdown idiom). */
   --oy-bg: var(--bg);
   --oy-panel: var(--surface);
   --oy-panel-raised: var(--surface-2);
   --oy-elevated: var(--surface-3);
   --oy-border: var(--line);
   --oy-border-strong: var(--line-strong);
-  --oy-hover: var(--accent-soft);
-  --oy-selected: var(--accent-soft);
+  --oy-hover: var(--surface-2);
+  --oy-selected: var(--surface-2);
   --oy-text: var(--text);
   --oy-muted: var(--muted);
   --oy-muted-2: var(--muted-2);
   --oy-accent: var(--accent);
-  --oy-accent-hover: var(--accent);
+  --oy-accent-hover: var(--accent-hover);
   --oy-success: var(--success);
   --oy-warning: var(--warning);
   --oy-danger: var(--danger);

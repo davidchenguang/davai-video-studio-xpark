@@ -16,7 +16,7 @@
 .movie-search input, .movie-search select { width: 100%; min-width: 0; box-sizing: border-box; min-height: 32px; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--surface); color: var(--text); padding: 6px 8px; }
 .movie-media-list { flex: 1; min-height: 0; max-height: 350px; overflow: auto; }
 .movie-editor .movie-media-list > button { content-visibility: auto; contain-intrinsic-size: auto 72px; }
-.movie-editor .movie-inspector-fields small { white-space: normal; overflow-wrap: anywhere; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.movie-editor .movie-inspector-fields small { white-space: normal; overflow-wrap: anywhere; color: var(--muted); font-size: 12px; line-height: 1.5715; }
 .movie-editor button:focus-visible, .movie-editor input:focus-visible, .movie-editor select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .movie-editor .movie-timeline > header, .movie-editor .timeline-tools { flex-wrap: wrap; }
 .movie-editor .movie-timeline-scroll { max-height: 330px; }
@@ -36,9 +36,9 @@
 .movie-editor .movie-program-transport > div { display: flex; align-items: center; gap: 5px; }
 .movie-editor .movie-program-transport button { display: inline-grid; width: 29px; height: 29px; padding: 0; place-items: center; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--surface-2); color: var(--text); cursor: pointer; }
 .movie-editor .movie-program-transport button:hover:not(:disabled) { border-color: var(--accent); background: var(--surface-3); }
-.movie-editor .movie-program-transport button:disabled { opacity: .42; cursor: not-allowed; }
+.movie-editor .movie-program-transport button:disabled { opacity: .4; cursor: not-allowed; }
 .movie-editor .movie-program-transport .movie-transport-play { width: 34px; color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 28%, var(--surface-2)); }
-.movie-editor .movie-program-transport output { color: var(--text); font: 600 12px/1 ui-monospace, SFMono-Regular, Consolas, monospace; font-variant-numeric: tabular-nums; }
+.movie-editor .movie-program-transport output { color: var(--text); font: 600 12px/1.5715 ui-monospace, SFMono-Regular, Consolas, monospace; font-variant-numeric: tabular-nums; }
 .movie-editor .movie-program-transport > span { justify-self: end; min-width: 0; max-width: 100%; overflow: hidden; color: var(--muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .movie-editor .movie-program-scrubber { grid-column: 1 / -1; width: 100%; height: 14px; margin: 0; padding: 0; accent-color: var(--accent); cursor: ew-resize; }
 .movie-editor .movie-program-feedback { z-index: 2; }

@@ -23,13 +23,13 @@
 .app-shell .titlebar .titlebar-search::after { display: none; }
 .app-shell .titlebar .titlebar-search svg { color: var(--accent); filter: none; }
 .app-shell .sidebar { background: var(--surface); border-right: 1px solid var(--line); }
-.app-shell .nav-button { border-radius: 0px; min-height: 36px; margin-block: 3px; transition: background-color .15s, color .15s; }
+.app-shell .nav-button { border-radius: 0px; min-height: 36px; margin-block: 3px; transition: background-color .1s, color .1s; }
 .app-shell .nav-button:hover { background: var(--surface-2); }
 .app-shell .nav-button.active { background: var(--surface-3); color: var(--text); box-shadow: inset 3px 0 var(--info-accent); }
 .app-shell .nav-button.active svg { color: var(--info-accent); }
-.app-shell .nav-section-label { color: var(--muted); letter-spacing: .12em; font-size: 12px; }
-.page-heading h1 { line-height: 1.25; font-weight: 600; }
-.page-heading p { line-height: 1.6; }
+.app-shell .nav-section-label { color: var(--muted);  font-size: 12px; }
+.page-heading h1 { line-height: 1.4; font-weight: 600; } /* Arco Typography h5：20px/1.4/600 */
+.page-heading p { line-height: 1.5715; }
 .app-shell :is(.secondary-button, .danger-button, .primary-button) { border-radius: 0px; }
 .app-shell .secondary-button { background: var(--surface-2); border-color: var(--line); }
 .app-shell .secondary-button:hover:not(:disabled) { background: var(--surface-3); border-color: var(--line-strong); }
@@ -53,7 +53,7 @@
 .minimax-workspace .mode-tabs { gap: 6px; }
 .minimax-workspace .mode-tabs button { padding: 10px 12px; border: 1px solid transparent; border-radius: 0px; background: transparent; box-shadow: none; }
 .minimax-workspace .mode-tabs button.active { background: var(--surface-3); border-color: var(--line-strong); box-shadow: none; }
-.minimax-workspace .mode-tabs button small { color: var(--muted); line-height: 1.45; }
+.minimax-workspace .mode-tabs button small { color: var(--muted); line-height: 1.5715; }
 .minimax-workspace .scene-composer { gap: 18px; }
 .minimax-workspace .scene-workbench {
   grid-template-columns: minmax(0, 1fr);
@@ -71,9 +71,9 @@
 .minimax-workspace .scene-section,
 .minimax-workspace .scene-suggestions { padding: 18px; border: 1px solid var(--line); border-radius: 0px; background: var(--surface); box-shadow: none; }
 .minimax-workspace .scene-heading { gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 12px; border-color: var(--line); }
-.minimax-workspace .scene-heading strong { font-size: 14px; font-weight: 650; letter-spacing: -.01em; }
+.minimax-workspace .scene-heading strong { font-size: 14px; font-weight: 600;  }
 .minimax-workspace .scene-heading small { color: var(--muted); }
-.minimax-workspace .scene-composer .smart-prompt-input { min-height: 230px; font-size: 14px; line-height: 1.75; }
+.minimax-workspace .scene-composer .smart-prompt-input { min-height: 230px; font-size: 14px; line-height: 1.5715; }
 .minimax-workspace .scene-composer :is(input:not([type=checkbox]), textarea, select) { background: var(--surface); border: 1px solid var(--line-strong); border-radius: 0px; color: var(--text); padding: 10px; }
 .minimax-workspace .scene-composer button { border-radius: 0px; border-color: var(--line); background: var(--surface-2); color: var(--text); box-shadow: none; }
 .minimax-workspace .scene-composer button:hover:not(:disabled) { border-color: var(--info-accent); background: var(--surface-3); }
@@ -91,9 +91,9 @@
 .minimax-workspace .preview-toolbar { gap: 8px; }
 .minimax-workspace .preview-toolbar .icon-button { background: var(--surface-3); border-color: var(--line-strong); }
 .minimax-workspace .generate-bar { padding: 16px; border-color: var(--line); background: var(--surface-2); border-radius: 0px; }
-.minimax-workspace .generate-bar .primary-button { min-height: 44px; border-radius: 0px; background: var(--action-from); border: 1px solid var(--action-to); color: var(--accent-ink); font-weight: 700; box-shadow: none; }
-.minimax-workspace .generate-bar .primary-button:hover:not(:disabled) { background: var(--action-from); }
-.minimax-workspace .field-help { color: var(--muted); line-height: 1.6; }
+.minimax-workspace .generate-bar .primary-button { min-height: 44px; border-radius: 0px; background: var(--accent); border: 1px solid transparent; color: var(--accent-ink); font-weight: 400; box-shadow: none; }
+.minimax-workspace .generate-bar .primary-button:hover:not(:disabled) { background: var(--accent-hover); }
+.minimax-workspace .field-help { color: var(--muted); line-height: 1.5715; }
 @media (max-width: 700px) {
   .minimax-workspace .scene-composer .scene-lower-grid { grid-template-columns: minmax(0, 1fr); }
   .minimax-workspace .scene-composer .scene-authoring > div { padding: 14px; }
@@ -133,7 +133,7 @@
 }
 .minimax-workspace .reference-filmstrip.show-details .scene-reference-card { flex-basis: 256px; width: 256px; }
 .minimax-workspace .reference-filmstrip .scene-reference-toggles { gap: 5px 10px; }
-.minimax-workspace .reference-filmstrip .scene-retained { line-height: 1.5; }
+.minimax-workspace .reference-filmstrip .scene-retained { line-height: 1.5715; }
 .minimax-workspace .reference-filmstrip .scene-analysis-review { max-height: 260px; overflow-y: auto; }
 .minimax-workspace .scene-shot-panel .scene-camera-grid { grid-template-columns: repeat(3, minmax(140px, 1fr)); }
 @media (max-width: 900px) {
@@ -162,9 +162,9 @@
 .character-studio .character-project-list > header,
 .character-studio .character-workbench > header { min-height: 70px; padding: 14px 16px; }
 .character-studio .character-project-list header strong,
-.character-studio .character-workbench header strong { font-size: 14px; letter-spacing: -.01em; }
+.character-studio .character-workbench header strong { font-size: 14px;  }
 .character-studio .character-project-list header small,
-.character-studio .character-workbench header small { font-size: 12px; line-height: 1.45; }
+.character-studio .character-workbench header small { font-size: 12px; line-height: 1.5715; }
 .character-studio .character-project-list > div { gap: 7px; padding: 10px; }
 .character-studio .character-project-list > div > button {
   grid-template-columns: 76px minmax(0, 1fr);
@@ -176,7 +176,7 @@
 .character-studio .character-project-list img,
 .character-studio .character-project-list > div > button > span:first-child { width: 76px; height: 80px; border-radius: 0px; }
 .character-studio .character-project-list > div strong { font-size: 12px; }
-.character-studio .character-project-list > div small { font-size: 12px; line-height: 1.45; }
+.character-studio .character-project-list > div small { font-size: 12px; line-height: 1.5715; }
 
 .character-studio .character-setup-grid {
   grid-template-columns: minmax(0, 1.12fr) minmax(360px, .88fr);
@@ -191,16 +191,16 @@
 }
 .character-studio .character-section-heading { min-height: 62px; padding: 13px 15px; }
 .character-studio .character-section-heading strong { font-size: 12px; }
-.character-studio .character-section-heading small { font-size: 12px; line-height: 1.45; }
+.character-studio .character-section-heading small { font-size: 12px; line-height: 1.5715; }
 .character-studio .character-form { gap: 13px; padding: 15px; }
 .character-studio .character-form label { gap: 7px; font-size: 12px; }
 .character-studio .character-form input,
 .character-studio .character-form select { height: 41px; padding-inline: 11px; }
 .character-studio .character-form textarea { min-height: 104px; padding: 11px; font-size: 12px; }
-.character-studio .character-prompt-panel .character-reference-prompt textarea { min-height: 320px; font-size: 12px; line-height: 1.65; }
+.character-studio .character-prompt-panel .character-reference-prompt textarea { min-height: 320px; font-size: 12px; line-height: 1.5715; }
 
 .character-studio .character-production-heading { gap: 11px; padding: 24px 18px 0; }
-.character-studio .character-production-heading span { font-size: 16px; letter-spacing: -.015em; }
+.character-studio .character-production-heading span { font-size: 16px;  }
 .character-studio .character-production-heading small { font-size: 12px; }
 .character-studio .character-production-heading em { padding: 4px 8px; border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--line)); border-radius: 999px; background: var(--accent-soft); font-size: 12px; }
 .character-studio .character-survey-render-controls {
@@ -215,7 +215,7 @@
 }
 .character-studio .character-survey-render-controls label { gap: 6px; font-size: 12px; }
 .character-studio .character-survey-render-controls select { height: 36px; font-size: 12px; }
-.character-studio .character-survey-render-controls > small { align-self: center; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.character-studio .character-survey-render-controls > small { align-self: center; color: var(--muted); font-size: 12px; line-height: 1.5715; }
 
 .character-studio .character-production-grid {
   grid-template-columns: minmax(430px, .92fr) minmax(520px, 1.08fr);
@@ -227,7 +227,7 @@
 .character-studio .character-production-grid header strong,
 .character-studio .character-reference-set header strong { font-size: 14px; }
 .character-studio .character-production-grid header small,
-.character-studio .character-reference-set header small { margin-top: 2px; overflow: visible; font-size: 12px; line-height: 1.45; text-overflow: clip; white-space: normal; }
+.character-studio .character-reference-set header small { margin-top: 2px; overflow: visible; font-size: 12px; line-height: 1.5715; text-overflow: clip; white-space: normal; }
 .character-studio .character-media-stage {
   min-height: 440px;
   padding: 14px;
@@ -249,7 +249,7 @@
 .character-studio .character-reference-set header button { min-height: 36px; padding: 8px 11px; font-size: 12px; }
 .character-studio .identity-render-controls:not(.character-survey-render-controls) { gap: 10px; padding: 12px 14px; }
 .character-studio .identity-render-controls:not(.character-survey-render-controls) label { font-size: 12px; }
-.character-studio .identity-render-note { padding: 1px 14px 12px; font-size: 12px; line-height: 1.5; }
+.character-studio .identity-render-note { padding: 1px 14px 12px; font-size: 12px; line-height: 1.5715; }
 
 .character-studio .character-reference-set { margin: 0 18px 18px; }
 .character-studio .character-reference-set > header { min-height: 66px; padding: 13px 15px; }
@@ -268,7 +268,7 @@
 .character-candidate-modal > footer { padding: 16px 18px; }
 .character-candidate-modal > header strong { font-size: 14px; }
 .character-candidate-modal > header small,
-.character-candidate-modal > footer > span { font-size: 12px; line-height: 1.45; }
+.character-candidate-modal > footer > span { font-size: 12px; line-height: 1.5715; }
 .character-candidate-grid { gap: 15px; padding: 18px; }
 .character-candidate-grid label { border-radius: 0px; background: var(--surface); }
 .character-candidate-grid label > span { padding: 11px; }
@@ -320,14 +320,14 @@
 .music3-page .music3-preset-library,
 .music3-page .music3-editor-section { padding: 26px; border-radius: 0px; }
 .music3-page .music3-section-heading strong,
-.music3-page .music3-preset-heading strong { font-size: 20px; letter-spacing: -.02em; }
+.music3-page .music3-preset-heading strong { font-size: 20px;  }
 .music3-page .music3-section-heading small,
-.music3-page .music3-preset-heading small { margin-top: 5px; font-size: 12px; line-height: 1.55; }
-.music3-page .music3-main-lyrics { min-height: 520px; border-color: var(--line); font-size: 16px; line-height: 1.9; box-shadow: inset 0 1px 10px rgba(0,0,0,.18); }
+.music3-page .music3-preset-heading small { margin-top: 5px; font-size: 12px; line-height: 1.5715; }
+.music3-page .music3-main-lyrics { min-height: 520px; border-color: var(--line); font-size: 16px; line-height: 1.5; box-shadow: inset 0 1px 10px rgba(0,0,0,.18); }
 .music3-page .music3-preset-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); max-height: 470px; gap: 11px; padding-right: 5px; }
 .music3-page .music3-preset-grid button { min-height: 118px; padding: 14px; border-radius: 0px; }
 .music3-page .music3-preset-grid button > span { font-size: 14px; }
-.music3-page .music3-preset-grid button small { font-size: 12px; line-height: 1.4; }
+.music3-page .music3-preset-grid button small { font-size: 12px; line-height: 1.5715; }
 .music3-page .music3-editor-section > .field-group textarea { min-height: 140px; font-size: 14px; }
 .music3-page .music3-keywords,
 .music3-page .music3-quick-picks { gap: 7px; }
@@ -358,13 +358,13 @@
 .wardrobe-studio .character-project-list header strong,
 .wardrobe-studio .character-workbench header strong { font-size: 14px; }
 .wardrobe-studio .character-project-list header small,
-.wardrobe-studio .character-workbench header small { font-size: 12px; line-height: 1.45; }
+.wardrobe-studio .character-workbench header small { font-size: 12px; line-height: 1.5715; }
 .wardrobe-studio .character-project-list > div { gap: 7px; padding: 10px; }
 .wardrobe-studio .character-project-list > div > button { grid-template-columns: 76px minmax(0,1fr); min-height: 98px; gap: 12px; padding: 9px; border-radius: 0px; }
 .wardrobe-studio .character-project-list img,
 .wardrobe-studio .character-project-list > div > button > span:first-child { width: 76px; height: 80px; border-radius: 0px; }
 .wardrobe-studio .character-project-list > div strong { font-size: 12px; }
-.wardrobe-studio .character-project-list > div small { font-size: 12px; line-height: 1.45; white-space: normal; }
+.wardrobe-studio .character-project-list > div small { font-size: 12px; line-height: 1.5715; white-space: normal; }
 .wardrobe-studio .wardrobe-workspace { grid-template-columns: minmax(420px, .9fr) minmax(500px, 1.1fr); gap: 18px; padding: 18px; }
 .wardrobe-studio .character-setup-panel,
 .wardrobe-studio .character-reference-set {
@@ -375,13 +375,13 @@
 }
 .wardrobe-studio .character-section-heading { min-height: 64px; padding: 13px 15px; }
 .wardrobe-studio .character-section-heading strong { font-size: 14px; }
-.wardrobe-studio .character-section-heading small { font-size: 12px; line-height: 1.45; }
+.wardrobe-studio .character-section-heading small { font-size: 12px; line-height: 1.5715; }
 .wardrobe-studio .character-form { gap: 14px; padding: 16px; }
 .wardrobe-studio .character-form label { gap: 7px; font-size: 12px; }
 .wardrobe-studio .character-form input { height: 41px; }
-.wardrobe-studio .character-form textarea { min-height: 125px; padding: 11px; font-size: 12px; line-height: 1.55; }
+.wardrobe-studio .character-form textarea { min-height: 125px; padding: 11px; font-size: 12px; line-height: 1.5715; }
 .wardrobe-studio .wardrobe-render-panel .character-reference-prompt { padding: 15px; }
-.wardrobe-studio .wardrobe-render-panel .character-reference-prompt textarea { min-height: 430px; padding: 14px; font-size: 12px; line-height: 1.65; }
+.wardrobe-studio .wardrobe-render-panel .character-reference-prompt textarea { min-height: 430px; padding: 14px; font-size: 12px; line-height: 1.5715; }
 .wardrobe-studio .wardrobe-render-panel footer { min-height: 62px; gap: 9px; padding: 13px 15px; }
 .wardrobe-studio .wardrobe-render-panel footer button { min-height: 36px; padding: 9px 12px; font-size: 12px; }
 .wardrobe-studio .wardrobe-accessory-moved { margin: 14px 16px 16px; padding: 13px; border-radius: 0 2px 2px 0; }
@@ -390,7 +390,7 @@
 .wardrobe-studio .wardrobe-reference-set { margin: 0 18px 18px; }
 .wardrobe-studio .wardrobe-reference-set > header { min-height: 66px; padding: 13px 15px; }
 .wardrobe-studio .wardrobe-reference-set header strong { font-size: 14px; }
-.wardrobe-studio .wardrobe-reference-set header small { overflow: visible; font-size: 12px; line-height: 1.45; white-space: normal; }
+.wardrobe-studio .wardrobe-reference-set header small { overflow: visible; font-size: 12px; line-height: 1.5715; white-space: normal; }
 .wardrobe-studio .character-reference-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; padding: 15px; }
 .wardrobe-studio .character-reference-grid figure { border-radius: 0px; }
 .wardrobe-studio .character-reference-grid figure img { aspect-ratio: 16 / 10; background: radial-gradient(circle, var(--wardrobe-glow), transparent 60%), var(--preview-panel); object-fit: contain; }
@@ -402,7 +402,7 @@
 .location-studio .character-studio-grid { border-color: color-mix(in srgb, var(--asset-tone) 34%, var(--line)); background: linear-gradient(135deg, color-mix(in srgb, var(--asset-tone) 5.5%, transparent), transparent 38%), var(--surface); }
 .location-studio .location-nature-toggle { padding: 14px 16px; }
 .location-studio .location-nature-toggle strong { font-size: 12px; }
-.location-studio .location-nature-toggle small { font-size: 12px; line-height: 1.5; }
+.location-studio .location-nature-toggle small { font-size: 12px; line-height: 1.5715; }
 .location-studio .location-nature-rule { margin: 13px 15px 0; padding: 12px; border-radius: 0px; }
 .location-studio .location-guided-option {
   grid-template-columns: auto minmax(0,1fr) auto;
@@ -416,7 +416,7 @@
 }
 .location-studio .location-guided-icon { width: 46px; height: 46px; border-radius: 0px; background: color-mix(in srgb, var(--asset-tone) 14%, transparent); }
 .location-studio .location-guided-option strong { font-size: 14px; }
-.location-studio .location-guided-option small { font-size: 12px; line-height: 1.5; }
+.location-studio .location-guided-option small { font-size: 12px; line-height: 1.5715; }
 .location-studio .location-guided-option > button { min-height: 40px; padding: 9px 13px; }
 .location-studio .character-media-stage { min-height: 430px; }
 .location-studio .character-media-stage img,
@@ -433,7 +433,7 @@
 .location-builder-modal > footer { padding: 16px 18px; }
 .location-builder-modal > header strong { font-size: 14px; }
 .location-builder-modal > header small,
-.location-builder-modal > footer small { font-size: 12px; line-height: 1.45; }
+.location-builder-modal > footer small { font-size: 12px; line-height: 1.5715; }
 .location-builder-body { padding: 18px; }
 .location-builder-steps { gap: 11px; margin-bottom: 16px; }
 .location-builder-steps li { min-height: 62px; padding: 12px; border-radius: 0px; }
@@ -447,7 +447,7 @@
 .location-builder-config fieldset { gap: 10px; }
 .location-builder-config fieldset label { min-height: 74px; padding: 12px; border-radius: 0px; }
 .location-builder-config fieldset strong { font-size: 12px; }
-.location-builder-config fieldset small { font-size: 12px; line-height: 1.45; }
+.location-builder-config fieldset small { font-size: 12px; line-height: 1.5715; }
 .location-builder-results { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
 .location-builder-results label { border-radius: 0px; }
 .location-builder-results label > span { padding: 10px; font-size: 12px; }

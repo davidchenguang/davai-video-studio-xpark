@@ -25,9 +25,9 @@
   color: var(--muted) !important;
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0;
+  
   text-transform: none;
-  line-height: 16px;
+  line-height: 1.5715;px;
 }
 .app-shell .sidebar .nav-section-label::after { content: ''; flex: 1 1 auto; height: 1px; background: var(--line); }
 
@@ -40,9 +40,9 @@
   color: var(--muted-2);
   font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0;
+  
   text-transform: none;
-  line-height: 15px;
+  line-height: 1.5715;px;
 }
 
 .app-shell .sidebar .nav-button {
@@ -54,7 +54,7 @@
   padding: 0 10px 0 30px;
   border-radius: 4px !important;
   font-size: 14px;
-  line-height: 1.2;
+  line-height: 1.5715;
   /* The UA stylesheet centres button text; the label has to start at one
      left edge or the names sit at a different x each. */
   text-align: left;

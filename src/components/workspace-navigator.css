@@ -14,7 +14,7 @@
 .workspace-navigator-results .navigator-result-title { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .workspace-navigator-results .navigator-result-title strong { font-size: 12px; }
 .workspace-navigator-results .navigator-result-engine { padding: 1px 5px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted-2); font-size: 12px; font-weight: 500; white-space: nowrap; }
-.workspace-navigator-results .navigator-result-text small { color: var(--muted); font-size: 12px; line-height: 1.4; }
+.workspace-navigator-results .navigator-result-text small { color: var(--muted); font-size: 12px; line-height: 1.5715; }
 .workspace-navigator-results button > svg { flex: none; }
 .workspace-navigator-results button:hover, .workspace-navigator-results button[aria-current] { background: var(--accent-soft); border-color: var(--accent); }
 .workspace-navigator-results button:hover .navigator-result-icon, .workspace-navigator-results button[aria-current] .navigator-result-icon { background: transparent; color: var(--accent); }

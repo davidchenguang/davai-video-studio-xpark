@@ -17,7 +17,7 @@
   grid-template: 58px minmax(0, 1fr) 28px / minmax(0, 1fr);
   background: var(--bg);
   color: var(--text);
-  font: 14px/1.4 Inter, 'Segoe UI', sans-serif;
+  font: 14px/1.5715 Inter, 'Segoe UI', sans-serif;
 }
 .studio-shell-active > .sidebar,
 .studio-shell-active > .mobile-sidebar-backdrop { display: none !important; }
@@ -46,7 +46,7 @@
 }
 .studio-topbar button, .studio-topbar .video-launcher { -webkit-app-region: no-drag; }
 .studio-topbar .video-brand { flex-basis: 166px; }
-.studio-topbar-current { display: flex; align-items: center; padding-inline: 16px; color: var(--text); font-size: 14px; font-weight: 650; letter-spacing: -.01em; white-space: nowrap; }
+.studio-topbar-current { display: flex; align-items: center; padding-inline: 16px; color: var(--text); font-size: 14px; font-weight: 600;  white-space: nowrap; }
 .studio-topbar nav { display: flex; align-items: stretch; gap: 4px; min-width: 0; }
 .studio-topbar nav button {
   min-width: 77px;
@@ -99,7 +99,7 @@
 .studio-shell-active .page-heading::after { display: none; }
 .studio-shell-active .page-heading .eyebrow { display: none; }
 .studio-shell-active .page-heading h1 { font-weight: 600; }
-.studio-shell-active .page-heading > div > p:last-child { max-width: 750px; margin-top: 3px; color: var(--muted); font-size: 12px; line-height: 1.35; }
+.studio-shell-active .page-heading > div > p:last-child { max-width: 750px; margin-top: 3px; color: var(--muted); font-size: 12px; line-height: 1.5715; }
 .studio-shell-active .heading-state span { min-height: 28px; padding: 4px 9px; border-color: var(--line); border-radius: 4px; background: var(--surface-2); font-size: 12px; }
 .studio-shell-active :is(.composer-panel, .preview-panel, .zimage-composer, .zimage-preview-panel, .ace-composer, .ace-preview-panel, .settings-section, .library-card, .job-list, .library-toolbar, .reference-prep-panel, .character-studio-grid, .movie-stage, .movie-editor-workspace, .clip-master-picker) {
   border-color: var(--line);
@@ -108,7 +108,8 @@
   box-shadow: none;
 }
 .studio-shell-active :is(.primary-button, .secondary-button, .danger-button) { border-radius: 4px; box-shadow: none; }
-.studio-shell-active .primary-button { border-color: var(--action-to); background: linear-gradient(var(--action-from), var(--action-to)); color: var(--accent-ink); }
+.studio-shell-active .primary-button { border-color: transparent; background: var(--accent); color: var(--accent-ink); } /* Arco primary：平色 + 透明边框 */
+.studio-shell-active .primary-button:hover:not(:disabled) { background: var(--accent-hover); }
 .studio-shell-active .secondary-button { border-color: var(--line-strong); background: var(--surface-2); color: var(--text); }
 .studio-shell-active :is(input:not([type='checkbox']):not([type='radio']):not([type='range']), textarea, select) { border-color: var(--line-strong); border-radius: 4px; background: var(--surface); color: var(--text); }
 .studio-shell-active :is(button, input, textarea, select, summary):focus-visible { outline: 2px solid var(--info-accent); outline-offset: 2px; }

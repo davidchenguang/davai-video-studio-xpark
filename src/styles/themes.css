@@ -8,10 +8,12 @@
         studio-refresh.css so same-specificity later rules win. */
 
 :root {
-  /* Action family (D15): currently-rendering blues greenified to the brand lime. */
-  --action-from: #cbe970;
+  /* Action family: 主操作 = Arco 按钮语言——平色 var(--accent)，悬停走
+     同族深一档 --accent-hover（Arco 暗色 6→5 号）。--action-to 保留为
+     action 家族的小字墨水（眉标/强调文字，AA 档），不再做渐变端点。 */
   --action-to: #a8db39;
   --action-soft: rgb(168 219 57 / 20%);
+  --accent-hover: #50d266;
   --info-accent: #b8e24b;
   --info-accent-soft: rgb(184 226 75 / 20%);
   /* Emphasis ink: opaque on purpose — it is used as a text color (checked
@@ -160,7 +162,6 @@ html[data-theme="blue"] .minimax-workspace {
    8 号作选中项文字（#93BEFF，深底强调文字的提亮档）。状态色取 Arco 暗色
    6 号档（橙 #FF9626 / 红 #F76965 / 绿 #27C346）。 */
 html[data-theme="blue"] {
-  --action-from: #3c7eff;
   --action-to: #306fff;
   --action-soft: rgb(60 126 255 / 20%);
   --info-accent: #689fff;
@@ -177,6 +178,7 @@ html[data-theme="blue"] {
   --nav-active-line: #484849;
   --nav-active-ink: #e5e5e6;
   --nav-active-svg: #3c7eff;
+  --accent-hover: #306fff;
   --sidebar-glow-from: #232324;
   --sidebar-glow-to: #17171a;
   --page-glow: rgb(60 126 255 / 5%);
@@ -213,10 +215,9 @@ html[data-theme="comfy"] .minimax-workspace {
 }
 
 html[data-theme="comfy"] {
-  /* Arco 暗色 yellow 刻度：action 走 7→6 渐变，info/强调文字用 8 号
-     #FDFA9D（与 6 号强调拉开一档），ink 取 gray-1 #17171A。状态色与其余
-     暗色主题同值（Arco 暗色 6 号档）。 */
-  --action-from: #fcf374;
+  /* Arco 暗色 yellow 刻度：强调/主操作 = 6 号 #FBE94B（平色），悬停 5 号
+     #FADC19，info/强调文字用 8 号 #FDFA9D，ink 取 gray-1 #17171A。
+     状态色与其余暗色主题同值（Arco 暗色 6 号档）。 */
   --action-to: #fbe94b;
   --action-soft: rgb(251 233 75 / 20%);
   --info-accent: #fdfa9d;
@@ -229,6 +230,7 @@ html[data-theme="comfy"] {
   --nav-active-line: #484849;
   --nav-active-ink: #e5e5e6;
   --nav-active-svg: #fbe94b;
+  --accent-hover: #fadc19;
   --sidebar-glow-from: #232324;
   --sidebar-glow-to: #17171a;
   --page-glow: rgb(251 233 75 / 5%);
@@ -275,9 +277,8 @@ html[data-theme="light"] .minimax-workspace {
 }
 
 html[data-theme="light"] {
-  /* 主操作 = arcoblue-6 → 7 号的细微渐变（Arco 按钮为平色，这里保住本产品
-     的渐变语言，两档都在 Arco 刻度上）。 */
-  --action-from: #165dff;
+  /* 主操作 = Arco 按钮语言：平色 arcoblue-6 #165DFF，悬停 5 号 #4080FF
+     （亮色悬停提亮一档）。渐变 CTA 已退役（2026-11-30 无豁免对齐）。 */
   --action-to: #0e42d2;
   --action-soft: #e8f3ff;
   --info-accent: #165dff;
@@ -303,6 +304,7 @@ html[data-theme="light"] {
   --nav-active-line: #94bfff;
   --nav-active-ink: #1d2129;
   --nav-active-svg: #165dff;
+  --accent-hover: #4080ff;
   --sidebar-glow-from: #ffffff;
   --sidebar-glow-to: #f7f8fa;
   --page-glow: rgb(29 33 41 / 4%);
