@@ -436,7 +436,7 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
     })
     const offenders = [...hexes, ...rgbs].filter(h => {
       if (isGray(h) || palette.has(h)) return false
-      const [H, S, L] = hslOf(h)
+      const [, S, L] = hslOf(h)
       if (S < 0.22 || L < 0.04 || L > 0.97) return false
       if (media && L < 0.16) return false
       return true
@@ -756,6 +756,39 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
       assert.ok(ground, `${id}: ${stop} is defined`)
       const ratio = contrast(ink, ground)
       assert.ok(ratio >= 4.5, `${id}: --tool-ink (${ink}) passes AA-normal on ${stop} (${ground}) — ${ratio.toFixed(2)}:1`)
+    }
+  }
+
+  // Arco's chip idiom (2026-11-30): the soft accent fill pairs with the chip
+  // ink — dark themes use the 20%-alpha accent fill with near-white text,
+  // the light theme the solid arcoblue-1 fill with the arcoblue-7 ink. The
+  // pairing is asserted composited over the surface in all four themes:
+  // "on-palette" alone let 12px numerals rot on saturated navy (user-reported).
+  {
+    const composite = (fgHex, alpha, bgHex) => {
+      const bg = [1, 3, 5].map((i) => parseInt(bgHex.slice(i, i + 2), 16))
+      const fg = [1, 3, 5].map((i) => parseInt(fgHex.slice(i, i + 2), 16))
+      return `#${fg.map((v, i) => Math.round(v * alpha + bg[i] * (1 - alpha)).toString(16).padStart(2, '0')).join('')}`
+    }
+    const softComposite = (raw, ground) => {
+      const clean = raw.replace(/!important/g, '').trim()
+      const m = /^rgba?\(([^)]*)\)$/.exec(clean)
+      if (!m) return clean // solid fill
+      const parts = m[1].split(/[\s,/%%]+/).filter(Boolean).map(Number)
+      if (parts.length < 3 || parts.some(Number.isNaN)) return clean
+      const alpha = parts[3] > 1 ? parts[3] / 100 : parts[3]
+      const fg = `#${parts.slice(0, 3).map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`
+      return composite(fg, alpha, ground)
+    }
+    for (const id of ['green', 'blue', 'comfy', 'light']) {
+      const tokens = palette[id]
+      const surface = resolve(tokens, '--surface')
+      const softRaw = tokens.get('--accent-soft')
+      const ink = resolve(tokens, '--chip-ink')
+      assert.ok(surface && softRaw && ink, `${id}: chip fill and ink tokens resolve`)
+      const chipGround = softComposite(softRaw, surface)
+      const ratio = contrast(ink, chipGround)
+      assert.ok(ratio >= 4.5, `${id}: --chip-ink (${ink}) passes AA-normal on the --accent-soft fill over surface (${chipGround}) — ${ratio.toFixed(2)}:1`)
     }
   }
 

@@ -27,7 +27,7 @@
 .workspace-switcher strong { font-size: 12px; }
 .workspace-switcher small { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #7dc1fc; font-size: 12px; }
 .workspace-switcher svg { flex: none; }
-.workspace-switcher:hover { background: #052f78; }
+.workspace-switcher:hover { background: var(--accent-soft); }
 .video-pipeline-state { border: 0; background: transparent; cursor: pointer; }
 .video-pipeline-state:hover { background: #001a4d; }
 .video-shell-active > .main-area > .notice { max-height: min(300px, 50vh); overflow: auto; }

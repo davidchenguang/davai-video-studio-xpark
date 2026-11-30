@@ -19,6 +19,16 @@
      unreadable. */
   --check-tint: #7ee18b;
 
+  /* Ink on filled accent surfaces (generate CTAs). The green accent is a
+     bright stop, so the ink is the Arco dark gray-1; blue/light re-pin white
+     below. */
+  --accent-ink: #17171a;
+
+  /* Ink on the soft accent fill (section number chips, badges): Arco's colored
+     tag idiom. Dark themes pair the 20%-alpha fill with the near-white text;
+     the light theme re-pins both below (level-1 solid fill + arcoblue-7 ink). */
+  --chip-ink: var(--text);
+
   /* Semantic status hues (D15): the pre-branch values. Only a theme whose
      ground fails contrast re-pins them (see the light block). */
   --warning: #e3ad55;
@@ -147,7 +157,7 @@ html[data-theme="blue"] .minimax-workspace {
   --muted: #c9c9ca !important;
   --muted-2: #b9b9ba !important;
   --accent: #3c7eff !important;
-  --accent-soft: rgb(60 126 255 / 18%) !important;
+  --accent-soft: rgb(60 126 255 / 20%) !important;
   --accent-ink: #ffffff !important;
   --titlebar-surface: #232324 !important;
 }
@@ -158,9 +168,9 @@ html[data-theme="blue"] .minimax-workspace {
 html[data-theme="blue"] {
   --action-from: #3c7eff;
   --action-to: #306fff;
-  --action-soft: rgb(60 126 255 / 14%);
+  --action-soft: rgb(60 126 255 / 20%);
   --info-accent: #689fff;
-  --info-accent-soft: rgb(104 159 255 / 14%);
+  --info-accent-soft: rgb(104 159 255 / 20%);
   --check-tint: #93beff;
   --preview-accent: #689fff;
   --accent-ink: #ffffff;
@@ -258,7 +268,9 @@ html[data-theme="light"] .minimax-workspace {
   --muted: #4e5969 !important;
   --muted-2: #4e5969 !important;
   --accent: #165dff !important;
-  --accent-soft: rgb(22 93 255 / 10%) !important;
+  /* Arco 亮色 colored-fill 惯法：软底 = level-1 实档（arcoblue-1），
+     而不是 α 混合（Arco 只在暗色用 rgba(color-6,.2)）。 */
+  --accent-soft: #e8f3ff !important;
   --accent-ink: #ffffff !important;
   --titlebar-surface: #ffffff !important;
   /* 遮罩与投影换 Arco 灰（gray-10 基），浓度保持本产品在纸面上的尺度。 */
@@ -276,10 +288,13 @@ html[data-theme="light"] {
      的渐变语言，两档都在 Arco 刻度上）。 */
   --action-from: #165dff;
   --action-to: #0e42d2;
-  --action-soft: rgb(22 93 255 / 10%);
+  --action-soft: #e8f3ff;
   --info-accent: #165dff;
-  --info-accent-soft: rgb(22 93 255 / 9%);
-  --check-tint: #165dff;
+  --info-accent-soft: #e8f3ff;
+  /* 强调墨水（选中项/输出值/chip 前景）取 arcoblue-7：6 号在软底上
+     只有 ~3.4:1，7 号是刻度内可读档（同家族深一档，AA 选择）。 */
+  --check-tint: #0e42d2;
+  --chip-ink: var(--check-tint);
   --accent-ink: #ffffff;
   /* D7: the preview empty-state card and the tool accents darken for the
      pale ground — arcoblue-5 keeps the hue readable on charcoal. */
