@@ -404,6 +404,47 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
   }
 }
 
+// ---- Chroma literals must sit on the Arco palette (2026-11-30) ----
+// Every hex/rgb color in application CSS resolves to an official Arco stop
+// (nearest hue+lightness within its family). Media calibration surfaces
+// (video-compare, workspace-audit: D7-style exemption) keep their private
+// dark stages below L=0.16. Theme definition layers own their literals.
+{
+  const palette = new Set(JSON.parse(fs.readFileSync('scripts/arco-palette.json', 'utf8')))
+  const DEFS = new Set(['src/styles/themes.css', 'src/original-theme.css', 'scripts/arco-palette.json'])
+  const MEDIA = new Set(['src/components/video-compare.css', 'src/workspace-audit.css'])
+  const hslOf = (h) => {
+    const r = parseInt(h.slice(1, 3), 16) / 255, g = parseInt(h.slice(3, 5), 16) / 255, b = parseInt(h.slice(5, 7), 16) / 255
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2
+    const s = mx === mn ? 0 : (mx - mn) / (1 - Math.abs(2 * l - 1))
+    let hd = 0
+    if (mx !== mn) { hd = mx === r ? 60 * (((g - b) / (mx - mn)) % 6) : mx === g ? 60 * ((b - r) / (mx - mn) + 2) : 60 * ((r - g) / (mx - mn) + 4); if (hd < 0) hd += 360 }
+    return [hd, s, l]
+  }
+  const isGray = (h) => { const [r, g, b] = [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; return Math.max(r, g, b) - Math.min(r, g, b) < 32 }
+  const files = [...fs.readdirSync('src').filter(f => f.endsWith('.css')).map(f => `src/${f}`),
+                 ...fs.readdirSync('src/styles').filter(f => f.endsWith('.css')).map(f => `src/styles/${f}`),
+                 ...fs.readdirSync('src/components').filter(f => f.endsWith('.css')).map(f => `src/components/${f}`),
+                 'src/components/ui/ui.css'].filter(f => !DEFS.has(f))
+  for (const file of files) {
+    const css = readSource(file)
+    const media = MEDIA.has(file)
+    const hexes = [...css.matchAll(/#([0-9a-fA-F]{6})\b/g)].map(m => `#${m[1].toLowerCase()}`)
+    const rgbs = [...css.matchAll(/rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/g)].map(m => {
+      const [r, g, b] = [m[1], m[2], m[3]].map(Number)
+      return `#${[r, g, b].map(v => Math.round(v).toString(16).padStart(2, '0')).join('')}`
+    })
+    const offenders = [...hexes, ...rgbs].filter(h => {
+      if (isGray(h) || palette.has(h)) return false
+      const [H, S, L] = hslOf(h)
+      if (S < 0.22 || L < 0.04 || L > 0.97) return false
+      if (media && L < 0.16) return false
+      return true
+    })
+    assert.deepEqual([...new Set(offenders)], [], `${file} keeps chroma on the Arco palette: ${[...new Set(offenders)].join(', ')}`)
+  }
+}
+
 // ---- Control heights ride the Arco ladder (24/28/32/36, 4px steps) ----
 // The legacy layers carried nine adjacent heights (30..39) across three
 // parallel standards (production 38 / creation 34 / menus 30). They are

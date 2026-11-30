@@ -10,12 +10,12 @@
   --surface-raised: #202a23 !important;
   --line: #344139 !important;
   --line-strong: #4c5d51 !important;
-  --text: #f0f5ef !important;
+  --text: #ebffec !important;
   --muted: #b5c2b7 !important;
   --muted-2: #98a99a !important;
-  --accent: #c4f878 !important;
-  --accent-soft: rgb(196 248 120 / 12%) !important;
-  --accent-ink: #19220e !important;
+  --accent: #7ee18b !important;
+  --accent-soft: rgb(126, 225, 139, 12%) !important;
+  --accent-ink: #004d1c !important;
   --titlebar-surface: #171d19 !important;
   --oy-bg: var(--bg) !important;
   --oy-panel: var(--surface) !important;

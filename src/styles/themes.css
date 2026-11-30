@@ -17,7 +17,7 @@
   /* Emphasis ink: opaque on purpose — it is used as a text color (checked
      select items, activity states, progress numbers), so a tint would be
      unreadable. */
-  --check-tint: #c4f878;
+  --check-tint: #7ee18b;
 
   /* Semantic status hues (D15): the pre-branch values. Only a theme whose
      ground fails contrast re-pins them (see the light block). */
@@ -30,7 +30,7 @@
 
   /* Status inks for the working-seed / sol-runtime readouts: they resolve to
      the per-theme status hues, so the legacy fallback literals
-     (var(--status-ok, #62d39f) …) stop painting non-theme greens and reds. */
+     (var(--status-ok, #50d266) …) stop painting non-theme greens and reds. */
   --status-ok: var(--success);
   --status-err: var(--danger);
 
@@ -50,7 +50,7 @@
   --preview-ink: #c9d4cd;
   /* Accent on the dark preview surfaces — per theme, so a tool keeps its
      identity while staying readable on its own dark figure (D7). */
-  --preview-accent: #c4f878;
+  --preview-accent: #7ee18b;
   /* The empty-state card inside a preview stage: the baseline raised surface
      in the dark themes, a dark card in the light theme (D7). */
   --preview-empty-surface: var(--surface-2);
@@ -71,13 +71,13 @@
 
   /* Page-ground accents of the two tool workspaces that keep their own
      palette (LTX Ripple, photo edit). They darken for the light theme. */
-  --ripple-kicker: #aa99fb;
-  --photo-edit-eyebrow: #e5a380;
+  --ripple-kicker: #a1d5fd;
+  --photo-edit-eyebrow: #fadc6c;
 
   /* Ink for the two tool workspaces that keep their own dark palette: their
      cards stay dark in every theme, so the ink on them is constant. Only
      their page-ground text follows the theme. */
-  --tool-ink: #f2f3f7;
+  --tool-ink: #eaf8ff;
   --tool-ink-muted: #c7bdcb;
 
   /* The dark-room tools (LTX Ripple, photo edit) are instruments, not themed
@@ -94,7 +94,7 @@
   --ripple-card-to: #1b1d2a;
   --ripple-card-line: #37394a;
   --ripple-shadow: 0 10px 34px #0002;
-  --tool-stage: #10121b;
+  --tool-stage: #001a4d;
   --tool-inset: #181923;
 
   /* The scratchpad is a normal workspace, not a media surface: its glass
@@ -116,8 +116,8 @@
   --nav-active-from: #334a2b;
   --nav-active-to: #263629;
   --nav-active-line: #6b8d4a;
-  --nav-active-ink: #f0f5ef;
-  --nav-active-svg: #c4f878;
+  --nav-active-ink: #ebffec;
+  --nav-active-svg: #7ee18b;
   --sidebar-glow-from: #19221b;
   --sidebar-glow-to: #141b16;
   --page-glow: rgb(91 134 65 / 11%);
@@ -346,13 +346,13 @@ html[data-theme="light"].preview-popout-document body {
   --surface-3: #2c3830 !important;
   --line: #344139 !important;
   --line-strong: #4c5d51 !important;
-  --text: #f0f5ef !important;
+  --text: #ebffec !important;
   --muted: #b5c2b7 !important;
   --muted-2: #98a99a !important;
-  --accent: #c4f878 !important;
+  --accent: #7ee18b !important;
   --accent-soft: rgb(196 248 120 / 12%) !important;
-  --accent-ink: #19220e !important;
+  --accent-ink: #004d1c !important;
   --titlebar-surface: #171d19 !important;
-  --check-tint: #c4f878 !important;
+  --check-tint: #7ee18b !important;
   color-scheme: dark;
 }

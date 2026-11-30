@@ -133,7 +133,7 @@
 .scene-issues>header{display:flex;align-items:flex-start;gap:10px;padding:14px;color:var(--accent)}
 .scene-issues.has-errors>header{color:var(--warning)}
 .scene-issues>header strong{font-size:14px}.scene-issues p{margin:6px 0 0!important;font-size:12px!important;line-height:1.6!important;color:var(--text)!important}
-.scene-issues>article{padding:14px;border-top:1px solid rgb(102 81 56 / 40%);background:var(--surface)}
+.scene-issues>article{padding:14px;border-top:1px solid rgb(162, 111, 15, 40%);background:var(--surface)}
 .scene-issue-title{display:flex;align-items:baseline;gap:9px}.scene-issue-title>span{font-size:12px;color:var(--warning);border:1px solid var(--warning);padding:2px 5px;border-radius:2px;flex-shrink:0}.scene-issue-title>strong{font-size:12px;line-height:1.5}
 .scene-issue-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}.scene-issue-actions button:first-child{background:var(--surface-3);border-color:var(--info-accent)}
 .minimax-workspace .scene-status{background:var(--surface);border-color:var(--line);color:var(--text);align-items:center}.minimax-workspace .scene-status>span{font-size:12px;color:var(--muted)}

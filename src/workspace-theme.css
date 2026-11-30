@@ -70,7 +70,7 @@ textarea { line-height: 1.55; }
 select option { background: var(--surface); color: var(--text); }
 .field-group > label, .field-label label, .render-size label, .crop-controls label { font-size: 12px; color: var(--muted); }
 .field-help, .settings-note { font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }
-/* 正文注记里的链接此前吃 UA 默认蓝（暗色方案下是 #9E9EFF，两处游离色相的
+/* 正文注记里的链接此前吃 UA 默认蓝（暗色方案下是 #a1d5fd，两处游离色相的
    来源之一）；统一挂到主题信息色。 */
 .field-help a, .settings-note a { color: var(--info-accent); }
 :is(button, input, select, textarea, summary, a):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -113,7 +113,7 @@ select option { background: var(--surface); color: var(--text); }
 .library-card:hover { transform: none; box-shadow: none; border-color: var(--line-strong); }
 .status-bar { gap: 8px; }
 .status-bar-runtime small { display: none; }
-.factory-reset-section { border-color: var(--danger, #67403f); /* theme-exempt: danger keeps its red family (D15) */ }
+.factory-reset-section { border-color: var(--danger, #a1161f); /* theme-exempt: danger keeps its red family (D15) */ }
 .factory-reset-confirm { display: grid; gap: 12px; margin-top: 16px; max-width: 640px; }
 .factory-reset-confirm label { display: grid; gap: 8px; }
 .factory-reset-confirm input { min-height: 36px; padding: 8px 10px; }
