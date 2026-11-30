@@ -2,8 +2,8 @@
 .compare-titlebar-button:hover { border-color: var(--line-strong); background: var(--surface-3); color: var(--text); }
 .compare-titlebar-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (max-width: 1250px) { .compare-titlebar-button { width: 32px; padding: 0; } .compare-titlebar-button span { display: none; } }
-.video-compare-backdrop { position: fixed; inset: 0; z-index: 10000; overflow: auto; background: var(--bg); color: var(--text); }
-.video-compare { display: flex; flex-direction: column; min-height: 100%; background: radial-gradient(circle at 52% -18%, color-mix(in srgb, var(--accent) 21%, transparent), transparent 45%), var(--bg); font-family: 'Segoe UI', sans-serif; }
+.video-compare-backdrop { position: fixed; inset: 0; z-index: var(--oy-z-overlay); overflow: auto; background: var(--bg); color: var(--text); }
+.video-compare { --compare-lane-a: #3491fa; /* Arco blue-6 */ --compare-lane-b: #8e51da; /* Arco purple-6 (dark) */ --compare-lane-c: #f9cc44; /* Arco gold-6 (dark) */ display: flex; flex-direction: column; min-height: 100%; background: radial-gradient(circle at 52% -18%, color-mix(in srgb, var(--accent) 21%, transparent), transparent 45%), var(--bg); font-family: var(--oy-font-family); }
 .video-compare button, .video-compare input { font: inherit; }
 .video-compare button:focus-visible, .video-compare input:focus-visible, .video-compare [role="slider"]:focus-visible { outline: 2px solid var(--check-tint); outline-offset: 3px; }
 .video-compare-header { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 70px; padding: 12px clamp(18px, 3vw, 48px); border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 75%, transparent); }
@@ -28,17 +28,17 @@
 .video-compare-count button span { font-size: 12px; font-weight: 600; }
 .video-compare-count button[aria-pressed="true"] { background: var(--accent-soft); color: var(--chip-ink); box-shadow: inset 0 0 0 1px var(--line-strong); }
 .video-compare-stage { position: relative; height: min(54vh, 690px); min-height: 300px; overflow: hidden; border: 1px solid var(--line-strong); border-radius: 0px; background: var(--bg); box-shadow: 0 26px 80px rgba(0, 0, 0, .39), inset 0 0 0 1px rgba(255, 255, 255, .025); isolation: isolate; }
-.video-compare-stage-grid { position: absolute; inset: 0; z-index: 0; background: linear-gradient(color-mix(in srgb, var(--accent) 5%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--accent) 5%, transparent) 1px, transparent 1px), radial-gradient(circle at center, var(--surface-2), var(--bg) 75%); background-size: 40px 40px, 40px 40px, auto; }
-.video-compare-layer { position: absolute; inset: 0; z-index: 1; }
+.video-compare-stage-grid { position: absolute; inset: 0; z-index:var(--oy-z-base); background: linear-gradient(color-mix(in srgb, var(--accent) 5%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--accent) 5%, transparent) 1px, transparent 1px), radial-gradient(circle at center, var(--surface-2), var(--bg) 75%); background-size: 40px 40px, 40px 40px, auto; }
+.video-compare-layer { position: absolute; inset: 0; z-index:var(--oy-z-local-1); }
 .video-compare-layer video { display: block; width: 100%; height: 100%; object-fit: contain; background: var(--bg); pointer-events: none; }
 .video-compare-empty-layer { position: absolute; top: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; height: 100%; color: var(--accent); text-align: center; }
 .video-compare-empty-layer svg { color: var(--muted); }
 .video-compare-empty-layer strong { color: var(--text); font-size: 16px; }
 .video-compare-empty-layer span { font-size: 12px; }
-.video-compare-reveal { position: absolute; top: 0; bottom: 0; z-index: 5; width: 3px; transform: translateX(-50%); background: var(--text); box-shadow: 0 0 0 1px rgb(0 0 0 / 85%), 0 0 20px color-mix(in srgb, var(--accent) 72%, transparent); cursor: ew-resize; touch-action: none; }
+.video-compare-reveal { position: absolute; top: 0; bottom: 0; z-index:var(--oy-z-local-5); width: 3px; transform: translateX(-50%); background: var(--text); box-shadow: 0 0 0 1px rgb(0 0 0 / 85%), 0 0 20px color-mix(in srgb, var(--accent) 72%, transparent); cursor: ew-resize; touch-action: none; }
 .video-compare-reveal:before { content: ''; position: absolute; top: 0; bottom: 0; left: -13px; width: 29px; }
 .video-compare-reveal > span { position: absolute; top: 50%; left: 50%; display: grid; width: 42px; height: 42px; place-items: center; transform: translate(-50%, -50%); border: 2px solid var(--text); border-radius: 50%; background: var(--accent); color: var(--accent-ink); box-shadow: 0 8px 30px rgba(0, 0, 0, .55); }
-.video-compare-stage-labels { position: absolute; right: 0; bottom: 14px; left: 0; z-index: 4; display: block; height: 28px; overflow: hidden; pointer-events: none; }
+.video-compare-stage-labels { position: absolute; right: 0; bottom: 14px; left: 0; z-index:var(--oy-z-local-4); display: block; height: 28px; overflow: hidden; pointer-events: none; }
 .video-compare-stage-labels > span { position: absolute; display: flex; align-items: center; gap: 7px; min-width: 0; height: 28px; padding: 0 11px; overflow: hidden; background: color-mix(in srgb, var(--bg) 80%, transparent); color: var(--text); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .video-compare-stage-labels b { font-size: 14px; }
 .video-compare-transport { display: flex; align-items: center; gap: 13px; min-height: 58px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 0px; background: var(--surface-2); }

@@ -1,6 +1,7 @@
 'use strict'
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
+const path = require('node:path')
 const vm = require('node:vm')
 const ts = require('typescript')
 
@@ -116,7 +117,10 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
 
   const mobile = readSource('src/MobileApp.tsx')
   assert.ok(mobile.includes("'/api/lan/appearance'"), 'MobileApp has a browser-preview mock for appearance')
-  assert.ok(mobile.includes('theme-color'), 'MobileApp updates the meta theme-color')
+  assert.ok(mobile.includes('applyTheme'), 'MobileApp applies the theme through applyTheme')
+  const themeLib = readSource('src/lib/theme.ts')
+  assert.ok(/meta\[name="theme-color"\]/.test(themeLib), 'applyTheme keeps the browser chrome (meta theme-color) on the theme ground')
+  assert.ok(/light:\s*'#f2f3f5'/.test(themeLib) && /comfy:\s*'#17171a'/.test(themeLib), 'the theme-color grounds match the Arco dark bg-1 / gray-2 desk')
 
   const app = readSource('src/App.tsx')
   assert.ok(/\/api\/lan\/appearance/.test(app), 'App fetches appearance in LAN browser context')
@@ -253,8 +257,7 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
   const shell = readSource('electron/nativeShellTheme.ts')
   assert.ok(/light:\s*\{\s*backgroundColor:\s*'#f2f3f5'/.test(shell), 'the native shell ground matches the Arco gray-2 desk')
   assert.ok(/light:\s*\{[^}]*symbolColor:\s*'#4e5969'/.test(shell), 'the native shell glyphs follow the Arco text-2 ink')
-  const mobile = readSource('src/MobileApp.tsx')
-  assert.ok(mobile.includes("light: '#f2f3f5'"), 'the mobile browser chrome matches the Arco gray-2 desk')
+  assert.ok(readSource('src/lib/theme.ts').includes("light: '#f2f3f5'"), 'the mobile browser chrome matches the Arco gray-2 desk')
 }
 
 // ---- The media family: one theme vocabulary for every media surface ----
@@ -418,6 +421,106 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
   }
 }
 
+// ---- Guard blind spots closed (2026-11-30 adversarial audit) ----
+// An external read-only audit against the official Arco bundle found five
+// violation classes this guard could not see. All five are assertions now:
+// ① CSS validity (a duplicated property name silently drops the declaration);
+// ② dynamic type (clamp()/calc() sizes never matched the ladder regex);
+// ③ ms / integer-second durations; ④ color literals outside CSS files;
+// ⑤ bare z-index above the local-stacking range.
+{
+  const palette = new Set(JSON.parse(fs.readFileSync('scripts/arco-palette.json', 'utf8')))
+  const cssFiles = [...fs.readdirSync('src').filter(f => f.endsWith('.css')).map(f => `src/${f}`),
+                    ...fs.readdirSync('src/styles').filter(f => f.endsWith('.css')).map(f => `src/styles/${f}`),
+                    ...fs.readdirSync('src/components').filter(f => f.endsWith('.css')).map(f => `src/components/${f}`),
+                    'src/components/ui/ui.css']
+  // ① CSS validity: balanced blocks + no duplicated property inside a declaration
+  for (const file of cssFiles) {
+    const css = readSource(file)
+    const opens = (css.match(/\{/g) || []).length
+    const closes = (css.match(/\}/g) || []).length
+    assert.equal(opens, closes, `${file} has balanced CSS blocks (${opens} open vs ${closes} close)`)
+    const dup = [...css.matchAll(/([a-z-]+)\s*:\s*\1\s*:/g)].map(m => m[0])
+    assert.deepEqual(dup, [], `${file} declares no property twice in one declaration (the duplicate drops the whole declaration): ${dup.join(', ')}`)
+    // Malformed declaration debris: `!important` or a bare unit after a statement
+    // separator is never valid CSS — browsers and esbuild silently drop it. This
+    // is the P0 bug class (`background:background:` was found the same way).
+    const debris = [...css.matchAll(/;\s*!important\b/g), ...css.matchAll(/;\s*(?:px|em|rem|%|vh|vw|s|ms)\s*[;]/g)].map(m => m[0])
+    assert.deepEqual(debris, [], `${file} carries malformed declaration debris: ${debris.join(', ')}`)
+  }
+  // ② type stays static: no clamp()/calc() sizes, and every px size on the ladder
+  for (const file of cssFiles) {
+    const css = readSource(file)
+    const dynamic = [...css.matchAll(/font-size\s*:\s*(?:clamp|calc|min|max)\(/g)].map(m => m[0])
+    assert.deepEqual(dynamic, [], `${file} keeps font sizes static (no clamp/calc): ${dynamic.join(', ')}`)
+    const offLadder = [...css.matchAll(/font-size\s*:\s*(\d+(?:\.\d+)?)px/g)]
+      .map(m => Number(m[1]))
+      .filter(v => ![12, 14, 16, 20, 24, 28].includes(v))
+    assert.deepEqual(offLadder, [], `${file} keeps every px font size on the Arco ladder 12/14/16/20/24/28: ${offLadder.join(', ')}`)
+    // The `font:` shorthand hides its size mid-value (and the ≥40px range was
+    // invisible to the old regex) — the shorthand's first px number is the size.
+    const shorthandOff = [...css.matchAll(/(?<![-a-z])font\s*:\s*(?!\s*(?:inherit|normal)[^a-z])[^;{}]*?(\d+(?:\.\d+)?)px/g)]
+      .map(m => Number(m[1]))
+      .filter(v => ![12, 14, 16, 20, 24, 28].includes(v))
+    assert.deepEqual(shorthandOff, [], `${file} keeps the font shorthand size on the Arco ladder: ${shorthandOff.join(', ')}`)
+  }
+  // ④ color literals outside CSS: TSX/TS and index.html must ride the palette too.
+  // No gray exemption here: a literal is either an official Arco stop or it is
+  // not allowed. #ffffff / #000000 stay legal (pure ink/paper, no chroma to
+  // place on a ramp).
+  const sourceFiles = []
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name)
+      if (entry.isDirectory()) walk(full)
+      else if (/\.(tsx|ts)$/.test(entry.name)) sourceFiles.push(full)
+    }
+  }
+  walk('src')
+  const literals = []
+  for (const file of [...sourceFiles, 'index.html']) {
+    const src = readSource(file)
+    for (const m of src.matchAll(/#([0-9a-fA-F]{6})\b/g)) literals.push([file, `#${m[1].toLowerCase()}`])
+    for (const m of src.matchAll(/rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/g)) {
+      const [r, g, b] = [m[1], m[2], m[3]].map(Number)
+      literals.push([file, `#${[r, g, b].map(v => v.toString(16).padStart(2, '0')).join('')}`])
+    }
+  }
+  const offPalette = [...new Set(literals
+    .filter(([, hex]) => !palette.has(hex) && hex !== '#ffffff' && hex !== '#000000')
+    .map(([f, h]) => `${f}:${h}`))]
+  assert.deepEqual(offPalette, [], `color literals in TSX/index.html ride the Arco palette: ${offPalette.join(', ')}`)
+  // ⑤ z-index: every layer rides the --oy-z-* ladder (docs/design-system.md §6).
+  // `auto` is the CSS keyword for "no stacking context", not a layer value, so
+  // it stays legal. Every token defined on the ladder must have a call site —
+  // a defined-but-unused token is the same violation as a bare value (§9.5).
+  const definedLayers = new Set([...readSource('src/styles/tokens.css').matchAll(/(--oy-z-[a-z0-9-]+)\s*:/g)].map(m => m[1]))
+  assert.ok(definedLayers.size >= 20, `the layer ladder is defined in tokens.css (${definedLayers.size} tiers)`)
+  const usedLayers = new Set()
+  for (const file of cssFiles) {
+    const css = readSource(file)
+    for (const m of css.matchAll(/z-index\s*:\s*([^;}]+)/g)) {
+      const raw = m[1].replace(/!important/g, '').trim()
+      if (raw === 'auto') continue
+      assert.ok(/^var\(--oy-z-[a-z0-9-]+\)$/.test(raw), `${file}: z-index ${raw} is a bare layer — ride var(--oy-z-*)`)
+      usedLayers.add(raw.slice('var('.length, -1))
+    }
+    for (const m of css.matchAll(/var\((--oy-z-[a-z0-9-]+)\)/g)) usedLayers.add(m[1])
+  }
+  for (const token of definedLayers) {
+    assert.ok(usedLayers.has(token), `the layer token ${token} is defined but unused — a dead token is the §9.5 violation too`)
+  }
+  // A bare zIndex style prop is the same violation as a bare z-index in CSS.
+  for (const file of sourceFiles) {
+    const src = readSource(file)
+    const inline = [...src.matchAll(/zIndex\s*:\s*(['"`]?)([^'"}]+)\1/g)].map(m => m[2].trim()).filter(v => !/^var\(--oy-z-/.test(v))
+    assert.deepEqual(inline, [], `${file}: no inline zIndex style — ride the --oy-z-* ladder: ${inline.join(', ')}`)
+    // Inline type evades the CSS scans; the TSX channel keeps the same ladder.
+    const inlineType = [...src.matchAll(/fontSize\s*:\s*['"`]?(\d+(?:\.\d+)?)/g)].map(m => Number(m[1])).filter(v => ![12, 14, 16, 20, 24, 28].includes(v))
+    assert.deepEqual(inlineType, [], `${file}: inline fontSize rides the Arco ladder 12/14/16/20/24/28: ${inlineType.join(', ')}`)
+  }
+}
+
 // ---- Chroma literals must sit on the Arco palette (2026-11-30) ----
 // Every hex/rgb color in application CSS resolves to an official Arco stop
 // (nearest hue+lightness within its family). No file is exempt: the media
@@ -505,10 +608,30 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
       assert.ok(lh === '1.5715' || lh === '1' || lh === '0' || TITLE_LH.has(lh) || CONTROL_LH.has(lh),
         `${file}: line-height ${lh} is off the Arco ladder (1.5715 body, title stops, control px)`)
     }
+    // 时长是登记刻度，不是口口相传：过渡走项目阶梯 0.1/0.2/0.3/0.4s；动画走
+    // Arco 官方动画时长集合（0.1/0.2/0.4/0.5/0.8/1/1.5/2s，编译产物实测）；
+    // 环境循环族（studio-rainbow-flow 一类持续播放的装饰循环，docs §7）单独
+    // 登记 4/7/10/11/12s。delay 是伪装的时长——绝对值走同一并集。`.01ms` 是
+    // prefers-reduced-motion 的禁用习语。正则覆盖全部单位拼法：
+    // .2s / 0.2s / 2.8s / 4s / 400ms / -.2s。
+    const TRANSITION_LADDER = new Set(['0.1s', '0.2s', '0.3s', '0.4s', '100ms', '200ms', '300ms', '400ms'])
+    const ANIMATION_LADDER = new Set(['0.1s', '0.2s', '0.4s', '0.5s', '0.8s', '1s', '1.5s', '2s'])
+    const AMBIENT_LADDER = new Set(['4s', '7s', '10s', '11s', '12s'])
     for (const d of css.matchAll(/(?:transition|animation)[^;}]*/g)) {
-      for (const s of d[0].matchAll(/(?<![\d.])(0?\.\d+)s/g)) {
-        const norm = s[1].replace(/^\./, '0.')
-        assert.ok(['0.1', '0.2', '0.3', '0.4'].includes(norm), `${file}: transition duration ${s[1]}s is off the Arco motion ladder`)
+      const isTransition = d[0].startsWith('transition')
+      for (const s of d[0].matchAll(/(?<![\w.-])-?(?:\d+\.?\d*|\.\d+)(?:s|ms)\b/g)) {
+        const abs = s[0].replace(/^-/, '')
+        if (abs === '.01ms' || abs === '0.01ms') continue // prefers-reduced-motion 禁用习语
+        const norm = abs.startsWith('.') ? `0${abs}` : abs
+        const ok = isTransition ? TRANSITION_LADDER.has(norm)
+          : TRANSITION_LADDER.has(norm) || ANIMATION_LADDER.has(norm) || AMBIENT_LADDER.has(norm)
+        assert.ok(ok, `${file}: duration ${s[0]} in "${d[0].slice(0, 44)}" is off the declared motion ladders`)
+      }
+      // Easing must come from Arco's compiled curve family.
+      for (const s of d[0].matchAll(/(cubic-bezier\([^)]*\)|ease-in-out|ease-in|ease-out|(?<![\w-])ease(?![\w-]))/g)) {
+        const curve = (v) => v.replace(/\s+/g, '').toLowerCase()
+        assert.ok(['cubic-bezier(0,0,1,1)', 'cubic-bezier(0.34,0.69,0.1,1)', 'cubic-bezier(0.3,1.3,0.3,1)'].includes(curve(s[0])),
+          `${file}: easing ${s[0]} is off the Arco curve family`)
       }
     }
     // CSS triangle carets (transparent flanks) are geometry, not borders.
@@ -699,7 +822,7 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
 // ---- Badges follow the theme accent/status hues (Arco 数据色板, Phase 4) ----
 // The old baseline pinned literal pill colors (#174a70 lime etc.); the pills now
 // derive from --accent/--warning/--success/--danger with a neutral ink, because
-// 9px pill text cannot carry the hue and keep AA on a light ground (documented
+// 12px pill text cannot carry the hue and keep AA on a light ground (documented
 // deviation, docs/design-system.md).
 {
   const ui = readSource('src/components/ui/ui.css')

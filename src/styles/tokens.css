@@ -38,12 +38,6 @@
   --oy-shadow-2: 0 4px 10px rgb(0 0 0 / 14%);
   --oy-shadow-3: 0 8px 20px rgb(0 0 0 / 20%);
   --oy-focus-ring: 0 0 0 2px var(--oy-focus);
-  --oy-z-base: 0;
-  --oy-z-sticky: 100;
-  --oy-z-dropdown: 1000;
-  --oy-z-affix: 1001;
-  --oy-z-modal: 1002;
-  --oy-z-message: 1003;
   --oy-duration-1: 0.1s;
   --oy-duration-2: 0.2s;
   --oy-duration-3: 0.3s;
@@ -60,6 +54,42 @@
   /* 字号刻度 = Arco 排版阶梯，下限 12、正文 14（严格对齐，2026-11-27） */
   --oy-font-micro: 12px;
   --oy-font-meta: 12px;
+  /* Arco 官方字体栈（编译产物 font-family）：Inter 打头 + 中文系统栈
+     PingFang SC / Hiragino Sans GB / Noto Sans / Microsoft YaHei——中文落字形
+     由这层决定，不靠浏览器逐字回退。 */
+  --oy-font-family: Inter, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'noto sans', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  /* 层级（z-index）阶梯 —— 全仓禁止裸值（docs/design-system.md §6）。
+     两段语义，互不混用：
+     · 组件内段（--oy-z-base / --oy-z-local-1..9）只在自己的层叠上下文里比较，
+       数值沿用改造前的既有相对次序，因此换 token 不会翻转任何先后关系。
+     · 全局段（50–700）跨组件可比：让位 / 吸顶 / 面板 / 浮层 / 遮罩 / 抽屉 / 提示。
+     · 1000 段照 Arco 官方 trigger-mask-message 刻度：dropdown 1000（trigger）、
+       modal 1001（modal-mask）、modal-content 1002、affix 1003、message 1004、
+       overlay 1005。
+     每一档都必须有真实调用点——定义了没人用的 token 同样算违规（§9.5）。 */
+  --oy-z-base: 0;
+  --oy-z-local-1: 1;
+  --oy-z-local-2: 2;
+  --oy-z-local-3: 3;
+  --oy-z-local-4: 4;
+  --oy-z-local-5: 5;
+  --oy-z-local-6: 6;
+  --oy-z-local-7: 7;
+  --oy-z-local-8: 8;
+  --oy-z-local-9: 9;
+  --oy-z-underlay: 50;    /* 让位层：工作区画布让出浮层时下沉 */
+  --oy-z-sticky: 100;     /* 吸顶层：顶栏、移动端顶栏 */
+  --oy-z-panel: 200;      /* 面板层：工作区画布、剪辑工作区 */
+  --oy-z-popover: 300;    /* 浮层：菜单、自动补全、预览、启动器、AI 聊天 */
+  --oy-z-backdrop: 400;   /* 全屏遮罩：所有 *-backdrop */
+  --oy-z-drawer: 500;     /* 抽屉：移动端侧边栏（须高于自身遮罩） */
+  --oy-z-toast: 600;      /* 全局提示条（须高于遮罩，同 Arco message 层） */
+  --oy-z-dropdown: 1000;
+  --oy-z-modal: 1001;
+  --oy-z-modal-content: 1002;
+  --oy-z-affix: 1003;   /* tooltip / 浮层必须浮在对话框之上 */
+  --oy-z-message: 1004;
+  --oy-z-overlay: 1005;
   --oy-font-body: 14px;
   --oy-font-label: 14px;
   --oy-font-title: 16px;

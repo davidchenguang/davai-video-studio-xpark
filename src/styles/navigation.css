@@ -27,7 +27,7 @@
   font-weight: 600;
   
   text-transform: none;
-  line-height: 1.5715;px;
+  line-height: 1.5715;
 }
 .app-shell .sidebar .nav-section-label::after { content: ''; flex: 1 1 auto; height: 1px; background: var(--line); }
 
@@ -42,7 +42,7 @@
   font-weight: 500;
   
   text-transform: none;
-  line-height: 1.5715;px;
+  line-height: 1.5715;
 }
 
 .app-shell .sidebar .nav-button {

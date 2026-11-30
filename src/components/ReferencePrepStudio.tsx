@@ -50,14 +50,14 @@ async function makeCharacterFill(sourcePreview: string, cutoutPreview: string, w
     drawCover(ctx, source, source.naturalWidth, source.naturalHeight, width, height)
     ctx.restore()
     const shade = ctx.createLinearGradient(0, 0, 0, height)
-    shade.addColorStop(0, 'rgba(7, 13, 20, 0.12)')
-    shade.addColorStop(1, 'rgba(7, 13, 20, 0.38)')
+    shade.addColorStop(0, 'rgba(23, 23, 26, 0.12)')
+    shade.addColorStop(1, 'rgba(23, 23, 26, 0.38)')
     ctx.fillStyle = shade
     ctx.fillRect(0, 0, width, height)
   } else {
     const plate = ctx.createLinearGradient(0, 0, width, height)
-    plate.addColorStop(0, '#edf1f4')
-    plate.addColorStop(1, '#cbd2d9')
+    plate.addColorStop(0, '#f2f3f5')
+    plate.addColorStop(1, '#c9cdd4')
     ctx.fillStyle = plate
     ctx.fillRect(0, 0, width, height)
   }

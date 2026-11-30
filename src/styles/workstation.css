@@ -96,7 +96,7 @@ body { background: var(--bg); }
 
 .preview-output-settings { background: var(--surface); }
 .preview-output-settings { max-height: min(620px, max(320px, calc(100dvh - 430px))); overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
-.preview-output-settings .create-section-heading { position: sticky; top: -20px; z-index: 3; margin: -20px -20px 14px; padding: 16px 20px 12px; background: rgba(9,24,39,.98); border-bottom: 1px solid var(--surface-3); }
+.preview-output-settings .create-section-heading { position: sticky; top: -20px; z-index:var(--oy-z-local-3); margin: -20px -20px 14px; padding: 16px 20px 12px; background: rgba(9,24,39,.98); border-bottom: 1px solid var(--surface-3); }
 .preview-output-settings .render-duration { padding-bottom: 4px; }
 .preview-output-settings .create-presets { padding: 3px; border: 1px solid var(--surface-3); background: var(--surface); }
 .preview-output-settings .create-presets button:hover, .preview-output-settings .create-presets button:focus-visible { background: var(--surface-3); }
@@ -328,7 +328,7 @@ input[type='search']:disabled {
   -webkit-app-region: no-drag;
 }
 .titlebar-search > span { min-width: 0; flex: 1; overflow: hidden; font-size: 12px; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
-.titlebar-search kbd { padding: 3px 6px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--surface-3); color: var(--muted); font: 12px/1.5715 'Segoe UI', sans-serif; }
+.titlebar-search kbd { padding: 3px 6px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--surface-3); color: var(--muted); font: 12px/1.5715 var(--oy-font-family); }
 .titlebar-search:hover { border-color: var(--info-accent); background: var(--surface-3); color: var(--muted); }
 .titlebar-search:focus-visible { outline: none; border-color: var(--info-accent); box-shadow: 0 0 0 3px var(--action-soft); }
 
@@ -466,7 +466,7 @@ input[type='search']:disabled {
 .minimax-workspace .prompt-inspector > summary > span:last-child { flex: 0 0 auto; }
 .minimax-workspace .prompt-inspector > summary em { color: var(--warning); font-size: 12px; font-style: normal; font-weight: 600; }
 .minimax-workspace .prompt-inspector > summary small { color: var(--muted); }
-.minimax-workspace .prompt-inspector > summary svg:last-child { transition: transform .2s ease; }
+.minimax-workspace .prompt-inspector > summary svg:last-child { transition: transform .2s cubic-bezier(0,0,1,1); }
 .minimax-workspace .prompt-inspector[open] > summary svg:last-child { transform: rotate(180deg); }
 .minimax-workspace .prompt-inspector-body { display: grid; gap: 10px; padding: 11px; border-top: 1px solid var(--line-strong); }
 .minimax-workspace .automatic-reference-summary { margin-top: 9px; margin-bottom: 0; }

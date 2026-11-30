@@ -26,7 +26,7 @@ function drawSmartFillBackground(ctx: CanvasRenderingContext2D, image: CanvasIma
   const drawWidth = sourceWidth * scale
   const drawHeight = sourceHeight * scale
   ctx.save()
-  ctx.fillStyle = '#161616'
+  ctx.fillStyle = '#17171a'
   ctx.fillRect(0, 0, width, height)
   ctx.filter = 'blur(28px) saturate(0.92) brightness(0.82)'
   ctx.drawImage(image, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight)

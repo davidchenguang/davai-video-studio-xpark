@@ -17,7 +17,7 @@
   grid-template: 58px minmax(0, 1fr) 28px / minmax(0, 1fr);
   background: var(--bg);
   color: var(--text);
-  font: 14px/1.5715 Inter, 'Segoe UI', sans-serif;
+  font: 14px/1.5715 var(--oy-font-family);
 }
 .studio-shell-active > .sidebar,
 .studio-shell-active > .mobile-sidebar-backdrop { display: none !important; }
@@ -35,7 +35,7 @@
 .studio-shell-active > .titlebar > :not(.studio-topbar) { display: none !important; }
 .studio-topbar {
   position: relative;
-  z-index: 50;
+  z-index:var(--oy-z-sticky);
   display: flex;
   align-items: stretch;
   width: 100%;

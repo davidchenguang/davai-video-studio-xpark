@@ -928,8 +928,8 @@ function App() {
     }
     const desktopUrl = lanStatus.desktopUrl ?? lanStatus.url.replace('?mobile=1', '?desktop=1')
     void Promise.all([
-      QRCode.toDataURL(lanStatus.url, { width: 300, margin: 2, color: { dark: '#07111f', light: '#ffffff' } }),
-      QRCode.toDataURL(desktopUrl, { width: 300, margin: 2, color: { dark: '#07111f', light: '#ffffff' } }),
+      QRCode.toDataURL(lanStatus.url, { width: 300, margin: 2, color: { dark: '#17171a', light: '#ffffff' } }),
+      QRCode.toDataURL(desktopUrl, { width: 300, margin: 2, color: { dark: '#17171a', light: '#ffffff' } }),
     ]).then(([mobile, desktop]) => setLanQr({ mobile, desktop })).catch(() => setLanQr({ mobile: '', desktop: '' }))
   }, [lanOpen, lanStatus.url, lanStatus.desktopUrl])
 

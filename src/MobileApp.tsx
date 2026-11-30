@@ -150,12 +150,9 @@ export default function MobileApp() {
   // The phone page follows the studio theme (D14): fetch once at load; a refresh picks up changes.
   useEffect(() => {
     // The phone page follows the studio theme (D14): fetch once at load; a refresh picks up changes.
-    // Dark themes share the Arco dark ground (bg-1); light keeps the pale ground.
-    const themeColors: Record<string, string> = { green: '#17171a', blue: '#17171a', comfy: '#17171a', light: '#f2f3f5' }
+    // applyTheme owns both data-theme and the theme-color meta (single owner in lib/theme.ts).
     lanFetch<{ theme: string }>('/api/lan/appearance').then(({ theme }) => {
-      const normalized = normalizeTheme(theme)
-      applyTheme(document.documentElement, normalized)
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColors[normalized])
+      applyTheme(document.documentElement, normalizeTheme(theme))
     }).catch(() => undefined)
   }, [])
   useEffect(() => {
