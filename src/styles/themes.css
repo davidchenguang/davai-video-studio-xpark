@@ -52,31 +52,24 @@
   --playhead: #f9cc44; /* gold dark-6 — 数据层专用：时间线播放头 */
   /* Per-workspace identity tones — Arco data palette, never re-tinted (D15). */
 
-  /* Preview family (D7): color-judging surfaces stay dark in every theme. */
+  /* Preview family: the media furniture follows the theme like every other
+     surface (2026-11-30, user decision — the D7 dark-studio exemption is
+     gone; a canvas in the light theme is a pale panel, not a charcoal one). */
   --preview-bg: rgb(0 0 0 / 12%);
-  --preview-panel: #0a0f0c;
-  --preview-line: #1d2721;
-  /* Ink on the dark preview surfaces — constant across themes (D7). */
-  --preview-ink: #c9d4cd;
-  /* Accent on the dark preview surfaces — per theme, so a tool keeps its
-     identity while staying readable on its own dark figure (D7). */
-  --preview-accent: #7ee18b;
-  /* The empty-state card inside a preview stage: the baseline raised surface
-     in the dark themes, a dark card in the light theme (D7). */
+  --preview-panel: var(--surface-2);
+  --preview-line: var(--line);
+  --preview-ink: var(--text);
+  --preview-accent: var(--accent);
+  /* The empty-state card inside a preview stage: the raised surface. */
   --preview-empty-surface: var(--surface-2);
-  /* Media grounds that follow the studio's own darkness rather than the
-     monitor: the hairline around them, the ink on their captions, the
-     checkerboard that shows an alpha edge. The light theme re-pins them — a
-     canvas there is a charcoal monitor on paper, so its furniture has to be
-     charcoal too. */
+  /* Media furniture: hairline, caption ink, and the checkerboard that shows
+     an alpha edge — all theme-following (no D7 exemption). The light theme
+     re-pins only the checker so an alpha edge stays visible on paper. */
   --preview-hairline: var(--line);
   --preview-caption-ink: var(--muted);
   --preview-strong-ink: var(--text);
   --preview-checker: var(--surface);
-  /* An empty media area is always dark. In the dark themes the ground behind
-     it is already dark, so it stays transparent — exactly what they render
-     today (D6). The light theme re-pins it to the charcoal canvas, because
-     the ground behind it there is paper. */
+  /* An empty media area shows the stage's own ground (transparent). */
   --preview-empty-ground: transparent;
 
   /* LTX Ripple and photo edit are normal themed workspaces (2026-11-30,
@@ -99,19 +92,17 @@
   --tool-stage: var(--bg);
   --tool-inset: var(--surface-2);
 
-  /* The scratchpad is a normal workspace, not a media surface: its glass
-     panels follow the theme, so the theme inks inside them keep reading. */
-  --scratch-glass: rgb(20 31 39 / 88%);
-  --scratch-field: rgb(8 14 18 / 65%);
-  --scratch-chip: rgb(13 21 27 / 72%);
+  /* The scratchpad is a normal workspace: its glass panels follow the theme
+     surfaces at the same translucency. */
+  --scratch-glass: color-mix(in srgb, var(--surface) 88%, transparent);
+  --scratch-field: color-mix(in srgb, var(--bg) 65%, transparent);
+  --scratch-chip: color-mix(in srgb, var(--surface-2) 72%, transparent);
 
-  /* The live monitor is a media surface (D7): it stays dark in every theme,
-     so its chrome, ink and accent are the dark-surface ones. */
-  --monitor-chrome: color-mix(in srgb, var(--surface-2) 82%, #05090e);
+  /* The live monitor's bezel follows the raised surface. */
+  --monitor-chrome: var(--surface-2);
   --monitor-accent: var(--accent);
 
-  /* The empty-state card inside a preview stage is dark in every theme (D7),
-     so the text on it needs the dark-surface ink. */
+  /* The empty-state card inside a preview stage uses the theme's muted ink. */
   --preview-empty-ink: var(--muted);
 
   /* Shell accents (D15): green chrome gradients that follow the theme's action hue. */
@@ -172,7 +163,6 @@ html[data-theme="blue"] {
   --info-accent: #689fff;
   --info-accent-soft: rgb(104 159 255 / 20%);
   --check-tint: #93beff;
-  --preview-accent: #689fff;
   --accent-ink: #ffffff;
   --warning: #ff9626;
   --danger: #f76965;
@@ -226,7 +216,6 @@ html[data-theme="comfy"] {
   --info-accent-soft: rgb(232 240 106 / 13%);
   --check-tint: #f2ff59;
   --accent-ink: #211927;
-  --preview-accent: #f2ff59;
   /* The Comfy ground is light enough that the 14% danger tint swallows the
      danger text: less tint, more contrast (D15 keeps the hue itself). */
   --danger-soft-mix: 8%;
@@ -248,8 +237,7 @@ html[data-theme="comfy"] {
    抬升层走 gray-3/4；边框 = Arco border-2/3（gray-3/4）；文字 =
    text-1 gray-10、次级合并到 text-2 gray-8（Arco 的 text-3 层是占位符
    档，在灰面上 3.2:1，过不了本产品 AA 底线，两级次级墨水并入 gray-8）；
-   主色 = arcoblue-6 #165DFF，active 档 #0E42D2。媒体校色面仍钉在暗色
-   （D7）：预览面板保持炭黑，面板内强调换 arcoblue-5（深底可读档）。 */
+   主色 = arcoblue-6 #165DFF，active 档 #0E42D2。媒体面随主题（无豁免）。 */
 html[data-theme="light"],
 html[data-theme="light"] .app-shell,
 html[data-theme="light"] .app-shell.studio-shell-active,
@@ -277,10 +265,8 @@ html[data-theme="light"] .minimax-workspace {
   --scrim: rgb(29 33 41 / 30%);
   --dialog-shadow: 0 28px 90px rgb(29 33 41 / 24%);
   --oy-shadow-popover: 0 16px 42px rgb(29 33 41 / 12%);
-  /* D7 anchor: the media preview family never goes light. */
-  --preview-bg: rgb(0 0 0 / 12%);
-  --preview-panel: #191a1b;
-  --preview-line: #2b2e31;
+  /* 棋盘格在纸面上要可见：重钉到抬升层灰。其余媒体家具全部随主题。 */
+  --preview-checker: var(--surface-2);
 }
 
 html[data-theme="light"] {
@@ -296,21 +282,6 @@ html[data-theme="light"] {
   --check-tint: #0e42d2;
   --chip-ink: var(--check-tint);
   --accent-ink: #ffffff;
-  /* D7: the preview empty-state card and the tool accents darken for the
-     pale ground — arcoblue-5 keeps the hue readable on charcoal. */
-  --preview-accent: #4080ff;
-  --preview-empty-surface: #25282b;
-  --preview-empty-ink: var(--preview-ink);
-  --preview-hairline: var(--preview-line);
-  --preview-caption-ink: var(--preview-ink);
-  --preview-strong-ink: var(--preview-ink);
-  --preview-checker: #3a3e42;
-  --preview-empty-ground: var(--preview-panel);
-  --scratch-glass: #ffffff;
-  --scratch-field: #f0f2f3;
-  --scratch-chip: #ffffff;
-  --monitor-chrome: #1e2823;
-  --monitor-accent: var(--preview-accent);
   /* 状态色取 Arco 亮色刻度：红用 7 号 #CB272D（6 号 #F53F3F 在软危险底上
      只有 3.3:1，7 号是刻度内可读档）；橙绿用 6 号。 */
   --warning: #ff7d00;
@@ -336,28 +307,4 @@ html[data-theme="light"] {
 /* 纸面主题的选区 = arcoblue 日光档（原生蓝选区是这个主题不拥有的颜色）。 */
 html[data-theme="light"] ::selection {
   background: rgb(22 93 255 / 18%);
-}
-
-/* D7 — the detached media windows (preview popout and preview monitor) are
-   color-judging surfaces: they keep the dark studio palette in every theme,
-   even when the studio around them is light. The popout documents carry the
-   same theme id, so the override has to out-specify the theme blocks above. */
-html[data-theme="light"].preview-popout-document,
-html[data-theme="light"].preview-popout-document body {
-  --bg: #0c100e !important;
-  --surface: #171d19 !important;
-  --surface-1: #1b231e !important;
-  --surface-2: #222c25 !important;
-  --surface-3: #2c3830 !important;
-  --line: #344139 !important;
-  --line-strong: #4c5d51 !important;
-  --text: #ebffec !important;
-  --muted: #b5c2b7 !important;
-  --muted-2: #98a99a !important;
-  --accent: #7ee18b !important;
-  --accent-soft: rgb(196 248 120 / 12%) !important;
-  --accent-ink: #004d1c !important;
-  --titlebar-surface: #171d19 !important;
-  --check-tint: #7ee18b !important;
-  color-scheme: dark;
 }

@@ -90,13 +90,12 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
   const compiled = ts.transpileModule(code, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText
   const shellExports = {}
   vm.runInNewContext(compiled, { exports: shellExports }, { filename: 'nativeShellTheme.ts' })
-  const { NATIVE_SHELL, PREVIEW_MONITOR_SHELL, shellFor } = shellExports
+  const { NATIVE_SHELL, shellFor } = shellExports
 
   assert.deepEqual(Object.keys(NATIVE_SHELL).sort(), ['blue', 'comfy', 'green', 'light'], 'shell table covers four themes')
   assert.equal(shellFor('light'), NATIVE_SHELL.light)
   assert.equal(shellFor('bogus'), NATIVE_SHELL.green, 'invalid theme falls back to the green shell')
-  assert.equal(shellFor('light', true), PREVIEW_MONITOR_SHELL, 'preview monitor keeps the dark shell in every theme')
-  assert.ok(!/ffffff/i.test(PREVIEW_MONITOR_SHELL.titleBarOverlay.color), 'preview monitor overlay is never light')
+  assert.equal(shellFor('light', true), NATIVE_SHELL.light, 'every window follows the theme — the media shell carve-out is gone')
   assert.equal(NATIVE_SHELL.green.backgroundColor, '#0c100e', 'green shell greenifies the window background (D12)')
   assert.equal(NATIVE_SHELL.blue.titleBarOverlay.color, '#232324', 'blue shell follows the Arco dark surface (bg-2)')
 
@@ -136,21 +135,22 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
   assert.ok(readme.includes('themes.css'), 'styles README documents themes.css')
 }
 
-// ---- Light theme block: media surfaces stay dark (D7) ----
+// ---- Media furniture follows the theme (2026-11-30: no D7 exemption) ----
+// The dark-studio carve-out is gone: every media surface — preview panels,
+// monitor chrome, scratch glass — resolves to the theme vocabulary, so no
+// theme may pin a private media palette of its own.
 {
   const themes = readSource('src/styles/themes.css')
-  const lightStart = themes.indexOf('[data-theme="light"]')
+  const lightStart = themes.indexOf('html[data-theme="light"]')
   assert.ok(lightStart > -1, 'light block exists')
-  const lightEnd = themes.indexOf('}', themes.indexOf('--preview-line', lightStart))
-  const lightBody = themes.slice(themes.lastIndexOf('{', themes.indexOf('--preview-bg', lightStart)), lightEnd > -1 ? lightEnd : undefined)
-  const previewBg = lightBody.match(/--preview-bg:\s*([^;]+);/)?.[1]?.trim()
-  assert.ok(previewBg, 'light block defines --preview-bg')
-  assert.ok(!/^#[ef]/i.test(previewBg) && !/^rgb\(\s*(2[0-9]|1[4-9])\d?\b/.test(previewBg), `light keeps --preview-bg dark (D7), got ${previewBg}`)
-  const previewPanel = lightBody.match(/--preview-panel:\s*([^;]+);/)?.[1]?.trim()
-  assert.ok(previewPanel && /^#[0-6]/i.test(previewPanel), `light keeps --preview-panel dark (D7), got ${previewPanel}`)
+  const lightGroup = themes.indexOf('{', lightStart)
+  const lightBody = themes.slice(lightGroup, themes.indexOf('}', lightGroup) + 1)
   assert.ok(/color-scheme:\s*light/.test(themes.slice(lightStart)), 'light block declares color-scheme: light')
   const accentInk = themes.slice(lightStart).match(/--accent-ink:\s*([^;]+);/)?.[1]?.trim()
   assert.ok(accentInk, 'light block defines --accent-ink (deep green actions need light ink)')
+  for (const token of ['--preview-panel', '--preview-line', '--preview-ink', '--preview-accent', '--monitor-chrome']) {
+    assert.ok(!new RegExp(`${token}:`).test(lightBody), `the light theme does not pin a private ${token}`)
+  }
 }
 
 // ---- Light theme: an aluminum desk with white paper on it ----
@@ -165,7 +165,7 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
 {
   const themes = readSource('src/styles/themes.css')
   const lightStart = themes.indexOf('html[data-theme="light"]')
-  const lightBody = themes.slice(lightStart, themes.indexOf('preview-popout-document'))
+  const lightBody = themes.slice(lightStart)
   const hexOf = (body, token) => body.match(new RegExp(`${token}:\\s*(#[0-9a-f]{6})`, 'i'))?.[1]
   const channelsOf = (hex) => {
     const m = /^#([0-9a-f]{6})$/i.exec(hex || '')
@@ -221,9 +221,8 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
   const pageGlow = lightBody.match(/--page-glow:\s*([^;]+);/)?.[1]
   assert.ok(pageGlow && /rgb\(\s*29 33 41/.test(pageGlow), `the light page glow is a neutral Arco-gray sheen (${pageGlow})`)
 
-  // The canvas is still the charcoal monitor (D7), untouched by the re-pin.
-  const previewPanel = hexOf(lightBody, '--preview-panel')
-  assert.ok(previewPanel && /^#191a1b$/i.test(previewPanel), `the media canvas stays the charcoal monitor (${previewPanel})`)
+  // The media canvas is the theme's raised surface (no private charcoal).
+  assert.ok(!/--preview-panel:/.test(lightBody), 'the light theme inherits the shared media canvas')
 
   // Daylight chrome weights are unchanged.
   const scrimLight = lightBody.match(/--scrim:\s*([^;]+);/)?.[1]
@@ -248,80 +247,49 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
   assert.ok(mobile.includes("light: '#f2f3f5'"), 'the mobile browser chrome matches the Arco gray-2 desk')
 }
 
-// ---- The monitor: one canvas for every media surface ----
-// Media is judged against a neutral ground, so the canvas stays dark in every
-// theme (D7). What changed on 2026-11-13 (requirement holder): the light
-// theme's canvas is re-pinned to a neutral charcoal with no green
-// temperature, so the monitor reads as equipment standing on paper instead of
-// as the green theme's black; every media surface in the app paints that one
-// ground; and the dark-room tools keep their own identity palette instead of
-// adding one more black to the room.
+// ---- The media family: one theme vocabulary for every media surface ----
+// The D7 dark-studio carve-out is retired (2026-11-30): the canvas, the
+// monitor chrome, the scratch glass and the alpha checker all resolve to the
+// theme vocabulary, so a media surface reads as a panel of the current theme
+// instead of a private charcoal room.
 {
   const themes = readSource('src/styles/themes.css')
   const rootBody = themes.slice(themes.indexOf(':root'), themes.indexOf('}', themes.indexOf(':root')))
   const lightStart = themes.indexOf('html[data-theme="light"]')
-  const lightBody = themes.slice(lightStart, themes.indexOf('preview-popout-document'))
+  const lightBody = themes.slice(lightStart)
   const blueBody = themes.slice(themes.indexOf('html[data-theme="blue"]'), lightStart)
   const comfyBody = themes.slice(themes.indexOf('html[data-theme="comfy"]'), lightStart)
 
-  const hexOf = (body, token) => body.match(new RegExp(`${token}:\\s*(#[0-9a-f]{6})`, 'i'))?.[1]
-  // The channel spread of a hex: 0 means a perfectly neutral gray. The paper
-  // ladder deliberately leads in green; the monitor must not.
-  const spread = (hex) => {
-    const m = /^#([0-9a-f]{6})$/i.exec(hex || '')
-    if (!m) return null
-    const ch = [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16))
-    return Math.max(...ch) - Math.min(...ch)
+  // 1. The media family is written once, in theme vocabulary.
+  for (const [token, alias] of [
+    ['--preview-panel', 'var(--surface-2)'],
+    ['--preview-line', 'var(--line)'],
+    ['--preview-ink', 'var(--text)'],
+    ['--preview-accent', 'var(--accent)'],
+    ['--monitor-chrome', 'var(--surface-2)'],
+  ]) {
+    assert.ok(new RegExp(`${token}:\\s*${alias.replace(/[()]/g, '\\$&')};`).test(rootBody), `:root defines ${token} as ${alias}`)
   }
-  const relLum = (hex) => {
-    const m = /^#([0-9a-f]{6})$/i.exec(hex || '')
-    if (!m) return null
-    const lin = [0, 2, 4].map(i => {
-      const v = parseInt(m[1].slice(i, i + 2), 16) / 255
-      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)
-    })
-    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+  // 2. No theme may pin a private media palette of its own.
+  for (const [name, body] of [['blue', blueBody], ['comfy', comfyBody], ['light', lightBody]]) {
+    for (const token of ['--preview-panel', '--preview-line', '--preview-ink', '--preview-accent', '--monitor-chrome']) {
+      assert.ok(!new RegExp(`${token}:`).test(body), `the ${name} theme inherits the shared ${token}`)
+    }
   }
-
-  // 1. The dark themes render the canvas they render today: zero visible
-  //    difference against the pre-branch baseline (D6).
-  assert.ok(/--preview-panel:\s*#0a0f0c/.test(rootBody), ':root pins the canvas the dark themes render today')
-  assert.ok(!/--preview-panel/.test(blueBody), 'the blue theme shares the one canvas (D16 keeps its upstream literals)')
-  assert.ok(!/--preview-panel/.test(comfyBody), 'the comfy theme shares the one canvas')
-
-  // 2. The light theme's canvas is a neutral charcoal — no green temperature.
-  const lightCanvas = hexOf(lightBody, '--preview-panel')
-  assert.ok(lightCanvas, 'the light theme pins the canvas')
-  assert.ok((spread(lightCanvas) ?? 99) <= 4, `light: the canvas is a neutral charcoal (${lightCanvas}, spread ${spread(lightCanvas)}) — the paper's green temperature stops at the studio walls`)
-  const lightGround = hexOf(lightBody, '--bg')
-  const canvasVsGround = (relLum(lightGround) + 0.05) / (relLum(lightCanvas) + 0.05)
-  assert.ok(canvasVsGround >= 12, `light: the canvas is far darker than the paper ground (${canvasVsGround.toFixed(1)}:1)`)
-
-  // 3. The canvas furniture follows the same neutral family.
-  const lightEmpty = hexOf(lightBody, '--preview-empty-surface')
-  assert.ok(lightEmpty && (spread(lightEmpty) ?? 99) <= 6, `light: the empty-state card is neutral too (${lightEmpty})`)
-  assert.ok(relLum(lightEmpty) > relLum(lightCanvas), 'light: the empty-state card reads as raised off the canvas')
-  const lightHair = hexOf(lightBody, '--preview-line')
-  assert.ok(lightHair && (spread(lightHair) ?? 99) <= 6, `light: the canvas hairline is neutral (${lightHair})`)
-
-  // 4. Media surfaces that follow the studio ground still need their own ink,
-  //    hairline and alpha checker.
+  // 3. The media furniture still needs its own ink, hairline and alpha
+  //    checker — all resolved from the theme vocabulary.
   for (const token of ['--preview-hairline', '--preview-caption-ink', '--preview-strong-ink', '--preview-checker', '--preview-empty-ground']) {
     assert.ok(new RegExp(`${token}:`).test(rootBody), `:root defines ${token}`)
-    assert.ok(new RegExp(`${token}:`).test(lightBody), `the light theme re-pins ${token}`)
   }
-  assert.ok(/--preview-checker:\s*#[0-9a-f]{6}/i.test(lightBody), 'the light theme checks alpha against a solid gray, not against white')
-  // An empty media area is always dark. In the dark themes the ground behind
-  // it is already dark, so it stays transparent — exactly what they render
-  // today (D6). The light theme re-pins it to the charcoal canvas, because
-  // the ground behind it there is paper.
+  assert.ok(/--preview-checker:\s*var\(--surface-2\)/.test(lightBody), 'the light theme checks alpha against a raised gray, not against white')
+  // An empty media area shows the ground behind it in every theme.
   assert.ok(
     /--preview-empty-ground:\s*transparent/.test(rootBody),
     ':root leaves the empty media ground to the ground behind it',
   )
   assert.ok(
-    /--preview-empty-ground:\s*var\(--preview-panel\)/.test(lightBody),
-    'the light theme paints the empty media area with the charcoal canvas',
+    !/--preview-empty-ground/.test(lightBody),
+    'the light theme does not paint the empty media area with a private canvas',
   )
 
   // 5. Every media surface paints the one canvas.
@@ -412,13 +380,13 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
 
 // ---- Chroma literals must sit on the Arco palette (2026-11-30) ----
 // Every hex/rgb color in application CSS resolves to an official Arco stop
-// (nearest hue+lightness within its family). Media calibration surfaces
-// (video-compare, workspace-audit: D7-style exemption) keep their private
-// dark stages below L=0.16. Theme definition layers own their literals.
+// (nearest hue+lightness within its family). No file is exempt: the media
+// calibration surfaces (video-compare, workspace-audit) were folded onto the
+// theme vocabulary in the same pass that removed the D7 dark-studio carve-out.
+// Theme definition layers own their literals.
 {
   const palette = new Set(JSON.parse(fs.readFileSync('scripts/arco-palette.json', 'utf8')))
   const DEFS = new Set(['src/styles/themes.css', 'src/original-theme.css', 'scripts/arco-palette.json'])
-  const MEDIA = new Set(['src/components/video-compare.css', 'src/workspace-audit.css'])
   const hslOf = (h) => {
     const r = parseInt(h.slice(1, 3), 16) / 255, g = parseInt(h.slice(3, 5), 16) / 255, b = parseInt(h.slice(5, 7), 16) / 255
     const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2
@@ -434,7 +402,6 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
                  'src/components/ui/ui.css'].filter(f => !DEFS.has(f))
   for (const file of files) {
     const css = readSource(file)
-    const media = MEDIA.has(file)
     const hexes = [...css.matchAll(/#([0-9a-fA-F]{6})\b/g)].map(m => `#${m[1].toLowerCase()}`)
     const rgbs = [...css.matchAll(/rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/g)].map(m => {
       const [r, g, b] = [m[1], m[2], m[3]].map(Number)
@@ -444,7 +411,6 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
       if (isGray(h) || palette.has(h)) return false
       const [, S, L] = hslOf(h)
       if (S < 0.22 || L < 0.04 || L > 0.97) return false
-      if (media && L < 0.16) return false
       return true
     })
     assert.deepEqual([...new Set(offenders)], [], `${file} keeps chroma on the Arco palette: ${[...new Set(offenders)].join(', ')}`)
@@ -510,23 +476,23 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
   assert.ok(/--success:\s*#55c98a/.test(root), 'green keeps the pre-branch success hue')
 }
 
-// ---- Light theme: detached media windows stay dark (D7) ----
+// ---- Detached media windows follow the theme (2026-11-30: no D7) ----
 {
   const themes = readSource('src/styles/themes.css')
   const lightStart = themes.indexOf('html[data-theme="light"]')
-  const mediaWindow = themes.slice(lightStart).match(/html\[data-theme="light"\][^{]*\.preview-popout-document[^{]*\{([^}]*)\}/)
-  assert.ok(mediaWindow, 'light theme pins the detached media window surfaces')
-  const mediaBg = mediaWindow[1].match(/--bg:\s*([^;]+);/)?.[1]?.trim()
-  assert.ok(mediaBg && /^#[0-6]/i.test(mediaBg), `the detached media window keeps a dark ground in the light theme, got ${mediaBg}`)
-  const mediaText = mediaWindow[1].match(/--text:\s*([^;]+);/)?.[1]?.trim()
-  assert.ok(mediaText && /^#[c-f]/i.test(mediaText), `the detached media window keeps light ink in the light theme, got ${mediaText}`)
+  assert.ok(!/preview-popout-document/.test(themes.slice(lightStart)), 'the light theme does not pin a detached media palette')
+  const shellTheme = readSource('electron/nativeShellTheme.ts')
+  assert.ok(!/PREVIEW_MONITOR_SHELL/.test(shellTheme), 'there is no dark media shell any more')
+  assert.ok(!/previewMonitor/.test(shellTheme), 'the native shell has no media-window branch')
+  const main = readSource('electron/main.ts')
+  assert.ok(!/PREVIEW_MONITOR_SHELL/.test(main), 'no window is created with the dark media shell')
 }
 
-// ---- Media popouts are marked so D7 applies (renderer) ----
+// ---- Media popouts carry the theme id (renderer) ----
 {
   const app = readSource('src/App.tsx')
   const videoPopout = app.slice(app.indexOf("'davai-video-preview'"), app.indexOf("'davai-video-preview'") + 1200)
-  assert.ok(videoPopout.includes('preview-popout-document'), 'the video preview popout marks its document (media surfaces stay dark)')
+  assert.ok(videoPopout.includes('preview-popout-document'), 'the video preview popout marks its document')
   assert.ok(app.includes('dataset.theme'), 'the popouts still carry the theme id (theme sync)')
 }
 
@@ -534,9 +500,9 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
 {
   const main = readSource('electron/main.ts')
   const didCreate = main.slice(main.indexOf("on('did-create-window'"), main.indexOf("on('did-create-window'") + 800)
-  assert.ok(didCreate.includes('frameName'), 'did-create-window decides the shell from the frame name')
-  assert.ok(/shellFor\([^)]*,\s*(isMediaWindow|isPreviewMonitor)\)/.test(didCreate), 'did-create-window tells the media windows apart')
-  assert.ok(main.includes("'davai-video-preview'"), 'the video preview popout is a media window')
+  assert.ok(!didCreate.includes('frameName'), 'did-create-window does not branch on the frame name — every popout takes the theme')
+  assert.ok(/shellFor\(settings\.theme\)/.test(didCreate), 'did-create-window applies the themed shell to every popout')
+  assert.ok(readSource('src/App.tsx').includes("'davai-video-preview'"), 'the video preview popout is opened from the renderer')
 
   const studioWindow = main.slice(main.indexOf('function createWindow()'), main.indexOf('function createWindow()') + 900)
   assert.ok(!/backgroundColor:\s*'#0c100e'/.test(studioWindow), 'the studio window is created with the themed background (no green flash)')
@@ -647,8 +613,6 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
     const re = new RegExp(`html\\[data-theme="${id}"\\][^{]*\\{`, 'g')
     let match
     while ((match = re.exec(themes))) {
-      const selector = themes.slice(match.index, themes.indexOf('{', match.index))
-      if (selector.includes('preview-popout-document')) continue // the detached media windows are their own palette
       for (const [k, v] of declarations(blockBody(themes, match.index))) tokens.set(k, v)
     }
     return tokens
@@ -813,14 +777,14 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
   assert.ok(/--scratch-panel:\s*var\(--scratch-glass/.test(scratchpad), 'the scratchpad panel uses the theme-derived glass token')
   assert.ok(/\.h3-prompt-editor > textarea\s*\{[^}]*background:\s*var\(--scratch-field/.test(scratchpad), 'the scratchpad writing field uses the theme-derived field token')
   assert.ok(/\.scratchpad-status\s*\{[^}]*background:\s*var\(--scratch-chip/.test(scratchpad), 'the scratchpad status chip uses the theme-derived chip token')
-  const lightGlass = resolve(palette.light, '--scratch-glass')
-  assert.ok(lightGlass, 'light: --scratch-glass is defined')
+  const lightGlassRaw = palette.light.get('--scratch-glass') || ''
+  assert.ok(/var\(--surface\)/.test(lightGlassRaw), `light: the scratchpad glass is derived from the theme surface (${lightGlassRaw})`)
   const lightText = resolve(palette.light, '--text')
-  const glassRatio = contrast(lightText, lightGlass)
-  assert.ok(glassRatio >= 4.5, `light: the scratchpad glass panel (${lightGlass}) carries the page text (${lightText}) — ${glassRatio.toFixed(2)}:1`)
+  const lightSurface = resolve(palette.light, '--surface')
+  const glassRatio = contrast(lightText, lightSurface)
+  assert.ok(glassRatio >= 4.5, `light: the scratchpad glass panel carries the page text (${lightText}) on the paper (${lightSurface}) — ${glassRatio.toFixed(2)}:1`)
 
-  // The live monitor is a media surface (D7): it stays dark in every theme,
-  // so its own ink and accent have to be the dark-surface ones.
+  // The live monitor follows the theme like every other surface (no D7).
   const cont = readSource('src/components/continue-workspace.css')
   assert.ok(/\.continue-live-monitor\{[^}]*color:\s*var\(--preview-ink/.test(cont), 'the live monitor uses the dark-surface ink')
   assert.ok(/\.continue-monitor-empty\{[^}]*color:\s*var\(--preview-ink/.test(cont), 'the live monitor empty state uses the dark-surface ink')

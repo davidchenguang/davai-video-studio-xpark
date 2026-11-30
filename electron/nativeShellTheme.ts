@@ -14,14 +14,7 @@ export const NATIVE_SHELL: Record<ShellTheme, NativeShell> = {
   light: { backgroundColor: '#f2f3f5', titleBarOverlay: { color: '#ffffff', symbolColor: '#4e5969', height: 48 } },
 }
 
-/** The preview monitor is a color-judging surface (D7): dark chrome in every theme. */
-export const PREVIEW_MONITOR_SHELL: NativeShell = {
-  backgroundColor: '#07100b',
-  titleBarOverlay: { color: '#07100b', symbolColor: '#cfd8dc', height: 48 },
-}
-
-export function shellFor(theme: unknown, previewMonitor = false): NativeShell {
-  if (previewMonitor) return PREVIEW_MONITOR_SHELL
+export function shellFor(theme: unknown): NativeShell {
   const key: ShellTheme = theme === 'blue' || theme === 'comfy' || theme === 'light' ? theme : 'green'
   return NATIVE_SHELL[key]
 }

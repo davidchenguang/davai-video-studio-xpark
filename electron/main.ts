@@ -5,7 +5,7 @@ import { writeAtomicFile } from './atomicFile.js'
 import { cancelComfyPrompt } from './comfyCancellation.js'
 import { deleteMedia } from './mediaDeletion.js'
 import { readGpuTelemetry } from './gpuTelemetry.js'
-import { PREVIEW_MONITOR_SHELL, shellFor, type NativeShell } from './nativeShellTheme.js'
+import { shellFor, type NativeShell } from './nativeShellTheme.js'
 import { restoreLegacyLocalStorage } from './legacyBrowserStorage.js'
 import { buildPromptCompletionRequest } from './promptCompletion.js'
 import { lmStudioEndpoint, parseLmStudioModels } from './lmStudioApi.js'
@@ -1085,22 +1085,18 @@ const themedWindows = new Set<BrowserWindow>()
 
 /** Windows that show media only. They are color-judging surfaces (D7): their
  *  native chrome stays dark in every theme. */
-const MEDIA_WINDOW_FRAMES = new Set(['davai-video-studio-preview', 'davai-continuation', 'davai-video-preview'])
-
 function applyShellToWindow(window: BrowserWindow, shell: NativeShell) {
   if (window.isDestroyed()) return
   try { window.setBackgroundColor(shell.backgroundColor) } catch { /* pre-usage windows may reject late color changes */ }
   try { window.setTitleBarOverlay(shell.titleBarOverlay) } catch { /* overlay needs hidden title bar support */ }
 }
 
-async function themeWindowShell(window: BrowserWindow, previewMonitor = false) {
+async function themeWindowShell(window: BrowserWindow) {
   const settings = await loadSettings()
-  const shell = previewMonitor ? PREVIEW_MONITOR_SHELL : shellFor(settings.theme)
+  const shell = shellFor(settings.theme)
   applyShellToWindow(window, shell)
-  if (!previewMonitor) {
-    themedWindows.add(window)
-    window.once('closed', () => themedWindows.delete(window))
-  }
+  themedWindows.add(window)
+  window.once('closed', () => themedWindows.delete(window))
   nativeTheme.themeSource = settings.theme === 'light' ? 'light' : 'dark'
 }
 
@@ -1149,8 +1145,7 @@ async function createWindow() {
   window.webContents.setWindowOpenHandler(({ url, frameName }) => {
     if (url !== 'about:blank') return { action: 'deny' }
     const isPreviewMonitor = frameName === 'davai-video-studio-preview' || frameName === 'davai-continuation'
-    const isMediaWindow = isPreviewMonitor || MEDIA_WINDOW_FRAMES.has(frameName)
-    const popoutShell = isMediaWindow ? PREVIEW_MONITOR_SHELL : shellFor(cachedShellTheme)
+    const popoutShell = shellFor(cachedShellTheme)
     return {
       action: 'allow',
       overrideBrowserWindowOptions: {
@@ -1162,8 +1157,8 @@ async function createWindow() {
         minHeight: isPreviewMonitor ? 420 : 560,
         resizable: true,
         movable: true,
-        // The chrome matches the theme from the first frame; the media windows
-        // stay dark in every theme (D7).
+        // The chrome matches the theme from the first frame — media windows
+        // included (no dark-studio carve-out).
         backgroundColor: popoutShell.backgroundColor,
         titleBarStyle: 'hidden',
         titleBarOverlay: { ...popoutShell.titleBarOverlay },
@@ -1175,12 +1170,10 @@ async function createWindow() {
       },
     }
   })
-  window.webContents.on('did-create-window', (child, details) => {
+  window.webContents.on('did-create-window', (child) => {
     child.setMenuBarVisibility(false)
-    // Popout chrome follows the theme at creation; the media windows (preview
-    // popout and preview monitor) stay dark (D7).
-    const isMediaWindow = MEDIA_WINDOW_FRAMES.has(details.frameName)
-    void loadSettings().then((settings) => applyShellToWindow(child, shellFor(settings.theme, isMediaWindow))).catch(() => undefined)
+    // Popout chrome follows the theme at creation — media windows included.
+    void loadSettings().then((settings) => applyShellToWindow(child, shellFor(settings.theme))).catch(() => undefined)
   })
   const devUrl = process.env.VITE_DEV_SERVER_URL
   if (devUrl) void window.loadURL(devUrl)
