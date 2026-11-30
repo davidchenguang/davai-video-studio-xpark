@@ -385,6 +385,36 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
     const badRadius = [...css.matchAll(/border-radius:\s*([^;{}]+)/g)]
       .flatMap(m => (m[1].match(/[0-9.]+px/g) || []).filter(v => !['0px', '2px', '4px', '999px'].includes(v)))
     assert.deepEqual(badRadius, [], `${file} keeps radii on the Arco stops 0/2/4/999: ${badRadius.join(', ')}`)
+    // Controls (button/input/select/textarea, Arco btn/input/select/menu-item/
+    // tag are all radius-small) must sit at 2px — 4px is reserved for tiles and
+    // option cards. The tile whitelist is the sanctioned multi-line/media
+    // container family; anything new that wants 4px has to be a tile, not a
+    // control, and joins the list here with a reason.
+    const TILE_WHITELIST = [
+      '.continue-mode button', '.continue-method button', // choice cards (icon + label + note)
+      '.scratchpad-tool-grid button', '.scratchpad-destinations button', // tool/target tiles
+      '.character-project-list > div > button', '.character-project-list img', // project rows + thumbs
+      '.create-presets button', // preset option tiles
+      '.movie-media-list > button', // media rows (thumb + meta, drag handles)
+      '.movie-clip-timeline button', // clip cards on the timeline
+      '.bible-library-strip button', // strip tabs with thumbnails
+      '.character-reference-mosaic button', // 85px drop tiles
+      '.creative-tools-bar button', // column icon+label tool tiles
+    ]
+    const ctrlSel = /(^|[,\s>~+])\.?[a-zA-Z][^,{]*\b(button|select|input|textarea)\b/
+    for (const m of css.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+      const sel = m[1], body = m[2]
+      if (!/border-radius:\s*4px/.test(body)) continue
+      if (TILE_WHITELIST.some(sig => sel.includes(sig))) continue
+      if (ctrlSel.test(sel)) {
+        assert.fail(`${file}: control rule must use radius 2px (Arco radius-small), 4px is the tile scale: ${sel.trim().slice(0, 90)}`)
+      }
+      // chips/badges/kbd ride the Arco Tag idiom (radius-small); only image
+      // thumbnails keep the 4px tile scale.
+      if (/\b(span|kbd|chip|tag|badge)\b/.test(sel) && !/img/.test(sel)) {
+        assert.fail(`${file}: chip/badge/kbd family rides the Arco tag radius 2px: ${sel.trim().slice(0, 90)}`)
+      }
+    }
   }
 }
 

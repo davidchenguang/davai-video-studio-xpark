@@ -88,7 +88,7 @@
 .character-workspace-v2 .character-canvas-context-heading { margin-bottom: 7px; }
 .character-workspace-v2 .character-canvas-context-heading small { margin-left: auto; color: var(--muted); font-size: 12px; }
 .character-workspace-v2 .character-readiness-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; }
-.character-workspace-v2 .character-readiness-list button { display: flex; justify-content: space-between; gap: 8px; min-width: 0; padding: 5px 7px; border: 1px solid transparent; border-radius: 4px; background: var(--surface-3); color: var(--muted); text-align: left; cursor: pointer; font-size: 12px; }
+.character-workspace-v2 .character-readiness-list button { display: flex; justify-content: space-between; gap: 8px; min-width: 0; padding: 5px 7px; border: 1px solid transparent; border-radius: 2px; background: var(--surface-3); color: var(--muted); text-align: left; cursor: pointer; font-size: 12px; }
 .character-workspace-v2 .character-readiness-list button:hover { border-color: var(--accent); }
 .character-workspace-v2 .character-readiness-list strong { overflow: hidden; color: var(--text); text-overflow: ellipsis; white-space: nowrap; }
 .character-workspace-v2 .character-readiness-list strong.ready { color: var(--accent); }
@@ -112,7 +112,7 @@
 .character-workspace-v2 .character-library-assets > label:focus-within { border-color: var(--accent); }
 .character-workspace-v2 .character-library-assets > label > img,
 .character-workspace-v2 .character-attached-asset > img { display: block; width: 48px; height: 52px; max-width: 48px; max-height: 52px; border-radius: 4px; object-fit: cover; }
-.character-workspace-v2 .character-library-assets > label > span:nth-child(2) { display: grid; width: 48px; height: 52px; place-items: center; border-radius: 4px; background: var(--surface-3); color: var(--accent); }
+.character-workspace-v2 .character-library-assets > label > span:nth-child(2) { display: grid; width: 48px; height: 52px; place-items: center; border-radius: 2px; background: var(--surface-3); color: var(--accent); }
 .character-workspace-v2 .character-library-assets > label > span:last-child,
 .character-workspace-v2 .character-attached-asset > span { display: grid; min-width: 0; gap: 3px; }
 .character-workspace-v2 .character-library-assets strong,
@@ -137,7 +137,7 @@
 .character-workspace-v2 .character-reference-list > header span { display: grid; min-width: 0; gap: 2px; }
 .character-workspace-v2 .character-reference-list > header strong { font-size: 12px; }
 .character-workspace-v2 .character-reference-list > header small { color: var(--muted); font-size: 12px; }
-.character-workspace-v2 .character-reference-list > header button { display: flex; align-items: center; flex: none; gap: 4px; padding: 5px 7px; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--surface-2); color: var(--text); font-size: 12px; cursor: pointer; }
+.character-workspace-v2 .character-reference-list > header button { display: flex; align-items: center; flex: none; gap: 4px; padding: 5px 7px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--surface-2); color: var(--text); font-size: 12px; cursor: pointer; }
 .character-workspace-v2 .character-reference-list > header button:hover { border-color: var(--accent); }
 .character-workspace-v2 .character-reference-list-items { display: grid; gap: 5px; max-height: 265px; overflow-y: auto; }
 .character-workspace-v2 .character-reference-list-items article { display: grid; grid-template-columns: minmax(0, 1fr) 30px; min-width: 0; border: 1px solid var(--line); border-radius: 4px; background: var(--surface-2); }

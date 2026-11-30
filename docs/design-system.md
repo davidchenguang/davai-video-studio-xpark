@@ -189,9 +189,17 @@ surface-2、`--oy-accent-hover` = accent-hover 必须在这里也成立，只在
 对应 Arco light-3 惯法）而非灰替换；secondary 悬停 = 中性 fill-3，不着色。顶栏控件 32 高
 `align-self: center`，不被 58px 顶栏 stretch 成 48px。
 
-**登记待办**：全仓仍有约 140 条控件规则圆角 4px（本轮已修：按钮基元三层、studio 壳全局 input/
-select、scratchpad 全页、顶栏 find/compare）；其余文件（movie/character/mobile 等）待逐条按
-「控件 2 / 面板 0|4」分类清剿。
+**控件/磁贴圆角二分法（2026-11-30 全量清剿，148+30 处）**：Arco 编译产物里 btn/input/
+select/menu-item/tag **全部是 radius-small(2px)**；4px 只属于面板刻度。因此——
+
+- **控件（button/input/select/textarea 及一切动作按钮、分段、页签、菜单行）一律 2px**；
+  chip/badge/kbd 一律 2px（Arco Tag = radius-small，§5 徽标注释一致）。
+- **4px 磁贴白名单**（多行内容卡/媒体行/选项卡，改动需守卫同步）：continue-mode/method
+  选项卡、草稿本工具栅格与目标卡、角色项目行与缩略图、create-presets、媒体列表行、
+  时间线剪辑卡、圣经条、参考图马赛克、创作工具条。img 缩略图保持 4px。
+- 守卫逐声明执行二分法；侧栏 nav-button（菜单项惯法）也归 2px。
+- 同轮归档：四处 29px 控件高度（影片传输/书签动作/媒体面板头/检查器输入）→ 28px
+  （29 是钻「亚 30 微元素豁免区」的空子，控件不适用该豁免）。
 
 ---
 

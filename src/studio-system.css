@@ -100,7 +100,7 @@
 .studio-shell-active .page-heading .eyebrow { display: none; }
 .studio-shell-active .page-heading h1 { font-weight: 600; }
 .studio-shell-active .page-heading > div > p:last-child { max-width: 750px; margin-top: 3px; color: var(--muted); font-size: 12px; line-height: 1.5715; }
-.studio-shell-active .heading-state span { min-height: 28px; padding: 4px 9px; border-color: var(--line); border-radius: 4px; background: var(--surface-2); font-size: 12px; }
+.studio-shell-active .heading-state span { min-height: 28px; padding: 4px 9px; border-color: var(--line); border-radius: 2px; background: var(--surface-2); font-size: 12px; }
 .studio-shell-active :is(.composer-panel, .preview-panel, .zimage-composer, .zimage-preview-panel, .ace-composer, .ace-preview-panel, .settings-section, .library-card, .job-list, .library-toolbar, .reference-prep-panel, .character-studio-grid, .movie-stage, .movie-editor-workspace, .clip-master-picker) {
   border-color: var(--line);
   border-radius: 0px;
