@@ -52,6 +52,57 @@ console.log('PASS: theme domain (themes, labels, normalize, apply, mirror)')
 // ---- Renderer application points (structural assertions) ----
 const readSource = (path) => fs.readFileSync(path, 'utf8')
 
+// ---- Rule-subject helpers + the registered control families (2026-11-30 round-2 audit) ----
+// The old detector matched "button" anywhere in a selector, so a rule only
+// counted as a control when the keyword happened to end a class name — every
+// `.foo button` rule slipped through. These look at the rule's subject.
+const controlSubject = (sel) => {
+  const s = sel.replace(/::?[a-z-]+(\([^)]*\))?/g, ' ').replace(/\[[^\]]*\]/g, ' ')
+  const parts = s.split(/[\s>+~]+/).filter(Boolean)
+  if (!parts.length) return null
+  const bits = parts[parts.length - 1].split('.')
+  const tag = bits[0].toLowerCase()
+  if (['button', 'input', 'select', 'textarea'].includes(tag)) return tag
+  const last = (bits[bits.length - 1] || '').toLowerCase()
+  if (bits.length >= 2 && /(?:^|[-_])(button|input|select|textarea)$/.test(last)) return last
+  return null
+}
+// Native form widgets keep the browser's geometry (Arco checkbox is 14×14).
+const nativeWidget = (sel) => /\[type\s*=\s*['"]?(checkbox|radio|range)/i.test(sel)
+// The tile family: content-driven cards and rows (height comes from content,
+// radius is the 4px tile scale). Every entry carries its reason.
+const TILE_WHITELIST = [
+  '.continue-mode button', '.continue-method button', // choice cards (icon + label + note)
+  '.scratchpad-tool-grid button', '.scratchpad-destinations button', // tool/target tiles
+  '.character-project-list > div > button', '.character-project-list img', // project rows + thumbs
+  '.create-presets button', // preset option tiles
+  '.movie-media-list > button', // media rows (thumb + meta, drag handles)
+  '.movie-clip-timeline button', // clip cards on the timeline
+  '.bible-library-strip button', // strip tabs with thumbnails
+  '.character-reference-mosaic button', // 85px drop tiles
+  '.character-primary-preview > button', // empty-state drop target (fills the media tile)
+  '.creative-tools-bar button', // column icon+label tool tiles
+  '.music3-preset-grid button', // preset cards (icon + title + note)
+  '.video-prompt-command-results > button', '.video-preview-history > button', // history rows
+  '.video-result-history > button', // result rows (thumb + meta)
+]
+// The row tier (40px): Arco's vertical menu item (padding 0 12px / line-height
+// 40px) — the sidebar rows, the tab rows and the option rows inside menus.
+const ROW_WHITELIST = [
+  '.nav-button', // sidebar menu row
+  '.ui-tabs-list', '.ui-tabs-trigger', // tab row
+  '.workspace-section-tabs button', // workspace section tabs
+  '.create-options-menu-panel .mode-tabs button', '.scene-tools-menu-panel button', // option rows in menus
+  '.movie-steps button', // stepper rows
+]
+// The micro family (below 24px): timeline markers, sliders, hidden inputs.
+const MICRO_WHITELIST = [
+  '.bookmark-timeline > button', '.clip-actions button', // timeline markers
+  '.video-step-control input', // range slider
+  '.shot-reference-actions span button', // inline shot action
+  '.mobile-reference-add input', '.mobile-file-picker input', // hidden file inputs
+]
+
 {
   const main = readSource('src/main.tsx')
   const themesImport = main.indexOf("import './styles/themes.css'")
@@ -249,8 +300,8 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
   assert.ok(/--scrim:\s*rgb\(0 0 0 \/ 78%\)/.test(rootBody), ':root pins the night scrim the dark themes render today')
   assert.ok(/--dialog-shadow:\s*0 28px 90px rgb\(0 0 0 \/ 70%\)/.test(rootBody), ':root pins the night dialog shadow the dark themes render today')
   const ui = readSource('src/components/ui/ui.css')
-  assert.ok(/\.ui-dialog-overlay\{[^}]*background:var\(--scrim/.test(ui), 'the dialog overlay uses the scrim vocabulary')
-  assert.ok(/\.ui-dialog-content\{[^}]*box-shadow:var\(--dialog-shadow/.test(ui), 'the dialog shadow uses the dialog-shadow vocabulary')
+  assert.ok(/\.ui-dialog-overlay\{[^}]*background:\s*var\(--scrim/.test(ui), 'the dialog overlay uses the scrim vocabulary')
+  assert.ok(/\.ui-dialog-content\{[^}]*box-shadow:\s*var\(--dialog-shadow/.test(ui), 'the dialog shadow uses the dialog-shadow vocabulary')
   assert.ok(/html\[data-theme="light"\][^{]*::selection\s*\{/.test(themes), 'the light theme styles the selection highlight')
   assert.ok(/html\[data-theme="light"\] ::selection\s*\{[^}]*background:\s*rgb\(22 93 255/.test(themes), 'the light selection follows arcoblue')
   // The native shell and the mobile chrome follow the desk.
@@ -380,6 +431,17 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
     const badFont = [...css.matchAll(/font-size:\s*(?:[0-9]|1[013579]|2[1357]|3\d)px/g),
                      ...css.matchAll(/font:\s*(?!\s*(?:inherit|normal)[^a-z])[^;{}]*?(?:\s|:)([0-9]|1[013579]|2[1357]|3\d)px/g).filter(m => m[0].includes('px'))]
     assert.deepEqual(badFont.map(m => m[0]), [], `${file} keeps type on the Arco ladder 12/14/16/20/24/28: ${badFont.map(m => m[0]).join(', ')}`)
+    // The `font:` shorthand carries a weight too — Arco's compiled bundle
+    // only uses 400/500/600, so a shorthand may not smuggle in 700.
+    const badShorthand = [...css.matchAll(/(?<![\w-])font\s*:\s*([^;{}]+)/g)]
+      .map(m => m[1].trim())
+      .filter(v => !/^(?:inherit|normal|initial|unset)$/i.test(v))
+      .filter(v => {
+        const w = v.match(/(?:^|\s)(\d{3})(?:\s|$)/)
+        if (w) return !['400', '500', '600'].includes(w[1])
+        return /\b(?:bold|bolder)\b/i.test(v)
+      })
+    assert.deepEqual(badShorthand, [], `${file} keeps the shorthand weight on 400/500/600 (Arco has no 700): ${badShorthand.join(', ')}`)
     // Arco's compiled components use only none(0)/small(2)/medium(4) (+circle
     // / pill 999): the large 8px stop exists in the scale but zero components
     // use it, and .arco-card itself is border-radius-none. Every px token
@@ -393,27 +455,40 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
     // option cards. The tile whitelist is the sanctioned multi-line/media
     // container family; anything new that wants 4px has to be a tile, not a
     // control, and joins the list here with a reason.
-    const TILE_WHITELIST = [
-      '.continue-mode button', '.continue-method button', // choice cards (icon + label + note)
-      '.scratchpad-tool-grid button', '.scratchpad-destinations button', // tool/target tiles
-      '.character-project-list > div > button', '.character-project-list img', // project rows + thumbs
-      '.create-presets button', // preset option tiles
-      '.movie-media-list > button', // media rows (thumb + meta, drag handles)
-      '.movie-clip-timeline button', // clip cards on the timeline
-      '.bible-library-strip button', // strip tabs with thumbnails
-      '.character-reference-mosaic button', // 85px drop tiles
-      '.creative-tools-bar button', // column icon+label tool tiles
-    ]
-    const ctrlSel = /(^|[,\s>~+])\.?[a-zA-Z][^,{]*\b(button|select|input|textarea)\b/
+    // Two-way radius law. Arco's Button/Input/Select/MenuItem/Tag are all
+    // radius-small (2px); 4px is the tile scale and 0px is never a control.
+    // The old rule only policed 4px, so every 0px control passed — the
+    // structural blind spot the round-2 audit found.
+    for (const m of css.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+      const sel = m[1], body = m[2]
+      const radii = [...body.matchAll(/border-radius:\s*([^;{}]+)/g)].map(x => x[1].trim())
+      if (!radii.length) continue
+      const subject = controlSubject(sel)
+      if (!subject || nativeWidget(sel)) continue
+      const tile = TILE_WHITELIST.some(sig => sel.includes(sig))
+      for (const r of radii) {
+        const values = (r.match(/[0-9.]+(?:px|%)?/g) || []).map(v => (v === '0' ? '0px' : v))
+        if (!values.length) continue
+        // A mixed shorthand encodes an attached-edge shape (a tab sitting on
+        // a panel border): it may square one side but still rides the scale.
+        if (values.length > 1) {
+          if (values.some(v => !['0px', '2px', '4px'].includes(v))) {
+            assert.fail(`${file}: the control radius shorthand must ride the 0/2/4 scale: ${sel.trim().slice(0, 90)} -> ${r}`)
+          }
+          continue
+        }
+        const allowed = tile ? ['2px', '4px'] : ['2px']
+        if (!allowed.includes(values[0])) {
+          assert.fail(`${file}: control rule must use radius 2px (Arco radius-small); 4px belongs to the tile scale and 0px is never a control: ${sel.trim().slice(0, 90)} -> ${r}`)
+        }
+      }
+    }
+    // chips/badges/kbd ride the Arco Tag idiom (radius-small); only image
+    // thumbnails keep the 4px tile scale.
     for (const m of css.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
       const sel = m[1], body = m[2]
       if (!/border-radius:\s*4px/.test(body)) continue
       if (TILE_WHITELIST.some(sig => sel.includes(sig))) continue
-      if (ctrlSel.test(sel)) {
-        assert.fail(`${file}: control rule must use radius 2px (Arco radius-small), 4px is the tile scale: ${sel.trim().slice(0, 90)}`)
-      }
-      // chips/badges/kbd ride the Arco Tag idiom (radius-small); only image
-      // thumbnails keep the 4px tile scale.
       if (/\b(span|kbd|chip|tag|badge)\b/.test(sel) && !/img/.test(sel)) {
         assert.fail(`${file}: chip/badge/kbd family rides the Arco tag radius 2px: ${sel.trim().slice(0, 90)}`)
       }
@@ -529,36 +604,51 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
 // Theme definition layers own their literals.
 {
   const palette = new Set(JSON.parse(fs.readFileSync('scripts/arco-palette.json', 'utf8')))
+  const neutrals = new Set(JSON.parse(fs.readFileSync('scripts/arco-neutral.json', 'utf8')))
+  // Every literal must resolve to an official Arco stop or to the registered
+  // neutral ladder (scripts/arco-neutral.json). The old rule let anything
+  // within a 32-point grey band through, so ~80 tinted neutrals never
+  // resolved to a stop — the "resolves to an official stop" claim was false.
+  const stops = new Set([...palette, ...neutrals])
   // No file is exempt — the theme definition layers (themes.css, original-theme.css)
   // joined the sweep in the same pass that quantized the green/comfy themes onto
   // the Arco scale; scripts/arco-palette.json is the palette itself, not CSS.
-  const hslOf = (h) => {
-    const r = parseInt(h.slice(1, 3), 16) / 255, g = parseInt(h.slice(3, 5), 16) / 255, b = parseInt(h.slice(5, 7), 16) / 255
-    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2
-    const s = mx === mn ? 0 : (mx - mn) / (1 - Math.abs(2 * l - 1))
-    let hd = 0
-    if (mx !== mn) { hd = mx === r ? 60 * (((g - b) / (mx - mn)) % 6) : mx === g ? 60 * ((b - r) / (mx - mn) + 2) : 60 * ((r - g) / (mx - mn) + 4); if (hd < 0) hd += 360 }
-    return [hd, s, l]
-  }
-  const isGray = (h) => { const [r, g, b] = [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; return Math.max(r, g, b) - Math.min(r, g, b) < 32 }
   const files = [...fs.readdirSync('src').filter(f => f.endsWith('.css')).map(f => `src/${f}`),
                  ...fs.readdirSync('src/styles').filter(f => f.endsWith('.css')).map(f => `src/styles/${f}`),
                  ...fs.readdirSync('src/components').filter(f => f.endsWith('.css')).map(f => `src/components/${f}`),
                  'src/components/ui/ui.css'].filter(f => f !== 'scripts/arco-palette.json')
   for (const file of files) {
     const css = readSource(file)
-    const hexes = [...css.matchAll(/#([0-9a-fA-F]{6})\b/g)].map(m => `#${m[1].toLowerCase()}`)
-    const rgbs = [...css.matchAll(/rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/g)].map(m => {
-      const [r, g, b] = [m[1], m[2], m[3]].map(Number)
-      return `#${[r, g, b].map(v => Math.round(v).toString(16).padStart(2, '0')).join('')}`
-    })
-    const offenders = [...hexes, ...rgbs].filter(h => {
-      if (isGray(h) || palette.has(h)) return false
-      const [, S, L] = hslOf(h)
-      if (S < 0.22 || L < 0.04 || L > 0.97) return false
-      return true
-    })
-    assert.deepEqual([...new Set(offenders)], [], `${file} keeps chroma on the Arco palette: ${[...new Set(offenders)].join(', ')}`)
+    // 3/4/6/8-digit hex and rgb()/rgba() in both the comma and the space
+    // syntax — the old sweep only saw 6-digit hex and three bare numbers, so
+    // 4/8-digit hex and named colors were invisible.
+    const literals = []
+    for (const m of css.matchAll(/#[0-9a-fA-F]{8}\b|#[0-9a-fA-F]{4}\b|#[0-9a-fA-F]{6}\b|rgba?\([^)]*\)/g)) {
+      const t = m[0]
+      let triple = null
+      if (t.startsWith('#')) {
+        const h = t.slice(1).toLowerCase()
+        const six = h.length === 8 ? h.slice(0, 6) : h.length === 4 ? h.slice(0, 3).split('').map(c => c + c).join('') : h
+        triple = `#${six}`
+      } else {
+        const nums = [...t.matchAll(/([\d.]+%?)/g)].map(x => x[1])
+        if (nums.length < 3) continue
+        const val = (n) => (n.endsWith('%') ? Math.round(parseFloat(n) * 255 / 100) : Math.round(parseFloat(n)))
+        triple = `#${[val(nums[0]), val(nums[1]), val(nums[2])].map(v => v.toString(16).padStart(2, '0')).join('')}`
+      }
+      if (!stops.has(triple)) literals.push(t)
+    }
+    assert.deepEqual([...new Set(literals)], [], `${file} resolves every color literal to an official Arco stop or the registered neutral ladder: ${[...new Set(literals)].join(', ')}`)
+    // Named color keywords never stand in for a token.
+    const NAMED = /(?:^|[\s,(])(white|black|red|green|blue|yellow|orange|purple|pink|gray|grey|cyan|magenta|brown|silver|gold|navy|teal|olive|maroon|aqua|fuchsia|coral|salmon|violet|indigo|turquoise|beige|ivory|lavender|plum|orchid|azure|crimson|tomato|chocolate|khaki)(?:[\s,)]|$)/
+    const named = []
+    for (const m of css.matchAll(/([^{};]+)\{([^{}]*)\}/g)) {
+      for (const d of m[2].matchAll(/(?<![\w-])([a-z-]+)\s*:\s*([^;{}]+)/g)) {
+        if (d[1].startsWith('--')) continue
+        if (NAMED.test(d[2])) named.push(`${d[1]}: ${d[2].trim()}`)
+      }
+    }
+    assert.deepEqual([...new Set(named)], [], `${file} uses no named color keyword: ${[...new Set(named)].join(', ')}`)
   }
 }
 
@@ -574,7 +664,9 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
   for (const file of cssFiles) {
     const css = readSource(file)
     assert.ok(!css.includes('theme-exempt'), `${file} carries no exemption marker`)
-    const dead = [...css.matchAll(/var\(--(danger|warning|success|accent|info-accent|check-tint|status-ok|status-err|chip-ink|accent-ink|success-ink)\s*,\s*[^)]+\)/g)].map(m => m[0])
+    const dead = [...css.matchAll(/var\(\s*--[a-z0-9-]+\s*,\s*[^)]*\)/g)]
+      .filter(m => /#[0-9a-fA-F]{3,8}\b|rgba?\(|:\s*(?:white|black)\b/i.test(m[0]))
+      .map(m => m[0])
     assert.deepEqual([...new Set(dead)], [], `${file} uses no literal fallback on the theme vocabulary: ${[...new Set(dead)].join(', ')}`)
   }
   const tokens = readSource('src/styles/tokens.css')
@@ -709,6 +801,34 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
     const css = readSource(file)
     const bad = [...css.matchAll(/(?:min-)?height:\s*3[01345789]px/g)] // control range 30-39: only 32/36 are on the ladder; sub-30 values are pixel-tuned micro-elements (timeline zone)
     assert.deepEqual(bad.map(m => m[0]), [], `${file} keeps control heights on the 4px ladder (24/28/32/36): ${bad.map(m => m[0]).join(', ')}`)
+    // Two-sided ladder. A control height must be an Arco button size
+    // (24/28/32/36), the row tier (40 — Arco's vertical menu item) or the
+    // declared mobile touch band (44). Sub-24 values belong to the micro
+    // family; tiles and text areas are content-driven and ride their own
+    // registered lists. Before this the sweep only looked at 30-39, so
+    // sub-30 and 40+ controls were invisible.
+    const CONTROL_LADDER = new Set([24, 28, 32, 36])
+    const ROW_HEIGHT = 40
+    const MOBILE_TOUCH = 44
+    for (const m of css.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+      const sel = m[1], body = m[2]
+      const subject = controlSubject(sel)
+      if (!subject) continue
+      if (nativeWidget(sel)) continue
+      if (subject === 'textarea' || subject.endsWith('textarea')) continue
+      if (TILE_WHITELIST.some(sig => sel.includes(sig))) continue
+      for (const h of body.matchAll(/(?<![-\w])(min-height|max-height|height)\s*:\s*(\d+)px/g)) {
+        const v = Number(h[2])
+        // The mobile band carries the row tier (40) next to the touch band
+        // (44): a phone menu row is a row, a phone action is a touch target.
+        const mobile = file.endsWith('movie-and-mobile.css') || /\.mobile/.test(sel)
+        if (CONTROL_LADDER.has(v)) continue
+        if (v === ROW_HEIGHT && (ROW_WHITELIST.some(sig => sel.includes(sig)) || mobile)) continue
+        if (v === MOBILE_TOUCH && mobile) continue
+        if (v < 24 && MICRO_WHITELIST.some(sig => sel.includes(sig))) continue
+        assert.fail(`${file}: control height ${v}px is off the ladder (24/28/32/36), the row tier (40) and the mobile band (44): ${sel.trim().slice(0, 90)}`)
+      }
+    }
   }
 }
 
@@ -1172,4 +1292,38 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
     /padding:\s*10px 14px 0/.test(rule),
     'the studio-shell generate bar insets its actions by the composer padding instead of clipping them',
   )
+}
+
+// ---- Effective layer, not just presence (2026-11-30 round-2 audit) ----
+// The old sweep proved that a registered shape exists somewhere; it never
+// proved which layer wins. These pins check the layer that actually paints.
+{
+  const files = [...fs.readdirSync('src').filter(f => f.endsWith('.css')).map(f => `src/${f}`),
+                 ...fs.readdirSync('src/styles').filter(f => f.endsWith('.css')).map(f => `src/styles/${f}`),
+                 ...fs.readdirSync('src/components').filter(f => f.endsWith('.css')).map(f => `src/components/${f}`),
+                 'src/components/ui/ui.css']
+  // ① The sidebar row is declared exactly once, in the layer that wins.
+  const nav = readSource('src/styles/navigation.css')
+  assert.ok(/\.app-shell \.sidebar \.nav-button \{[^}]*min-height: 40px !important/.test(nav), 'the sidebar row is Arco\'s vertical menu item (40px)')
+  assert.ok(/\.app-shell \.sidebar \.nav-button \{[^}]*border-radius: 2px !important/.test(nav), 'the sidebar row rides radius-small (2px)')
+  for (const file of files) {
+    if (file === 'src/styles/navigation.css') continue
+    const css = readSource(file)
+    const stray = [...css.matchAll(/[^{}]*nav-button[^{}]*\{([^}]*)\}/g)]
+      .filter(m => /(?:min-)?height\s*:/.test(m[1]))
+      .map(m => m[0].split('{')[0].trim().slice(0, 70))
+    assert.deepEqual(stray, [], `${file} declares no nav-button height of its own (navigation.css owns the sidebar row)`)
+  }
+  // ② The active tab is transparent: no layer may paint it.
+  for (const file of files) {
+    const css = readSource(file)
+    const painted = [...css.matchAll(/[^{}]*ui-tabs-trigger[^{}]*\{([^}]*)\}/g)]
+      .filter(m => /background(?:-color)?\s*:\s*(?!transparent|inherit|none)/.test(m[1]))
+      .map(m => m[0].split('{')[0].trim().slice(0, 70))
+    assert.deepEqual(painted, [], `${file} paints no background on the tab trigger (the active tab is transparent, Arco)`)
+  }
+  // ③ The winning layer pins the radius for the whole button family.
+  const orig = readSource('src/original-theme.css')
+  assert.ok(/\.app-shell \.secondary-button, \.app-shell \.danger-button, \.app-shell \.icon-button,[^}]*\{[^}]*border-radius:2px !important/.test(orig), 'the !important layer pins the secondary/danger/icon radius at 2px')
+  assert.ok(!/\.app-shell :is\(\.secondary-button, \.danger-button, \.primary-button\)[^}]*\{[^}]*border-radius:\s*0px/.test(orig), 'the winning layer has no 0px control radius left')
 }

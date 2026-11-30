@@ -85,7 +85,6 @@ html, body, .app-shell, .main-area, .app-shell.studio-shell-active,
   border-color:var(--accent) !important;
 }
 .video-asset-rail, .video-inspector { border-color:var(--line) !important; border-radius:var(--radius) !important; background:var(--surface) !important; }
-.app-shell .nav-button { min-height:42px !important; margin-block:2px !important; border-radius:0px !important; }
 .app-shell .nav-button:hover { background:var(--surface-2) !important; }
 .app-shell .nav-button.active, .app-shell .mode-tabs button.active,
 .minimax-workspace .mode-tabs button.active {
@@ -125,6 +124,12 @@ html, body, .app-shell, .main-area, .app-shell.studio-shell-active,
 }
 .ui-button-secondary, .ui-button-outline, .app-shell .secondary-button,
 .app-shell .icon-button { border-color:var(--line-strong) !important; background:var(--surface-2) !important; color:var(--text) !important; }
+/* The control radius is one shape everywhere (Arco radius-small). The class
+   families that had no radius in the winning layer used to fall back to the
+   0px pins in studio-polish.css / production-workspace.css; the radius is
+   pinned here so the effective layer is the only place that decides it. */
+.app-shell .secondary-button, .app-shell .danger-button, .app-shell .icon-button,
+.secondary-button, .danger-button, .icon-button { border-radius:2px !important; }
 .ui-input, .ui-textarea, .ui-select-trigger,
 .app-shell input:not([type='checkbox']):not([type='radio']):not([type='range']),
 .app-shell textarea, .app-shell select {
@@ -135,7 +140,7 @@ html, body, .app-shell, .main-area, .app-shell.studio-shell-active,
   border-color:var(--line) !important; background:var(--surface) !important; color:var(--text) !important;
 }
 .ui-tabs-trigger[data-state='active'] {
-  border-bottom-color:var(--accent) !important; background:var(--accent-soft) !important; color:var(--accent) !important;
+  border-bottom-color:var(--accent) !important; color:var(--accent) !important;
 }
 .ui-badge-primary { border-color: color-mix(in srgb, var(--accent) 45%, transparent) !important; background: var(--accent-soft) !important; color: var(--text) !important; } /* badge pill follows the theme accent (Arco-aligned) */
 .ui-switch[data-state='checked'], .ui-checkbox[data-state='checked'],

@@ -51,13 +51,21 @@ token 在 `src/styles/tokens.css` 里全部别名到主题词汇（`--oy-panel: 
 - **一个强调色。** `--accent` 是当前主题的主色，只用于"当前选中""可点击的主操作""焦点环"。不要在一屏里出现第二个同样响亮的颜色。
 - **状态色只用于状态。** 成功、警告、危险、成功提示不能拿来当装饰或分类色。
 - **深色主题不用纯黑代替近黑。** 层次靠 `--surface` 系列与 `--line` 建立，而不是把背景压到 `#000`。
-- **每个色相字面必须落 Arco 官方档位**（2026-11-30 起无豁免）。`scripts/arco-palette.json`
-  收录 Arco 编译产物全部档位；`test-theme.cjs` 逐文件扫描 CSS 字面量——不在档位上的色相
-  （含 rgba 的 rgb 部分）即测试失败。没有任何文件持有豁免身份：没有 `theme-exempt` 注释、
-  词汇 token 不允许字面回退（`var(--danger, #…)` 一律非法）。
-- **中性梯只有一套。** 三个暗主题共用 Arco 暗色 bg/gray 刻度（`#17171a / #232324 / #2a2a2b /
-  #2e2e30 / #484849`）与白阶墨水换算（text-1 90%、muted 75%、muted-2 70%）；亮主题用 Arco
-  亮色灰阶。色相只活在强调/动作/状态/身份层——四个主题 = 一套中性梯 + 四个强调族。
+- **每个颜色字面必须落档（2026-11-30 起无豁免）**。`scripts/arco-palette.json` 收录 Arco 编译
+  产物全部档位，`scripts/arco-neutral.json` 收录本产品登记的中性档；`test-theme.cjs` 逐文件
+  扫描 CSS 字面量——3/4/6/8 位 hex、`rgb()/rgba()`（逗号与空格两种写法）都必须解析到这两套
+  档位之一；声明值里的**命名色关键字**（`white`/`red`/`gray`/…）一律非法。没有任何文件持有
+  豁免身份：没有 `theme-exempt` 注释，词汇 token 不允许字面回退（`var(--danger, #…)`、
+  `var(--scrim, rgb(…))` 一律非法——回退永远走不通，删掉）。
+- **中性梯只有一套，且带 alpha。**（2026-11-30 第二轮裁决：选「归档中性梯 + alpha」，另一条
+  出路是登记成"主题色偏纱罩"声明类别）暗主题共用 Arco 暗色 bg/gray 刻度（`#17171a /
+  #232324 / #2a2a2b / #2e2e30 / #484849`）与白阶墨水换算（text-1 90%、muted 75%、muted-2
+  70%）；亮主题用 Arco 亮色灰阶。**登记的中性档**（`scripts/arco-neutral.json`）：
+  `#000000 #ffffff #17171a #232324 #2a2a2b #2e2e30 #484849 #e5e5e6 #c9c9ca #b9b9ba`。
+  **alpha 是自由维度**：半透明深底与纱罩一律写成「登记中性档 + alpha」（`rgb(0 0 0 / 78%)`、
+  `rgb(23 23 26 / 96%)`），不再允许带色偏的深底。旧守卫的 `isGray(<32)` 通道会放行
+  `rgb(12 14 17 / 88%)` 这类值——该通道已删除，81 处色偏深底全部归档到中性档，
+  "每个字面都 resolve 到一个档位"这句话现在是字面成立的。
 - **配对守 Arco 惯法，小字守 AA。** 暗色软底 = `rgba(color-6, 20%)` 填充 + 近白墨水（`--chip-ink`）；
   亮色软底 = level-1 实档（如 arcoblue-1 `#e8f3ff`）+ 同家族深档墨水（arcoblue-7）。配对在守卫里
   真实合成后校 AA ≥ 4.5:1——"档位上"不等于"读得清"（2026-11-30 用户实测纠正）。Arco 自身
@@ -138,13 +146,22 @@ token 在 `src/styles/tokens.css` 里全部别名到主题词汇（`--oy-panel: 
 ### 5.1 控件高度阶梯（对齐 Arco）
 
 Arco 编译产物实测的控件档位是 **24 / 28 / 32 / 36（4px 步进）**（`btn-size-mini..large`、
-select 同梯）。本产品采纳该阶梯并落三档（`src/styles/tokens.css`）：
+select 同梯）；**竖排菜单项是 40**（`.arco-menu-vertical .arco-menu-item` = `padding: 0 12px`
++ `line-height: 40px` + 圆角 2）。本产品的档位表：
+
+| 档 | 值 | 用途 | 依据 |
+| --- | --- | --- | --- |
+| 控件档 | 24 / 28 / 32 / 36 | 按钮、输入、选择器、分段 | Arco `btn-size-mini..large` |
+| 行档 | 40 | 侧栏菜单行、页签行、菜单面板内的选项行 | Arco 竖排菜单项 |
+| 磁贴档 | 内容驱动 | 多行内容卡、媒体行、选项卡、参考图马赛克 | Arco 无对应组件，高度由内容决定 |
+| 移动触摸带 | 44 | 手机端动作（移动端可同时承载行档 40） | 触控命中区 |
+| 微元素档 | < 24 | 时间线标记、范围滑块、原生 checkbox/radio | Arco checkbox 14×14 |
 
 | 变量 | 值 | 用途 |
 | --- | --- | --- |
 | `--oy-control-sm` | 28px | 小控件、紧凑工具条 |
 | `--oy-control` | 32px | 创作层默认（按钮/输入/选择器） |
-| `--oy-control-lg` | 36px | 制作/设置层、导航行 |
+| `--oy-control-lg` | 36px | 制作/设置层 |
 
 历史问题：legacy 层曾有九个相邻高度（30–39）与三套并行标准（production 38 / 创作 34 / 菜单 30），
 2026-11-27 全量重新量化到阶梯上（30–35→32，36–39→36），`test-theme.cjs` 用正则守卫钉住。
@@ -157,6 +174,19 @@ select 同梯）。本产品采纳该阶梯并落三档（`src/styles/tokens.css
 全部回归主题面板，`f47ba3b`）、Arco card 0 圆角全量落地（`3416f10`）。Arco 无对应组件的区域
 （时间线/素材网格等）沿用自定语言，但字面仍全部落在 Arco 档位上——区域自定 ≠ 文件豁免。
 
+**双向执法（2026-11-30 第二轮对抗审计 P1-B / P1-E）**：旧守卫的正则只扫 30–39px，
+**亚 30 全盲、40+ 全盲**，于是 22–29px 的控件（~26 处）与 40–52px 的 CTA/分段带
+（~26 处）长期无人看守。现在：
+
+- 控件高度必须落在 {24, 28, 32, 36} ∪ {40 行档} ∪ {44 移动带} ∪ 已登记的微元素族；
+  **控件不适用任何豁免区**（旧文档的「30px 以下是微元素豁免区」只对微元素成立）。
+- `max-height` 与 `height` 同等对待（只钉 `min-height` 是漏的）。
+- textarea 是**内容档**（高度由内容决定），磁贴族走内容驱动档——两者都要求在登记册里写明。
+- 原生 checkbox/radio/range 保留浏览器几何（Arco checkbox 14×14），但 CSS 里必须写成
+  `input[type=checkbox]`，不得用泛型 `input` 选择器蒙混过关（本轮已把 7 处泛型选择器改写、
+  6 个无引用的死类族整族删除）。
+- 侧栏导航行归**行档 40**，不是 `--oy-control-lg` 36——见 §5.2 的级联裁决 A1。
+
 ### 5.2 基元组件规格（对齐 Arco 编译产物，2026-11-30）
 
 从 Arco 编译产物（`@arco-design/web-react` dist CSS）逐条提取的组件几何。`src/components/ui/ui.css`
@@ -168,7 +198,7 @@ select 同梯）。本产品采纳该阶梯并落三档（`src/styles/tokens.css
 | 按钮 small / large | 28（同内边距同字号）/ 36 + `padding-inline: 19px` |
 | 主按钮 | **平色** `var(--accent)` + 透明边框；悬停 = 同族相邻档 `--accent-hover`（Arco 按钮悬停即 primary-5：暗主题深一档、亮主题亮一档）。**无渐变** |
 | 禁用态 | `opacity: .4`（Arco 唯一禁用档，2026-11-30 起 49 处杂散透明度归档） |
-| 下拉 / 菜单项 | 高 36 / `padding: 0 12px` / 14px / 圆角 2 |
+| 下拉 / 菜单项 | 高 40（竖排菜单项 `padding: 0 12px` + `line-height: 40px`）/ 14px / 圆角 2 |
 | 菜单悬停 | 中性 `var(--surface-2)`（Arco fill-2 惯法），**不是**着色底 |
 | 菜单选中 | 字重 500 + 文字色 text-1，**不变色相**——选中态用重量表达，不用颜色 |
 | 选择器输入 | `padding: 4px 12px` / 14px / 圆角 2 / 行高 1.5715 |
@@ -201,6 +231,38 @@ select/menu-item/tag **全部是 radius-small(2px)**；4px 只属于面板刻度
 - 同轮归档：四处 29px 控件高度（影片传输/书签动作/媒体面板头/检查器输入）→ 28px
   （29 是钻「亚 30 微元素豁免区」的空子，控件不适用该豁免）。
 
+**双向圆角法（2026-11-30 第二轮对抗审计 P1-C）**：旧守卫是**单向**的——只拦"控件的 4px"，
+控件的 **0px 全部放行**，于是 59 条 0px 控件规则/17 个文件长期存活（`video-compare.css`
+的 `.video-compare-open`、photo-edit/ltx-ripple 的 reset/cancel/field 系、各
+`.mode-tabs button`、original-theme 的 nav-button 0px 钉……）。根因是守卫的控制检测正则
+只在"控件关键词恰好是类名最后一段"时才命中，`.foo button`、`input:not(...)` 全都看不见。
+现在：
+
+- 控件（button/input/select/textarea 及一切动作按钮、分段、页签、菜单行）**只能 2px**；
+  **0px 一律非法**（Arco 的 0px 是卡片刻度，不是控件刻度）。本轮 59 条 0px 规则全部归 2px，
+  最后一条（草稿本提示词编辑器 textarea）也在本轮归位。
+- 4px 仍只属于已登记的磁贴族（改动需守卫白名单同步）。
+- 多值简写（`2px 4px 0 0`，贴边页签的形状）允许，但每个值仍须落在 0/2/4 刻度上。
+- 守卫按**规则主语**判定控件：`.ai-chat-panel > form button`、`input:not(...)`、`.foo input`
+  都算控件；原生 `input[type=checkbox|radio|range]` 例外（保留浏览器几何）。
+
+**级联裁决：改有效层，不改登记册（2026-11-30 第二轮对抗审计 P1-A）**
+
+审计指出"某层存在登记形状"不等于"运行时是那个形状"——旧守卫验证的是**存在性**，不是
+**有效性**。三处级联矛盾按**改有效层**裁决（登记册描述设计意图，有效层才是运行时）：
+
+| # | 矛盾 | 裁决 | 落地 |
+| --- | --- | --- | --- |
+| A1 | 侧栏 nav-button 在 5 个文件各写一份高度（32/36/40/42），谁生效取决于导入顺序 | 有效层收口：**只有** `src/styles/navigation.css`（最后一个导入）声明 nav-button 的高度与圆角 | 其余 4 个文件的重复声明全部删除；`navigation.css` 钉 `min-height: 40px !important`（行档）+ `border-radius: 2px !important` |
+| A2 | 激活页签被 `original-theme.css` 铺 `background: var(--accent-soft) !important`，与登记的"透明底 + 下边线"相反 | 删掉该 `!important` | 激活态 = 透明底 + 主色文字 + 2px 下边线；守卫新增"任何层都不得给 `.ui-tabs-trigger` 铺底色" |
+| A3 | 按钮族 0px vs 2px 内战（`studio-polish.css` 的 0px 与 `original-theme.css` 的 2px `!important` 同时存在，两个提交互相矛盾） | 有效层钉死：winner 层一次性钉住 primary/secondary/danger/icon 全族 2px | `original-theme.css` 新增 secondary/danger/icon 的 `border-radius: 2px !important`；`studio-polish.css` 与 `production-workspace.css` 的 0px 删除 |
+
+**形状 = 存在 + 有效（2026-11-30 第二轮）**：守卫新增有效层钉子——侧栏行的 40/2 只允许在
+`navigation.css` 声明（其余文件出现 nav-button 高度即失败）；任何层不得给页签触发器铺底色；
+winner 层必须钉住次级/危险/图标按钮的 2px 圆角。**改 CSS 后必须用 CDP 量 computed 值确认，
+不靠推理**——本轮正是靠 computed 值发现"original-theme 的 42px/0px 其实是死码"、以及
+"secondary 按钮并没有被 original-theme 的 2px 救到，它渲染的是 0px"。
+
 ---
 
 ## 6. 阴影与层级
@@ -211,7 +273,14 @@ select/menu-item/tag **全部是 radius-small(2px)**；4px 只属于面板刻度
 | `--oy-shadow-2` | `0 4px 10px rgb(0 0 0 / 14%)` | 下拉、气泡 |
 | `--oy-shadow-3` | `0 8px 20px rgb(0 0 0 / 20%)` | 对话框、抽屉 |
 | `--oy-shadow-popover` | `0 16px 42px rgb(0 0 0 / 48%)` | 浮层（已有，亮色主题单独覆盖） |
+| `--scrim` | `rgb(0 0 0 / 78%)` | 对话框/弹层遮罩（**唯一拼法**，2026-11-30） |
 | `--oy-focus-ring` | `0 0 0 2px var(--oy-focus)` | 键盘焦点 |
+
+**纱罩只有一种拼法（2026-11-30 第二轮）**：同一"夜间纱罩"此前有三种写法并存——`:root` 钉的
+`--scrim: rgb(0 0 0 / 78%)`、`continue-modal-backdrop` 的字面 `#000b`（73%）、
+`continue-source-modal-backdrop` 的字面 `rgb(0 0 0 / 78%)`、`ui.css` 的
+`var(--scrim, rgb(3 8 12 / 78%))` 死回退。现在全部走 `var(--scrim)`，字面回退删除
+（回退永远走不通，且带色偏）。
 
 层级（z-index）必须用变量，禁止裸值——**全部 90 处已收口（2026-11-30）**。阶梯分三段，
 语义互不混用：
@@ -423,6 +492,9 @@ H3 视频
 - 旧的 `--radius` 是 `--oy-radius` 的别名，调用点迁移完成后删除它的 6 处定义。
 - 定义了不等于被使用：刻度变量若在一屏之内没有调用点，就说明那一屏还没迁移，不要留着当摆设。
 - 迁移按屏推进，不做全项目机械替换——把 12px 批量换成 `var(--oy-space-3)` 不会让产品更好用，只会让 diff 变大。
+- **颜色档位也只有一套**：`scripts/arco-palette.json`（Arco 官方档）+ `scripts/arco-neutral.json`
+  （本产品登记的中性档）。任何新的颜色字面必须落进这两份登记表之一，或先改登记表——
+  不允许"先写着，回头再归档"。
 
 ---
 

@@ -67,7 +67,7 @@
 .character-workspace-v2 .character-visual-canvas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; min-height: 0; padding: 12px; border-left: 1px solid var(--line); background: radial-gradient(circle at 35% 28%, var(--surface-2), var(--bg) 72%); }
 .character-workspace-v2 .character-primary-preview { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; min-height: 290px; max-height: 430px; margin: 0; overflow: hidden; border: 1px solid var(--preview-hairline); border-radius: 0px; background: var(--preview-panel); }
 .character-workspace-v2 .character-primary-preview > img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
-.character-workspace-v2 .character-primary-preview > button { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px; border: 0; background: transparent; color: var(--preview-ink); cursor: pointer; }
+.character-workspace-v2 .character-primary-preview > button { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px; border: 0; border-radius: 4px; background: transparent; color: var(--preview-ink); cursor: pointer; }
 .character-workspace-v2 .character-primary-preview > button svg { color: var(--preview-accent); }
 .character-workspace-v2 .character-primary-preview > button strong { color: var(--preview-ink); font-size: 14px; }
 .character-workspace-v2 .character-primary-preview > button span { font-size: 12px; }
@@ -80,7 +80,7 @@
 .character-workspace-v2 .character-reference-mosaic button.selected { border-color: var(--accent); background: var(--accent-soft); }
 .character-workspace-v2 .character-reference-mosaic img { width: 100%; height: 100%; max-height: 160px; object-fit: cover; }
 .character-workspace-v2 .character-reference-mosaic button span { font-size: 12px; }
-.character-workspace-v2 .character-reference-mosaic button:not(.character-add-tile) span { position: absolute; right: 4px; bottom: 4px; padding: 3px 5px; border-radius: 2px; background: rgb(8 11 9 / 85%); }
+.character-workspace-v2 .character-reference-mosaic button:not(.character-add-tile) span { position: absolute; right: 4px; bottom: 4px; padding: 3px 5px; border-radius: 2px; background: rgb(0 0 0 / 85%); }
 .character-workspace-v2 .character-primary-preview, .character-workspace-v2 .character-reference-mosaic { grid-column: 1; grid-row: auto; }
 .character-workspace-v2 .character-canvas-context { min-width: 0; padding: 10px 13px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--surface-2); }
 .character-workspace-v2 .character-canvas-context-heading { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; color: var(--text); font-size: 12px; }
@@ -241,8 +241,8 @@
 .studio-shell-active .library-card-media > img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .studio-shell-active .library-media-fallback { display: grid; justify-items: center; gap: 8px; color: var(--accent); }
 .studio-shell-active .library-media-fallback small { font-size: 12px; }
-.studio-shell-active .library-media-play { position: absolute; right: 10px; bottom: 10px; display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid #ffffff80; border-radius: 50%; background: color-mix(in srgb, var(--bg) 79%, transparent); color: white; }
-.studio-shell-active .library-media-duration { position: absolute; left: 10px; bottom: 10px; padding: 4px 6px; border-radius: 4px; background: color-mix(in srgb, var(--bg) 85%, transparent); color: white; font-size: 12px; }
+.studio-shell-active .library-media-play { position: absolute; right: 10px; bottom: 10px; display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid rgb(255 255 255 / 50%); border-radius: 50%; background: color-mix(in srgb, var(--bg) 79%, transparent); color: #ffffff; }
+.studio-shell-active .library-media-duration { position: absolute; left: 10px; bottom: 10px; padding: 4px 6px; border-radius: 4px; background: color-mix(in srgb, var(--bg) 85%, transparent); color: #ffffff; font-size: 12px; }
 .studio-shell-active .library-card-body { display: flex; flex: 1; flex-direction: column; gap: 8px; min-width: 0; padding: 12px; }
 .studio-shell-active .library-card-body > strong { display: -webkit-box; min-height: 2.8em; overflow: hidden; font-size: 12px; line-height: 1.5715; white-space: normal; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 /* 操作区是一行主操作 + 右侧图标托盘：低频文件操作不再各占整行。 */

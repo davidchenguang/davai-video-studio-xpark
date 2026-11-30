@@ -14,7 +14,7 @@
   --muted: #c9c9ca !important;
   --muted-2: #b9b9ba !important;
   --accent: #7ee18b !important;
-  --accent-soft: rgb(126, 225, 139, 20%) !important;
+  --accent-soft: rgb(126 225 139 / 20%) !important;
   --accent-ink: #004d1c !important;
   --titlebar-surface: #232324 !important;
   --oy-bg: var(--bg) !important;
@@ -39,7 +39,6 @@
   border-right-color: var(--line) !important;
 }
 .app-shell .nav-group + .nav-group { margin-top: 12px; }
-.app-shell .nav-button { min-height: 36px !important; margin-block: 1px !important; }
 .app-shell .nav-button.active {
   border-color: var(--nav-active-line) !important;
   background: linear-gradient(90deg, var(--nav-active-from), var(--nav-active-to)) !important;

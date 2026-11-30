@@ -23,14 +23,13 @@
 .app-shell .titlebar .titlebar-search::after { display: none; }
 .app-shell .titlebar .titlebar-search svg { color: var(--accent); filter: none; }
 .app-shell .sidebar { background: var(--surface); border-right: 1px solid var(--line); }
-.app-shell .nav-button { border-radius: 0px; min-height: 36px; margin-block: 3px; transition: background-color .1s, color .1s; }
+.app-shell .nav-button { margin-block: 3px; transition: background-color .1s, color .1s; }
 .app-shell .nav-button:hover { background: var(--surface-2); }
 .app-shell .nav-button.active { background: var(--surface-3); color: var(--text); box-shadow: inset 3px 0 var(--info-accent); }
 .app-shell .nav-button.active svg { color: var(--info-accent); }
 .app-shell .nav-section-label { color: var(--muted);  font-size: 12px; }
 .page-heading h1 { line-height: 1.4; font-weight: 600; } /* Arco Typography h5：20px/1.4/600 */
 .page-heading p { line-height: 1.5715; }
-.app-shell :is(.secondary-button, .danger-button, .primary-button) { border-radius: 0px; }
 .app-shell .secondary-button { background: var(--surface-2); border-color: var(--line); }
 .app-shell .secondary-button:hover:not(:disabled) { background: var(--surface-3); border-color: var(--line-strong); }
 .app-shell :is(.settings-section, .library-card, .job-list) { border: 1px solid var(--line); border-radius: 0px; box-shadow: 0 4px 16px rgb(0 0 0 / 7%); }
@@ -51,7 +50,7 @@
 .minimax-workspace .workspace-grid { gap: 20px; }
 .minimax-workspace .workspace-command-deck { padding: 12px; border: 1px solid var(--line); border-radius: 0px; background: var(--surface); box-shadow: none; }
 .minimax-workspace .mode-tabs { gap: 6px; }
-.minimax-workspace .mode-tabs button { padding: 10px 12px; border: 1px solid transparent; border-radius: 0px; background: transparent; box-shadow: none; }
+.minimax-workspace .mode-tabs button { padding: 10px 12px; border: 1px solid transparent; border-radius: 2px; background: transparent; box-shadow: none; }
 .minimax-workspace .mode-tabs button.active { background: var(--surface-3); border-color: var(--line-strong); box-shadow: none; }
 .minimax-workspace .mode-tabs button small { color: var(--muted); line-height: 1.5715; }
 .minimax-workspace .scene-composer { gap: 18px; }
@@ -73,9 +72,8 @@
 .minimax-workspace .scene-heading { gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 12px; border-color: var(--line); }
 .minimax-workspace .scene-heading strong { font-size: 14px; font-weight: 600;  }
 .minimax-workspace .scene-heading small { color: var(--muted); }
-.minimax-workspace .scene-composer .smart-prompt-input { min-height: 230px; font-size: 14px; line-height: 1.5715; }
-.minimax-workspace .scene-composer :is(input:not([type=checkbox]), textarea, select) { background: var(--surface); border: 1px solid var(--line-strong); border-radius: 0px; color: var(--text); padding: 10px; }
-.minimax-workspace .scene-composer button { border-radius: 0px; border-color: var(--line); background: var(--surface-2); color: var(--text); box-shadow: none; }
+.minimax-workspace .scene-composer :is(input:not([type=checkbox]), textarea, select) { background: var(--surface); border: 1px solid var(--line-strong); border-radius: 2px; color: var(--text); padding: 10px; }
+.minimax-workspace .scene-composer button { border-radius: 2px; border-color: var(--line); background: var(--surface-2); color: var(--text); box-shadow: none; }
 .minimax-workspace .scene-composer button:hover:not(:disabled) { border-color: var(--info-accent); background: var(--surface-3); }
 .minimax-workspace .scene-composer button.selected { background: var(--surface-3); border-color: var(--info-accent); color: var(--text); }
 .minimax-workspace .scene-composer summary { min-height: 32px; font-weight: 600; color: var(--text); }
@@ -91,7 +89,7 @@
 .minimax-workspace .preview-toolbar { gap: 8px; }
 .minimax-workspace .preview-toolbar .icon-button { background: var(--surface-3); border-color: var(--line-strong); }
 .minimax-workspace .generate-bar { padding: 16px; border-color: var(--line); background: var(--surface-2); border-radius: 0px; }
-.minimax-workspace .generate-bar .primary-button { min-height: 44px; border-radius: 0px; background: var(--accent); border: 1px solid transparent; color: var(--accent-ink); font-weight: 400; box-shadow: none; }
+.minimax-workspace .generate-bar .primary-button { min-height: 36px; border-radius: 2px; background: var(--accent); border: 1px solid transparent; color: var(--accent-ink); font-weight: 400; box-shadow: none; }
 .minimax-workspace .generate-bar .primary-button:hover:not(:disabled) { background: var(--accent-hover); }
 .minimax-workspace .field-help { color: var(--muted); line-height: 1.5715; }
 @media (max-width: 700px) {
@@ -156,7 +154,7 @@
   border-color: color-mix(in srgb, var(--asset-tone) 32%, var(--line));
   border-radius: 0px;
   background: var(--surface);
-  box-shadow: 0 20px 54px rgba(0, 0, 0, .2);
+  box-shadow: 0 20px 54px rgb(0 0 0 / .2);
 }
 .character-studio .character-project-list { background: var(--surface); }
 .character-studio .character-project-list > header,
@@ -171,10 +169,10 @@
   min-height: 98px;
   gap: 12px;
   padding: 9px;
-  border-radius: 0px;
+  border-radius: 4px;
 }
 .character-studio .character-project-list img,
-.character-studio .character-project-list > div > button > span:first-child { width: 76px; height: 80px; border-radius: 0px; }
+.character-studio .character-project-list > div > button > span:first-child { width: 76px; height: 80px; border-radius: 4px; }
 .character-studio .character-project-list > div strong { font-size: 12px; }
 .character-studio .character-project-list > div small { font-size: 12px; line-height: 1.5715; }
 
@@ -187,7 +185,7 @@
   border-color: color-mix(in srgb, var(--asset-tone) 20%, var(--line));
   border-radius: 0px;
   background: var(--character-panel);
-  box-shadow: 0 8px 26px rgba(0, 0, 0, .14), inset 0 1px rgba(255, 255, 255, .025);
+  box-shadow: 0 8px 26px rgb(0 0 0 / .14), inset 0 1px rgb(255 255 255 / .025);
 }
 .character-studio .character-section-heading { min-height: 62px; padding: 13px 15px; }
 .character-studio .character-section-heading strong { font-size: 12px; }
@@ -195,7 +193,7 @@
 .character-studio .character-form { gap: 13px; padding: 15px; }
 .character-studio .character-form label { gap: 7px; font-size: 12px; }
 .character-studio .character-form input,
-.character-studio .character-form select { height: 41px; padding-inline: 11px; }
+.character-studio .character-form select { height: 36px; padding-inline: 11px; }
 .character-studio .character-form textarea { min-height: 104px; padding: 11px; font-size: 12px; }
 .character-studio .character-prompt-panel .character-reference-prompt textarea { min-height: 320px; font-size: 12px; line-height: 1.5715; }
 
@@ -241,7 +239,7 @@
   border-radius: 0px;
   background: var(--preview-panel);
   object-fit: contain;
-  box-shadow: 0 12px 32px rgba(0,0,0,.25);
+  box-shadow: 0 12px 32px rgb(0 0 0 / .25);
 }
 .character-studio .character-media-stage > div { gap: 10px; font-size: 12px; }
 .character-studio .character-production-grid footer { min-height: 58px; align-items: center; flex-wrap: wrap; gap: 9px; padding: 12px 14px; }
@@ -261,7 +259,7 @@
 .character-studio .character-reference-grid figcaption { gap: 6px; padding: 8px; font-size: 12px; }
 .character-studio .character-reference-grid .reference-type-picker { font-size: 12px; }
 .character-studio .character-reference-grid .reference-type-picker select { max-width: 105px; min-height: 28px; }
-.character-studio .character-add-reference { min-height: 224px; border-radius: 0px; font-size: 12px; }
+.character-studio .character-add-reference { min-height: 224px; border-radius: 4px; font-size: 12px; }
 
 .character-candidate-modal { width: min(1320px, 100%); border-radius: 0px; background: var(--surface-2); }
 .character-candidate-modal > header,
@@ -314,7 +312,7 @@
 .music3-page .music3-editor { gap: 26px; }
 .music3-page :is(.music3-lyrics-first, .music3-preset-library, .music3-editor-section, .music3-player) {
   border-color: color-mix(in srgb, var(--info-accent) 17%, var(--line));
-  box-shadow: 0 12px 36px rgba(0, 0, 0, .16), inset 0 1px rgba(255,255,255,.02);
+  box-shadow: 0 12px 36px rgb(0 0 0 / .16), inset 0 1px rgb(255 255 255 / .02);
 }
 .music3-page .music3-lyrics-first,
 .music3-page .music3-preset-library,
@@ -323,9 +321,9 @@
 .music3-page .music3-preset-heading strong { font-size: 20px;  }
 .music3-page .music3-section-heading small,
 .music3-page .music3-preset-heading small { margin-top: 5px; font-size: 12px; line-height: 1.5715; }
-.music3-page .music3-main-lyrics { min-height: 520px; border-color: var(--line); font-size: 16px; line-height: 1.5; box-shadow: inset 0 1px 10px rgba(0,0,0,.18); }
+.music3-page .music3-main-lyrics { min-height: 520px; border-color: var(--line); font-size: 16px; line-height: 1.5; box-shadow: inset 0 1px 10px rgb(0 0 0 / .18); }
 .music3-page .music3-preset-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); max-height: 470px; gap: 11px; padding-right: 5px; }
-.music3-page .music3-preset-grid button { min-height: 118px; padding: 14px; border-radius: 0px; }
+.music3-page .music3-preset-grid button { min-height: 118px; padding: 14px; border-radius: 4px; }
 .music3-page .music3-preset-grid button > span { font-size: 14px; }
 .music3-page .music3-preset-grid button small { font-size: 12px; line-height: 1.5715; }
 .music3-page .music3-editor-section > .field-group textarea { min-height: 140px; font-size: 14px; }
@@ -335,13 +333,13 @@
 .music3-page .music3-lyric-helpers button { min-height: 32px; padding: 6px 10px; }
 .music3-page .music3-player { top: 16px; gap: 19px; padding: 26px; border-radius: 0px; }
 .music3-page .music3-now-playing { padding: 8px 0 25px; }
-.music3-page .music3-art { width: min(100%, 220px); box-shadow: 0 22px 48px rgba(0,0,0,.34); }
+.music3-page .music3-art { width: min(100%, 220px); box-shadow: 0 22px 48px rgb(0 0 0 / .34); }
 .music3-page .music3-track-copy strong { margin-block: 12px 8px; }
 .music3-page .music3-audio-player { height: 44px; margin-top: 24px; }
 .music3-page .music3-player > .field-group { padding: 14px; border: 1px solid var(--line); border-radius: 0px; background: var(--surface-2); }
 .music3-page .music3-player > .audio-code-option { padding: 13px 14px; border: 1px solid var(--line); border-radius: 0px; background: var(--surface-2); }
 .music3-page .music3-player .generate-bar { padding-top: 19px; }
-.music3-page .music3-player .primary-button { min-height: 52px; font-size: 14px; }
+.music3-page .music3-player .primary-button { min-height: 36px; font-size: 14px; }
 
 /* Wardrobe Studio — outfit sheets should read like large design boards. */
 .wardrobe-studio { max-width: 1720px; --wardrobe-glow: color-mix(in srgb, var(--asset-tone) 15%, transparent); }
@@ -351,7 +349,7 @@
   border-color: color-mix(in srgb, var(--asset-tone) 30%, var(--line));
   border-radius: 0px;
   background: linear-gradient(135deg, color-mix(in srgb, var(--asset-tone) 5.5%, transparent), transparent 38%), var(--surface);
-  box-shadow: 0 20px 54px rgba(0,0,0,.2);
+  box-shadow: 0 20px 54px rgb(0 0 0 / .2);
 }
 .wardrobe-studio .character-project-list > header,
 .wardrobe-studio .character-workbench > header { min-height: 70px; padding: 14px 16px; }
@@ -360,9 +358,9 @@
 .wardrobe-studio .character-project-list header small,
 .wardrobe-studio .character-workbench header small { font-size: 12px; line-height: 1.5715; }
 .wardrobe-studio .character-project-list > div { gap: 7px; padding: 10px; }
-.wardrobe-studio .character-project-list > div > button { grid-template-columns: 76px minmax(0,1fr); min-height: 98px; gap: 12px; padding: 9px; border-radius: 0px; }
+.wardrobe-studio .character-project-list > div > button { grid-template-columns: 76px minmax(0,1fr); min-height: 98px; gap: 12px; padding: 9px; border-radius: 4px; }
 .wardrobe-studio .character-project-list img,
-.wardrobe-studio .character-project-list > div > button > span:first-child { width: 76px; height: 80px; border-radius: 0px; }
+.wardrobe-studio .character-project-list > div > button > span:first-child { width: 76px; height: 80px; border-radius: 4px; }
 .wardrobe-studio .character-project-list > div strong { font-size: 12px; }
 .wardrobe-studio .character-project-list > div small { font-size: 12px; line-height: 1.5715; white-space: normal; }
 .wardrobe-studio .wardrobe-workspace { grid-template-columns: minmax(420px, .9fr) minmax(500px, 1.1fr); gap: 18px; padding: 18px; }
@@ -371,14 +369,14 @@
   border-color: color-mix(in srgb, var(--asset-tone) 22%, var(--line));
   border-radius: 0px;
   background: color-mix(in srgb, var(--surface-2) 94%, var(--asset-tone));
-  box-shadow: 0 9px 28px rgba(0,0,0,.15), inset 0 1px rgba(255,255,255,.025);
+  box-shadow: 0 9px 28px rgb(0 0 0 / .15), inset 0 1px rgb(255 255 255 / .025);
 }
 .wardrobe-studio .character-section-heading { min-height: 64px; padding: 13px 15px; }
 .wardrobe-studio .character-section-heading strong { font-size: 14px; }
 .wardrobe-studio .character-section-heading small { font-size: 12px; line-height: 1.5715; }
 .wardrobe-studio .character-form { gap: 14px; padding: 16px; }
 .wardrobe-studio .character-form label { gap: 7px; font-size: 12px; }
-.wardrobe-studio .character-form input { height: 41px; }
+.wardrobe-studio .character-form input { height: 36px; }
 .wardrobe-studio .character-form textarea { min-height: 125px; padding: 11px; font-size: 12px; line-height: 1.5715; }
 .wardrobe-studio .wardrobe-render-panel .character-reference-prompt { padding: 15px; }
 .wardrobe-studio .wardrobe-render-panel .character-reference-prompt textarea { min-height: 430px; padding: 14px; font-size: 12px; line-height: 1.5715; }
@@ -395,7 +393,7 @@
 .wardrobe-studio .character-reference-grid figure { border-radius: 0px; }
 .wardrobe-studio .character-reference-grid figure img { aspect-ratio: 16 / 10; background: radial-gradient(circle, var(--wardrobe-glow), transparent 60%), var(--preview-panel); object-fit: contain; }
 .wardrobe-studio .character-reference-grid figcaption { padding: 10px; font-size: 12px; }
-.wardrobe-studio .character-add-reference { min-height: 220px; border-radius: 0px; font-size: 12px; }
+.wardrobe-studio .character-add-reference { min-height: 220px; border-radius: 4px; font-size: 12px; }
 
 /* Location Studio — preserve the wide, spatial nature of environment media. */
 .location-studio { max-width: 1760px; --character-glow: color-mix(in srgb, var(--asset-tone) 14%, transparent); }
@@ -412,12 +410,12 @@
   border-color: color-mix(in srgb, var(--asset-tone) 38%, var(--line));
   border-radius: 0px;
   background: linear-gradient(100deg, color-mix(in srgb, var(--asset-tone) 12%, transparent), color-mix(in srgb, var(--asset-tone) 2.5%, transparent));
-  box-shadow: inset 0 1px rgba(255,255,255,.025);
+  box-shadow: inset 0 1px rgb(255 255 255 / .025);
 }
 .location-studio .location-guided-icon { width: 46px; height: 46px; border-radius: 0px; background: color-mix(in srgb, var(--asset-tone) 14%, transparent); }
 .location-studio .location-guided-option strong { font-size: 14px; }
 .location-studio .location-guided-option small { font-size: 12px; line-height: 1.5715; }
-.location-studio .location-guided-option > button { min-height: 40px; padding: 9px 13px; }
+.location-studio .location-guided-option > button { min-height: 36px; padding: 9px 13px; }
 .location-studio .character-media-stage { min-height: 430px; }
 .location-studio .character-media-stage img,
 .location-studio .character-media-stage video { height: 402px; }

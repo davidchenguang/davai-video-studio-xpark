@@ -89,7 +89,7 @@
   --tool-card-from: var(--panel-glow-from, var(--surface));
   --tool-card-to: var(--panel-glow-to, var(--surface));
   --tool-card-line: var(--line);
-  --tool-shadow: var(--oy-shadow-panel, 0 10px 32px #0002);
+  --tool-shadow: var(--oy-shadow-panel);
   --ripple-card-from: var(--tool-card-from);
   --ripple-card-to: var(--tool-card-to);
   --ripple-card-line: var(--line);
