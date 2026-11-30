@@ -58,7 +58,7 @@
   font-size: 14px;
   cursor: pointer;
 }
-.studio-topbar nav button:hover, .studio-topbar nav button.active { color: var(--text); background: linear-gradient(rgb(27 39 48 / 0%), var(--surface-2)); } /* theme-exempt: gradient stop with alpha 0 kept as rgb */
+.studio-topbar nav button:hover, .studio-topbar nav button.active { color: var(--text); background: linear-gradient(transparent, var(--surface-2)); }
 .studio-topbar nav button.active { border-bottom-color: var(--info-accent); }
 .studio-topbar .video-project-name { flex: 0 1 auto; }
 .studio-topbar-find { display: inline-flex; align-items: center; gap: 7px; align-self: center; min-height: 32px; margin-right: 8px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--surface-2); color: var(--text); cursor: pointer; }

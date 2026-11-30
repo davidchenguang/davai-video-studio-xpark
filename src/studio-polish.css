@@ -33,7 +33,7 @@
 .app-shell :is(.secondary-button, .danger-button, .primary-button) { border-radius: 0px; }
 .app-shell .secondary-button { background: var(--surface-2); border-color: var(--line); }
 .app-shell .secondary-button:hover:not(:disabled) { background: var(--surface-3); border-color: var(--line-strong); }
-.app-shell :is(.settings-section, .library-card, .job-list) { border: 1px solid var(--line); border-radius: 0px; box-shadow: 0 4px 16px rgb(0 0 0 / 7%) /* theme-exempt: neutral black shadow */; }
+.app-shell :is(.settings-section, .library-card, .job-list) { border: 1px solid var(--line); border-radius: 0px; box-shadow: 0 4px 16px rgb(0 0 0 / 7%); }
 .app-shell .job-row { border-color: var(--line); }
 .app-shell :is(input, select, textarea):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .app-shell :is(button, a, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
@@ -122,7 +122,7 @@
 .minimax-workspace .reference-filmstrip .scene-reference-body > strong { font-size: 12px; }
 .minimax-workspace .reference-filmstrip.compact .scene-reference-body > :not(strong):not(.scene-reference-inspect) { display: none; }
 .minimax-workspace .reference-filmstrip .scene-reference-inspect { width: 100%; min-height: 28px; padding: 4px 6px; font-size: 12px; }
-.minimax-workspace .reference-filmstrip .scene-reference-card.selected { border-color: var(--info-accent); box-shadow: 0 0 0 1px rgb(161, 213, 253, 25%) /* theme-exempt: legacy blue glow at 25% kept neutral */; }
+.minimax-workspace .reference-filmstrip .scene-reference-card.selected { border-color: var(--info-accent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--info-accent) 25%, transparent); }
 .minimax-workspace .reference-filmstrip .scene-reference-card:has(.scene-reference-image:hover) { flex-basis: 300px; width: 300px; grid-template-rows: 180px auto; z-index: 2; }
 .minimax-workspace .reference-filmstrip .scene-reference-card:has(.scene-reference-image:hover) .scene-reference-image,
 .minimax-workspace .reference-filmstrip .scene-reference-card:has(.scene-reference-image:hover) .scene-reference-image > img { height: 180px!important; max-height: 180px!important; }

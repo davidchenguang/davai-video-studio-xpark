@@ -113,7 +113,7 @@ select option { background: var(--surface); color: var(--text); }
 .library-card:hover { transform: none; box-shadow: none; border-color: var(--line-strong); }
 .status-bar { gap: 8px; }
 .status-bar-runtime small { display: none; }
-.factory-reset-section { border-color: var(--danger, #a1161f); /* theme-exempt: danger keeps its red family (D15) */ }
+.factory-reset-section { border-color: var(--danger); }
 .factory-reset-confirm { display: grid; gap: 12px; margin-top: 16px; max-width: 640px; }
 .factory-reset-confirm label { display: grid; gap: 8px; }
 .factory-reset-confirm input { min-height: 36px; padding: 8px 10px; }

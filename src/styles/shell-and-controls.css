@@ -17,7 +17,7 @@
   
   --accent-ink: var(--surface);
   --accent-soft: var(--action-soft);
-  --danger: #f98d86; /* theme-exempt: semantic danger red, functional in every theme (D15) */
+  --danger: #f98d86;
   
   --sidebar: 218px;
   background: var(--bg);
@@ -397,7 +397,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .sidebar-status-current.offline { cursor: pointer; border-color: rgba(250, 220, 108, .28); }
 .sidebar-status-current.offline:hover { background: var(--surface-3); color: var(--text); }
 .sidebar-status-dot { flex: 0 0 auto; width: 9px; height: 9px; margin: 4px; border-radius: 50%; background: var(--muted-2); }
-.sidebar-status-current.connected .sidebar-status-dot { background: var(--status-ok, #50d266) /* theme-exempt: status-ok is undefined; fallback is the green status pin (D15) */; box-shadow: 0 0 8px rgba(80, 210, 102, .45); }
+.sidebar-status-current.connected .sidebar-status-dot { background: var(--status-ok); box-shadow: 0 0 8px color-mix(in srgb, var(--status-ok) 45%, transparent); }
 .sidebar-status-current.offline .sidebar-status-dot { background: var(--warning); }
 .sidebar-status-current div { display: grid; min-width: 0; line-height: 1.2; }
 .sidebar-status-current strong { font-size: 12px; font-weight: 600; }

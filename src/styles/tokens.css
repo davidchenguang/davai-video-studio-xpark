@@ -1,21 +1,25 @@
 :root {
-  --oy-bg: #001a4d;
-  --oy-panel: #001a4d;
-  --oy-panel-raised: #001a4d;
-  --oy-elevated: #001a4d;
-  --oy-border: #303c46;
-  --oy-border-strong: #40515e;
-  --oy-hover: #001a4d;
-  --oy-selected: #052f78;
-  --oy-text: #eaf8ff;
-  --oy-muted: #a2b1be;
-  --oy-muted-2: #7f919f;
-  --oy-accent: #2971cf;
-  --oy-accent-hover: #469afa;
-  --oy-success: #27c346;
-  --oy-warning: #f9cc44;
-  --oy-danger: #f76965;
-  --oy-focus: #5aaafb;
+  /* The oy layer holds no color literals: every color token aliases the theme
+     vocabulary, so legacy files ride the same single neutral ramp and the
+     per-theme accent/status hues. Hover/selected ride the soft accent fill
+     (the chip-ink pairing). */
+  --oy-bg: var(--bg);
+  --oy-panel: var(--surface);
+  --oy-panel-raised: var(--surface-2);
+  --oy-elevated: var(--surface-3);
+  --oy-border: var(--line);
+  --oy-border-strong: var(--line-strong);
+  --oy-hover: var(--accent-soft);
+  --oy-selected: var(--accent-soft);
+  --oy-text: var(--text);
+  --oy-muted: var(--muted);
+  --oy-muted-2: var(--muted-2);
+  --oy-accent: var(--accent);
+  --oy-accent-hover: var(--accent);
+  --oy-success: var(--success);
+  --oy-warning: var(--warning);
+  --oy-danger: var(--danger);
+  --oy-focus: var(--accent);
   --oy-space-1: 4px;
   --oy-space-2: 8px;
   --oy-space-3: 12px;

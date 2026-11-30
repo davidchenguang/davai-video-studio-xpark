@@ -2,21 +2,21 @@
    remains in its own stylesheet; this layer owns common color and rhythm. */
 :root, .app-shell, .app-shell.studio-shell-active,
 .app-shell.video-shell-active, .video-workspace-shell, .minimax-workspace {
-  --bg: #0c100e !important;
-  --surface: #171d19 !important;
-  --surface-1: #1b231e !important;
-  --surface-2: #222c25 !important;
-  --surface-3: #2c3830 !important;
-  --surface-raised: #202a23 !important;
-  --line: #344139 !important;
-  --line-strong: #4c5d51 !important;
-  --text: #ebffec !important;
-  --muted: #b5c2b7 !important;
-  --muted-2: #98a99a !important;
+  --bg: #17171a !important;
+  --surface: #232324 !important;
+  --surface-1: #2a2a2b !important;
+  --surface-2: #2e2e30 !important;
+  --surface-3: #484849 !important;
+  --surface-raised: #2a2a2b !important;
+  --line: #2e2e30 !important;
+  --line-strong: #484849 !important;
+  --text: #e5e5e6 !important;
+  --muted: #c9c9ca !important;
+  --muted-2: #b9b9ba !important;
   --accent: #7ee18b !important;
-  --accent-soft: rgb(126, 225, 139, 12%) !important;
+  --accent-soft: rgb(126, 225, 139, 20%) !important;
   --accent-ink: #004d1c !important;
-  --titlebar-surface: #171d19 !important;
+  --titlebar-surface: #232324 !important;
   --oy-bg: var(--bg) !important;
   --oy-panel: var(--surface) !important;
   --oy-panel-raised: var(--surface-2) !important;

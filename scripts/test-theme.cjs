@@ -96,8 +96,11 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
   assert.equal(shellFor('light'), NATIVE_SHELL.light)
   assert.equal(shellFor('bogus'), NATIVE_SHELL.green, 'invalid theme falls back to the green shell')
   assert.equal(shellFor('light', true), NATIVE_SHELL.light, 'every window follows the theme — the media shell carve-out is gone')
-  assert.equal(NATIVE_SHELL.green.backgroundColor, '#0c100e', 'green shell greenifies the window background (D12)')
+  assert.equal(NATIVE_SHELL.green.backgroundColor, '#17171a', 'dark shells share the Arco dark ground (bg-1)')
+  assert.equal(NATIVE_SHELL.comfy.backgroundColor, '#17171a', 'the comfy shell rides the same Arco dark ground')
   assert.equal(NATIVE_SHELL.blue.titleBarOverlay.color, '#232324', 'blue shell follows the Arco dark surface (bg-2)')
+  assert.equal(NATIVE_SHELL.green.titleBarOverlay.color, '#232324', 'green shell follows the Arco dark surface (bg-2)')
+  assert.equal(NATIVE_SHELL.comfy.titleBarOverlay.color, '#232324', 'comfy shell follows the Arco dark surface (bg-2)')
 
   const main = readSource('electron/main.ts')
   assert.ok(!main.includes("nativeTheme.themeSource = 'dark'"), 'hard-coded dark themeSource is gone')
@@ -232,7 +235,7 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
   const dialogShadowLight = lightBody.match(/--dialog-shadow:\s*([^;]+);/)?.[1]
   assert.ok(dialogShadowLight && (alphaOf(dialogShadowLight) ?? 1) < 0.4, `light: the dialog shadow is daylight-weight (${dialogShadowLight})`)
   const rootBody = themes.slice(themes.indexOf(':root'), themes.indexOf('}', themes.indexOf(':root')))
-  assert.ok(/--scrim:\s*rgb\(3 8 12 \/ 78%\)/.test(rootBody), ':root pins the night scrim the dark themes render today')
+  assert.ok(/--scrim:\s*rgb\(0 0 0 \/ 78%\)/.test(rootBody), ':root pins the night scrim the dark themes render today')
   assert.ok(/--dialog-shadow:\s*0 28px 90px rgb\(0 0 0 \/ 70%\)/.test(rootBody), ':root pins the night dialog shadow the dark themes render today')
   const ui = readSource('src/components/ui/ui.css')
   assert.ok(/\.ui-dialog-overlay\{[^}]*background:var\(--scrim/.test(ui), 'the dialog overlay uses the scrim vocabulary')
@@ -386,7 +389,9 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
 // Theme definition layers own their literals.
 {
   const palette = new Set(JSON.parse(fs.readFileSync('scripts/arco-palette.json', 'utf8')))
-  const DEFS = new Set(['src/styles/themes.css', 'src/original-theme.css', 'scripts/arco-palette.json'])
+  // No file is exempt — the theme definition layers (themes.css, original-theme.css)
+  // joined the sweep in the same pass that quantized the green/comfy themes onto
+  // the Arco scale; scripts/arco-palette.json is the palette itself, not CSS.
   const hslOf = (h) => {
     const r = parseInt(h.slice(1, 3), 16) / 255, g = parseInt(h.slice(3, 5), 16) / 255, b = parseInt(h.slice(5, 7), 16) / 255
     const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2
@@ -399,7 +404,7 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
   const files = [...fs.readdirSync('src').filter(f => f.endsWith('.css')).map(f => `src/${f}`),
                  ...fs.readdirSync('src/styles').filter(f => f.endsWith('.css')).map(f => `src/styles/${f}`),
                  ...fs.readdirSync('src/components').filter(f => f.endsWith('.css')).map(f => `src/components/${f}`),
-                 'src/components/ui/ui.css'].filter(f => !DEFS.has(f))
+                 'src/components/ui/ui.css'].filter(f => f !== 'scripts/arco-palette.json')
   for (const file of files) {
     const css = readSource(file)
     const hexes = [...css.matchAll(/#([0-9a-fA-F]{6})\b/g)].map(m => `#${m[1].toLowerCase()}`)
@@ -415,6 +420,29 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
     })
     assert.deepEqual([...new Set(offenders)], [], `${file} keeps chroma on the Arco palette: ${[...new Set(offenders)].join(', ')}`)
   }
+}
+
+// ---- No exemption identity anywhere (2026-11-30) ----
+// The per-file exemption system is gone: no "theme-exempt" markers, no dead
+// literal fallbacks on the theme vocabulary (the vocabulary layers always
+// define every token), and the oy foundation layer holds no color literals.
+{
+  const cssFiles = [...fs.readdirSync('src').filter(f => f.endsWith('.css')).map(f => `src/${f}`),
+                    ...fs.readdirSync('src/styles').filter(f => f.endsWith('.css')).map(f => `src/styles/${f}`),
+                    ...fs.readdirSync('src/components').filter(f => f.endsWith('.css')).map(f => `src/components/${f}`),
+                    'src/components/ui/ui.css']
+  for (const file of cssFiles) {
+    const css = readSource(file)
+    assert.ok(!css.includes('theme-exempt'), `${file} carries no exemption marker`)
+    const dead = [...css.matchAll(/var\(--(danger|warning|success|accent|info-accent|check-tint|status-ok|status-err|chip-ink|accent-ink|success-ink)\s*,\s*[^)]+\)/g)].map(m => m[0])
+    assert.deepEqual([...new Set(dead)], [], `${file} uses no literal fallback on the theme vocabulary: ${[...new Set(dead)].join(', ')}`)
+  }
+  const tokens = readSource('src/styles/tokens.css')
+  for (const name of ['--oy-bg', '--oy-panel', '--oy-panel-raised', '--oy-elevated', '--oy-border', '--oy-border-strong', '--oy-hover', '--oy-selected', '--oy-text', '--oy-muted', '--oy-muted-2', '--oy-accent', '--oy-accent-hover', '--oy-success', '--oy-warning', '--oy-danger', '--oy-focus']) {
+    const value = tokens.match(new RegExp(`${name}:\\s*([^;]+);`))?.[1].trim()
+    assert.ok(value && value.startsWith('var('), `tokens.css ${name} aliases the theme vocabulary, got ${value}`)
+  }
+  assert.ok(/--oy-hover:\s*var\(--accent-soft\)/.test(tokens) && /--oy-selected:\s*var\(--accent-soft\)/.test(tokens), 'menu/tab highlight rides the chip-ink pairing')
 }
 
 // ---- Control heights ride the Arco ladder (24/28/32/36, 4px steps) ----
@@ -467,13 +495,20 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
   }
 }
 
-// ---- Green theme keeps the pre-branch semantic hues (D15) ----
+// ---- Semantic status hues sit on the Arco scale, unified across dark themes ----
+// The pre-branch green/comfy status hues were off-scale one-offs; every dark
+// theme now takes the Arco dark 6-level stops (orange #FF9626 / red #F76965 /
+// green #27C346), and the light theme keeps its own light-scale stops.
 {
   const themes = readSource('src/styles/themes.css')
   const root = themes.slice(themes.indexOf(':root'), themes.indexOf('}', themes.indexOf(':root')))
-  assert.ok(/--warning:\s*#e3ad55/.test(root), 'green keeps the pre-branch warning hue')
-  assert.ok(/--danger:\s*#f1707e/.test(root), 'green keeps the pre-branch danger hue')
-  assert.ok(/--success:\s*#55c98a/.test(root), 'green keeps the pre-branch success hue')
+  assert.ok(/--warning:\s*#ff9626/.test(root), 'the shared status layer uses the Arco dark orange stop')
+  assert.ok(/--danger:\s*#f76965/.test(root), 'the shared status layer uses the Arco dark red stop')
+  assert.ok(/--success:\s*#27c346/.test(root), 'the shared status layer uses the Arco dark green stop')
+  const lightBody = themes.slice(themes.indexOf('html[data-theme="light"]'))
+  assert.ok(/--warning:\s*#ff7d00/.test(lightBody), 'light keeps the Arco light orange stop')
+  assert.ok(/--danger:\s*#cb272d/.test(lightBody), 'light keeps the Arco light red-7 stop')
+  assert.ok(/--success:\s*#00b42a/.test(lightBody), 'light keeps the Arco light green stop')
 }
 
 // ---- Detached media windows follow the theme (2026-11-30: no D7) ----
@@ -654,6 +689,11 @@ const readSource = (path) => fs.readFileSync(path, 'utf8')
     assert.ok(surface2 && muted2, `${id}: --surface-2 and --muted-2 resolve to hex colors`)
     const ratio = contrast(muted2, surface2)
     assert.ok(ratio >= 4.5, `${id}: --muted-2 (${muted2}) passes AA-normal on --surface-2 (${surface2}) — ${ratio.toFixed(2)}:1`)
+    const successInk = resolve(tokens, '--success-ink')
+    const surface = resolve(tokens, '--surface')
+    assert.ok(successInk, `${id}: --success-ink is defined`)
+    const successRatio = contrast(successInk, surface)
+    assert.ok(successRatio >= 4.5, `${id}: --success-ink (${successInk}) passes AA-normal on --surface (${surface}) — ${successRatio.toFixed(2)}:1`)
   }
 
   {
