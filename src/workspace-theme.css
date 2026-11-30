@@ -42,7 +42,7 @@ body { background: var(--bg); }
 .page-heading p { color: var(--muted); font-size: 12px; }
 .eyebrow { color: var(--muted-2); font-size: 12px; }
 .minimax-workspace .workspace-grid, .workspace-grid, .zimage-workspace-grid, .ace-workspace-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--oy-space-panel); align-items: start; }
-.composer-panel, .preview-panel, .zimage-composer, .zimage-preview-panel, .settings-section, .character-studio-grid, .library-card, .job-list, .library-toolbar { border-color: var(--line); background: var(--surface); box-shadow: none; border-radius: var(--radius); }
+.composer-panel, .preview-panel, .zimage-composer, .zimage-preview-panel, .settings-section, .character-studio-grid, .library-card, .job-list, .library-toolbar { border-color: var(--line); background: var(--surface); box-shadow: none; border-radius: 0px; }
 .preview-panel { position: static; }
 .minimax-workspace .preview-output-settings { max-height: none; overflow: visible; }
 .minimax-workspace .preview-output-settings .create-section-heading { position: static; margin: 0 0 16px; padding: 0; background: transparent; border: 0; }
@@ -57,7 +57,7 @@ body { background: var(--bg); }
 .minimax-workspace .mode-tabs strong, .minimax-workspace .mode-tabs small { white-space: normal; overflow: visible; }
 .mode-tabs button { min-width: 0; }
 .mode-tabs button strong, .mode-tabs button small { white-space: normal; overflow: visible; }
-.mode-tabs button.active, .mode-tabs [aria-selected="true"] { background: var(--surface-3); border-color: var(--line-strong); box-shadow: inset 0 -2px var(--accent); }
+.mode-tabs button.active, .mode-tabs [aria-selected="true"] { background: var(--accent-soft); border-color: transparent; color: var(--accent); box-shadow: none; }
 .creative-tools button, .secondary-button, .icon-button { background: var(--surface-2); border-color: var(--line); color: var(--text); box-shadow: none; }
 .primary-button { background: var(--accent); border: 1px solid transparent; color: var(--accent-ink); box-shadow: none; }
 .primary-button:hover:not(:disabled) { background: var(--accent-hover); }
@@ -201,7 +201,7 @@ select option { background: var(--surface); color: var(--text); }
 .detached-preview-monitor > main > video, .detached-preview-monitor > main > img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 
 /* Commands reflow with the editor rather than covering controls below it. */
-.smart-insert-menu { position: relative; inset: auto; z-index: auto; width: 100%; height: auto; min-height: 0; margin-top: 12px; grid-template-rows: auto auto auto minmax(0, auto) auto auto; border-radius: var(--radius); background: var(--surface); box-shadow: none; }
+.smart-insert-menu { position: relative; inset: auto; z-index: auto; width: 100%; height: auto; min-height: 0; margin-top: 12px; grid-template-rows: auto auto auto minmax(0, auto) auto auto; border-radius: 4px; background: var(--surface); box-shadow: none; }
 .smart-insert-results { max-height: clamp(140px, 30dvh, 320px); }
 .smart-insert-menu > header { padding: 10px; }
 .smart-insert-menu > header input { min-height: 36px; font-size: 12px; }

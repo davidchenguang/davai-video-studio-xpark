@@ -31,6 +31,13 @@
      the light theme re-pins both below (level-1 solid fill + arcoblue-7 ink). */
   --chip-ink: var(--text);
 
+  /* 状态配对：状态面 = 软底 + 同家族墨水。暗主题用 20% 色的软底配近白墨
+     （--chip-ink），亮主题在下方改成 level-1 实档底 + 同家族深档墨。 */
+  --warn-soft: rgb(255 150 38 / 20%);
+  --warn-ink: var(--chip-ink);
+  --ok-soft: rgb(39 195 70 / 20%);
+  --ok-ink: var(--chip-ink);
+
   /* Semantic status hues (D15): the pre-branch values. Only a theme whose
      ground fails contrast re-pins them (see the light block). */
   --warning: #ff9626;
@@ -287,6 +294,14 @@ html[data-theme="light"] {
      只有 ~3.4:1，7 号是刻度内可读档（同家族深一档，AA 选择）。 */
   --check-tint: #0e42d2;
   --chip-ink: var(--check-tint);
+
+  /* 亮色状态配对：level-1 实档底 + 同家族深档墨水。6 号色在软底上过不了
+     小字 AA（orange-6 在 orange-1 上 2.41:1，green-6 在 green-1 上 2.63:1），
+     深一档才达标——是刻度选择，不是豁免。 */
+  --warn-soft: #fff7e8;
+  --warn-ink: #a64500;
+  --ok-soft: #e8ffea;
+  --ok-ink: #006622;
   --accent-ink: #ffffff;
   /* 状态色取 Arco 亮色刻度：红用 7 号 #CB272D（6 号 #F53F3F 在软危险底上
      只有 3.3:1，7 号是刻度内可读档）；橙绿用 6 号。 */

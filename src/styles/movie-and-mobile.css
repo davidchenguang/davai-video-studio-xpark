@@ -136,7 +136,7 @@
 .location-nature-rule span { display: grid; gap: 2px; }
 .location-nature-rule strong { color: var(--text); font-size: 12px; }
 .location-nature-rule small { color: var(--muted); font-size: 12px; line-height: 1.5715; }
-.character-studio-grid { display: grid; grid-template-columns: minmax(250px, .32fr) minmax(0, 1fr); min-height: min(760px, calc(100vh - 140px)); overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.character-studio-grid { display: grid; grid-template-columns: minmax(250px, .32fr) minmax(0, 1fr); min-height: min(760px, calc(100vh - 140px)); overflow: hidden; border: 1px solid var(--line); border-radius: 0px; background: var(--surface); }
 .character-project-list { display: flex; min-width: 0; flex-direction: column; border-right: 1px solid var(--line); background: var(--bg); }
 .character-project-list > header, .character-workbench > header, .character-production-grid article > header, .character-reference-set > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .character-project-list > header { min-height: 58px; padding: 11px; border-bottom: 1px solid var(--line); }
@@ -326,7 +326,7 @@
 
 .settings-page { max-width: 1220px; }
 .settings-layout { display: grid; grid-template-columns: 188px minmax(0, 1fr); align-items: start; gap: 16px; }
-.settings-sidebar { position: sticky; top: 12px; display: grid; align-content: start; gap: 3px; padding: 10px; border: 1px solid var(--line); border-radius: var(--radius); background: color-mix(in srgb, var(--surface) 92%, var(--surface)); }
+.settings-sidebar { position: sticky; top: 12px; display: grid; align-content: start; gap: 3px; padding: 10px; border: 1px solid var(--line); border-radius: 0px; background: color-mix(in srgb, var(--surface) 92%, var(--surface)); }
 .settings-sidebar > span { padding: 4px 7px 7px; color: var(--muted-2); font-size: 12px; font-weight: 600;  }
 .settings-sidebar button { min-height: 32px; padding: 0 8px; border: 1px solid transparent; border-radius: 2px; background: transparent; color: var(--muted); font-size: 12px; font-weight: 600; text-align: left; cursor: pointer; }
 .settings-sidebar button:hover, .settings-sidebar button:focus-visible { border-color: var(--line-strong); background: rgb(255 255 255 / .035); color: var(--text); outline: none; }

@@ -1140,22 +1140,24 @@ const MICRO_WHITELIST = [
   // the light theme the solid arcoblue-1 fill with the arcoblue-7 ink. The
   // pairing is asserted composited over the surface in all four themes:
   // "on-palette" alone let 12px numerals rot on saturated navy (user-reported).
+  // Compositing helpers: a soft fill is declared as an alpha colour, but the
+  // contrast has to be measured against the ground it actually lands on.
+  const composite = (fgHex, alpha, bgHex) => {
+    const bg = [1, 3, 5].map((i) => parseInt(bgHex.slice(i, i + 2), 16))
+    const fg = [1, 3, 5].map((i) => parseInt(fgHex.slice(i, i + 2), 16))
+    return `#${fg.map((v, i) => Math.round(v * alpha + bg[i] * (1 - alpha)).toString(16).padStart(2, '0')).join('')}`
+  }
+  const softComposite = (raw, ground) => {
+    const clean = raw.replace(/!important/g, '').trim()
+    const m = /^rgba?\(([^)]*)\)$/.exec(clean)
+    if (!m) return clean // solid fill
+    const parts = m[1].split(/[\s,/%%]+/).filter(Boolean).map(Number)
+    if (parts.length < 3 || parts.some(Number.isNaN)) return clean
+    const alpha = parts[3] > 1 ? parts[3] / 100 : parts[3]
+    const fg = `#${parts.slice(0, 3).map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`
+    return composite(fg, alpha, ground)
+  }
   {
-    const composite = (fgHex, alpha, bgHex) => {
-      const bg = [1, 3, 5].map((i) => parseInt(bgHex.slice(i, i + 2), 16))
-      const fg = [1, 3, 5].map((i) => parseInt(fgHex.slice(i, i + 2), 16))
-      return `#${fg.map((v, i) => Math.round(v * alpha + bg[i] * (1 - alpha)).toString(16).padStart(2, '0')).join('')}`
-    }
-    const softComposite = (raw, ground) => {
-      const clean = raw.replace(/!important/g, '').trim()
-      const m = /^rgba?\(([^)]*)\)$/.exec(clean)
-      if (!m) return clean // solid fill
-      const parts = m[1].split(/[\s,/%%]+/).filter(Boolean).map(Number)
-      if (parts.length < 3 || parts.some(Number.isNaN)) return clean
-      const alpha = parts[3] > 1 ? parts[3] / 100 : parts[3]
-      const fg = `#${parts.slice(0, 3).map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`
-      return composite(fg, alpha, ground)
-    }
     for (const id of ['green', 'blue', 'comfy', 'light']) {
       const tokens = palette[id]
       const surface = resolve(tokens, '--surface')
@@ -1165,6 +1167,27 @@ const MICRO_WHITELIST = [
       const chipGround = softComposite(softRaw, surface)
       const ratio = contrast(ink, chipGround)
       assert.ok(ratio >= 4.5, `${id}: --chip-ink (${ink}) passes AA-normal on the --accent-soft fill over surface (${chipGround}) — ${ratio.toFixed(2)}:1`)
+    }
+  }
+
+  // The status pairings (2026-11-30): a warning or success chip wears the soft
+  // fill with the same-family deep ink. Arco's own pairs fail AA as well —
+  // orange-6 on the neutral ground measured 2.06:1 — so the registry keeps the
+  // level-1 solid fill with the level-8 ink (5.68:1). Both pairings are
+  // asserted composited over the theme surface in all four themes.
+  {
+    for (const id of ['green', 'blue', 'comfy', 'light']) {
+      const tokens = palette[id]
+      const surface = resolve(tokens, '--surface')
+      assert.ok(surface, `${id}: --surface resolves to a hex color`)
+      for (const [softToken, inkToken] of [['--warn-soft', '--warn-ink'], ['--ok-soft', '--ok-ink']]) {
+        const softRaw = tokens.get(softToken)
+        const ink = resolve(tokens, inkToken)
+        assert.ok(softRaw && ink, `${id}: ${softToken} and ${inkToken} resolve`)
+        const ground = softComposite(softRaw, surface)
+        const ratio = contrast(ink, ground)
+        assert.ok(ratio >= 4.5, `${id}: ${inkToken} (${ink}) passes AA-normal on the ${softToken} fill over surface (${ground}) — ${ratio.toFixed(2)}:1`)
+      }
     }
   }
 
@@ -1326,4 +1349,94 @@ const MICRO_WHITELIST = [
   const orig = readSource('src/original-theme.css')
   assert.ok(/\.app-shell \.secondary-button, \.app-shell \.danger-button, \.app-shell \.icon-button,[^}]*\{[^}]*border-radius:2px !important/.test(orig), 'the !important layer pins the secondary/danger/icon radius at 2px')
   assert.ok(!/\.app-shell :is\(\.secondary-button, \.danger-button, \.primary-button\)[^}]*\{[^}]*border-radius:\s*0px/.test(orig), 'the winning layer has no 0px control radius left')
+}
+
+// ---- LTX 2.5 creation screen: the Arco audit of the reported defects (2026-11-30) ----
+// The requirement holder sent three screenshots of the LTX 2.5 workspace in the
+// light theme and asked whether the layout, the components and the buttons
+// follow the registered spec. Every rule below closes a defect that was
+// measured on the running app through the CDP computed styles; the
+// before/after numbers live in docs/design-system.md.
+{
+  const base = readSource('src/styles.css')
+  // ① The UA stylesheet is a layer of its own. <strong> defaults to `bolder`
+  //    (900 inside a 600 parent) and <small> to `smaller` (10px inside a 14px
+  //    parent): both break the registered weight ladder {400,500,600} and the
+  //    12px type floor, and no declaration-scanning guard could ever see them.
+  assert.ok(/strong,\s*b\s*\{[^}]*font-weight:\s*600/.test(base), 'the base layer pins <strong>/<b> at 600 (Arco has no 700)')
+  assert.ok(/(^|[;{}\n])\s*small\s*\{[^}]*font-size:\s*12px/.test(base), 'the base layer pins <small> at the 12px type floor')
+
+  // ② The radius guard scanned px literals only, so `border-radius: var(--radius)`
+  //    — an alias that resolves to the 8px stop — rode through unchecked. The
+  //    alias is resolved here. The video subsystem keeps its own 8px panel
+  //    language; that deviation is registered in docs/design-system.md, and
+  //    this list freezes it: the 8px alias may not appear anywhere else.
+  const ALIAS_8PX = /var\(\s*--radius\s*\)|var\(\s*--oy-radius-lg\s*\)/
+  const VIDEO_LAYER = 'src/video-workspace.css'
+  const VIDEO_LANGUAGE = [
+    '.video-asset-rail', '.video-inspector', '.movie-copilot', '.movie-project-bar',
+    '.movie-summary-strip', '.movie-stage',
+  ]
+  const cssFiles = [...fs.readdirSync('src').filter((f) => f.endsWith('.css')).map((f) => `src/${f}`),
+                    ...fs.readdirSync('src/styles').filter((f) => f.endsWith('.css')).map((f) => `src/styles/${f}`),
+                    ...fs.readdirSync('src/components').filter((f) => f.endsWith('.css')).map((f) => `src/components/${f}`),
+                    'src/components/ui/ui.css']
+  const aliased = []
+  for (const file of cssFiles) {
+    if (file === VIDEO_LAYER) continue
+    const css = readSource(file)
+    for (const m of css.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+      const sel = m[1].trim()
+      const radii = [...m[2].matchAll(/border-radius:\s*([^;{}]+)/g)].map((x) => x[1])
+      if (!radii.some((r) => ALIAS_8PX.test(r))) continue
+      if (VIDEO_LANGUAGE.some((sig) => sel.includes(sig))) continue
+      aliased.push(`${file}: ${sel.slice(0, 70)}`)
+    }
+  }
+  assert.deepEqual(aliased, [], `no panel rides the legacy 8px radius alias (Arco Card = radius-none): ${aliased.join(' | ')}`)
+
+  // ③ The status chips painted the saturated warning hue on a neutral ground
+  //    (measured 2.06:1). The registry's pairing rule keeps the level-1 solid
+  //    fill with the same-family deep ink (measured 5.68:1) — the winning
+  //    layer has to say so, in both states.
+  const system = readSource('src/studio-system.css')
+  assert.ok(/\.studio-shell-active \.heading-state span \{[^}]*background:\s*var\(--warn-soft\)[^}]*color:\s*var\(--warn-ink\)/.test(system), 'the status chip wears the soft warning fill with the deep warning ink')
+  assert.ok(/\.studio-shell-active \.heading-state span\.ok \{[^}]*background:\s*var\(--ok-soft\)[^}]*color:\s*var\(--ok-ink\)/.test(system), 'the ok status chip wears the soft success fill with the deep success ink')
+
+  // ④ The render-health card is an Arco Alert: a 2px radius, a transparent
+  //    border and a status fill — not a hardcoded yellow box.
+  const workstation = readSource('src/styles/workstation.css')
+  assert.ok(/\.render-health \{[^}]*border:\s*1px solid transparent[^}]*border-radius:\s*2px[^}]*background:\s*var\(--accent-soft\)/.test(workstation), 'the render-health card is an Arco Alert (transparent border, radius 2px)')
+  assert.ok(/\.render-health\.warning \{[^}]*background:\s*var\(--warn-soft\)[^}]*color:\s*var\(--warn-ink\)/.test(workstation), 'the warning render-health card wears the soft warning fill')
+  assert.ok(/\.render-health summary \{[^}]*color:\s*var\(--warn-ink\)/.test(workstation), 'the render-health summary keeps the deep warning ink')
+
+  // ⑤ The effective layer paints from the theme tokens. The sticky generate
+  //    bar and the media drop veil used to carry a hardcoded studio navy and
+  //    a charcoal veil that the light theme inherited (measured
+  //    rgba(0,26,77,.96) on a white page).
+  const visual = readSource('src/styles/visual-system.css')
+  assert.ok(/\.composer-panel > \.generate-bar,[^{}]*\{[^}]*background:\s*var\(--surface\)/.test(visual), 'the sticky generate bar wears the theme surface')
+  const creation = readSource('src/styles/creation-workspaces.css')
+  assert.ok(/\.media-drop::after \{[^}]*var\(--surface\)/.test(creation), 'the media drop veil is derived from the theme surface')
+  // The creation-workspace layer paints from theme tokens, never from the
+  // legacy studio navy/charcoal literals.
+  const hardcoded = [...workstation.matchAll(/rgb\(\s*0 26 77[^)]*\)|rgb\(\s*23 23 26[^)]*\)|rgb\(\s*6 97 108[^)]*\)/g)].map((m) => m[0])
+  assert.deepEqual(hardcoded, [], `the workstation layer paints from theme tokens, never from the legacy navy/charcoal: ${hardcoded.join(', ')}`)
+
+  // ⑥ The mode switch is an option group, not a menu row: the picked option
+  //    wears the soft accent fill with the primary ink (Arco Radio-button
+  //    checked). The winning layer is the one that decides.
+  const original = readSource('src/original-theme.css')
+  assert.ok(/\.app-shell \.mode-tabs button\.active, \.app-shell \.mode-tabs button\.selected \{[^}]*background:\s*var\(--accent-soft\)\s*!important[^}]*color:\s*var\(--accent\)\s*!important/.test(original), 'the winning layer paints the picked mode with the soft accent fill and the primary ink')
+  assert.ok(/\.mode-tabs \{[^}]*border-radius:\s*2px/.test(workstation), 'the mode switch is a segmented control (radius 2px)')
+  assert.ok(/\.mode-tabs button\.selected \{[^}]*background:\s*var\(--accent-soft\)[^}]*color:\s*var\(--accent\)/.test(workstation), 'the mode switch selection wears the soft accent fill')
+
+  // ⑦ The preview strip states one thing: the label is the title (600) and
+  //    the sub-line is the hint (400). The roles were inverted before.
+  assert.ok(/\.ltx-workspace \.panel-heading > div > span,[\s\S]{0,120}?\{[^}]*color:\s*var\(--text\)[^}]*font-size:\s*12px[^}]*font-weight:\s*600/.test(workstation), 'the preview strip label is the 12px/600 title')
+  assert.ok(/\.ltx-workspace \.panel-heading > div > strong,[\s\S]{0,120}?\{[^}]*color:\s*var\(--muted\)[^}]*font-size:\s*12px[^}]*font-weight:\s*400/.test(workstation), 'the preview strip sub-line is the 12px/400 hint')
+
+  // ⑧ A select is a control: it rides the 36px row and the 400 weight, and
+  //    it must not be stretched by the grid it sits in.
+  assert.ok(/#ltx-preset \{[^}]*min-height:\s*36px[^}]*font-weight:\s*400/.test(workstation), 'the render-preset select rides the 36px control row at the 400 weight')
 }

@@ -71,6 +71,13 @@ token 在 `src/styles/tokens.css` 里全部别名到主题词汇（`--oy-panel: 
   真实合成后校 AA ≥ 4.5:1——"档位上"不等于"读得清"（2026-11-30 用户实测纠正）。Arco 自身
   配对过不了 AA 的小字，取同家族深一档（是档位选择，不是豁免）：如亮主题完成态墨水
   `--success-ink: #006622`。
+- **状态配对 token（2026-11-30 LTX 复核）**：警告与成功态各有「软底 + 深墨」一对 token——
+  `--warn-soft` / `--warn-ink`、`--ok-soft` / `--ok-ink`。暗主题：软底 = 状态色 20% alpha 叠加在
+  `--surface` 上，墨 = 近白（`--chip-ink`）；亮主题：软底 = Arco 同家族 level-1 实档
+  （`#fff7e8` / `#e8ffea`），墨 = level-8 实档（`#a64500` / `#006622`）。
+  **Arco 自身的配对过不了 AA**（orange-6 压中性底实测 2.06:1），所以取同家族深一档——
+  这是档位选择，不是豁免。写死的 `color: var(--warning)` 配中性底（无论底色）一律非法；
+  守卫对四套主题真实合成后校 AA ≥ 4.5:1（亮主题实测 5.68:1 / 6.81:1，暗主题 8.50:1 / 8.72:1）。
 - **不靠颜色单独承载信息。** 状态色必须同时有文字或图标。
 
 ---
@@ -97,6 +104,10 @@ token 在 `src/styles/tokens.css` 里全部别名到主题词汇（`--oy-panel: 
   （如 `.page-heading h1` = 20px/1.4/600，对比页 h2 = 28px/1.29/600）。310 处杂散行高已归档。
 - **禁用 `letter-spacing`**（2026-11-30 删除 114 处）：Arco 全库仅一处 0.3em 装饰字距，中文界面
   不需要字距微调；「紧凑/疏朗」用字号与字重档位表达，不用字距。`text-transform` 同理不用。
+- **UA 归一化（2026-11-30）**：浏览器默认样式表也是一层。`<strong>` 的 UA 默认值是 `bolder`
+  ——嵌在 600 父级里会算成 900；`<small>` 的默认值是 `smaller`——14px 父级里算成 10px，
+  低于 12px 下限。声明扫描类守卫看不见这两条，基座层（`src/styles.css`）显式钉死：
+  `strong, b { font-weight: 600 }`、`small { font-size: 12px }`。
 - 一屏之内不要出现超过 4 级字号。
 - **密度代价记录在案**：侧栏 21 项在 800px 高度窗口需要滚动；模型卡副标题等长注记更多进入
   ellipsis 截断（Arco Typography 规范行为）；每屏信息容量约降三成。这是「全严格」方向的既定取舍。
@@ -139,6 +150,15 @@ token 在 `src/styles/tokens.css` 里全部别名到主题词汇（`--oy-panel: 
 - **2026-11-30：圆角全部对齐 Arco 卡片刻度**——Arco Card 主规则是 `border-radius: none`（0），
   组件只用 0/2/4（large-8 无组件使用）。全部 8px 面板圆角归 0（`.arco-card = radius-none`），
   守卫从"四档白名单"改为逐声明扫描，只放行 `0px / 2px / 4px / 999px`。
+- **别名即逃逸口（2026-11-30 LTX 复核）**：旧的圆角守卫只扫 px 字面量，于是
+  `border-radius: var(--radius)`（别名 → `--oy-radius-lg` = 8px）整条绕过。守卫现在解析别名：
+  8px 别名只允许出现在**已登记的视频子系统语言**里（`src/video-workspace.css` 整文件 +
+  共享层里的 `.video-asset-rail` / `.video-inspector` / `.movie-copilot` / `.movie-project-bar` /
+  `.movie-summary-strip` / `.movie-stage`）。这是**冻结的偏离**：名单外的任何 8px 别名即失败，
+  名单本身不得增长——视频子系统沿用自定语言是区域自定，不是文件豁免（§5.1 末段同款口径）。
+- **创作层面板 = radius-none（2026-11-30）**：Arco Card 主规则是 `border-radius: none`，
+  创作层（LTX / H3 / ZImage / PhotoEdit）面板族一律 0px，包括被 `!important` 层压住的历史 8px；
+  有效层在 `original-theme.css` 钉 `border-radius: 0px !important`。
 - **边框宽度（2026-11-30）**：Arco 编译产物只有 1px（主体）、2px（强调边 / 活动指示）与 0，
   没有 3px+——8 处 `border-left: 3px` 状态条已归 2px。CSS 三角形箭头的 transparent 侧边属于
   几何画法（用边框画三角形），不计入宽度刻度。
@@ -205,6 +225,10 @@ select 同梯）；**竖排菜单项是 40**（`.arco-menu-vertical .arco-menu-i
 | 页签（tabs） | 标题 14px text-2；激活 = 主色文字 + 透明底 + 下边线 |
 | 对话框标题 | 14px / 600 |
 | 页面标题 | 20px / 行高 1.4 / 600（Arco Typography h5）；大标题页（对比页）28px / 1.29 / 600（h3） |
+| 分段控件选中 | 软底 `var(--accent-soft)` + 主色墨 `var(--accent)`（Arco Radio-button checked：`background-color: var(--color-bg-5); color: rgb(var(--primary-6)); font-weight: 500`）——**无侧边条、无灰底**；分段容器本身是控件，2px |
+| 状态 chip | Arco Tag 惯法：高 24 / `padding: 0 8px` / 圆角 2 / 12px / 字重 500 / 透明边框；警告 = `--warn-soft` 底 + `--warn-ink` 墨，成功 = `--ok-soft` 底 + `--ok-ink` 墨（§2.2） |
+| Alert 卡片 | 圆角 2 / `border: 1px solid transparent` / 状态实色底（`--accent-soft` / `--warn-soft`）/ 14px 正文——状态靠底色与墨色，不靠描边 |
+| 选项组（radio-button） | 选中 = 软主色底 + 主色墨 + 字重 500；组容器 2px；与「菜单行选中（字重 500 + 不变色相）」是两族，别混用 |
 
 **CTA 渐变全量退役**（2026-11-30，`--action-from` 删除）：主操作一律平色 accent + 悬停同族相邻档，
 全仓 11 处生成/品牌/导航 CTA 已拍平。`--action-to` 保留为 action 家族小字墨水（眉标/强调文字，
@@ -262,6 +286,35 @@ select/menu-item/tag **全部是 radius-small(2px)**；4px 只属于面板刻度
 winner 层必须钉住次级/危险/图标按钮的 2px 圆角。**改 CSS 后必须用 CDP 量 computed 值确认，
 不靠推理**——本轮正是靠 computed 值发现"original-theme 的 42px/0px 其实是死码"、以及
 "secondary 按钮并没有被 original-theme 的 2px 救到，它渲染的是 0px"。
+
+### 5.3 LTX 2.5 创作屏实测复核（2026-11-30）
+
+需求方给了三张亮色主题下的 LTX 2.5 工作区截图，问「布局、组件、按钮是否符合整个设计规范」。
+做法是逐个疑点用 CDP 量 computed 值（不靠推理），再对照登记册裁决——**改有效层，不改登记册**。
+本轮 9 处实测缺陷全部落地并被守卫钉死：
+
+| # | 现象（实测） | 根因（有效层） | 裁决 |
+| --- | --- | --- | --- |
+| 1 | 吸底生成栏深藏青 `rgba(0,26,77,.96)`，正文 1.06:1 / 小字 2.14:1 读不出 | `visual-system.css` 的 `.composer-panel > .generate-bar`（0,2,0）压过 `workspace-theme.css` 的 `.generate-bar`（0,1,0） | 吸底栏改 `background: var(--surface)`；正文 16.1:1 / 小字 7.1:1 |
+| 2 | 「请更新 ComfyUI 节点」chip `#ff7d00` 压中性底 = 2.06:1 | 写死 `color: var(--warning)` + 中性底 | 走状态配对 token（§2.2）：`#a64500` / `#fff7e8` = 5.68:1 |
+| 3 | render-health 卡片 0px 圆角 + 硬编码黄边 | `workstation.css` 写死值 | 改 Arco Alert 惯法（§5.2）：圆角 2 + 透明边 + 状态实色底 |
+| 4 | `<strong>` 字重 700 / 900 | UA 默认 `bolder`，嵌在 600 父级里算成 900 | 基座层钉 `strong, b { font-weight: 600 }`（§3） |
+| 5 | 「正在连接 ComfyUI…」10px | UA 默认 `smaller` | 基座层钉 `small { font-size: 12px }`（§3） |
+| 6 | 「渲染预设」下拉被截断（60px 高 / 173px 截断 / 字重 600） | `#ltx-preset { min-height:40px; font-weight:600 }` + 两列栅格拉伸 | 选择器归 36px 控件档 + 字重 400 + 单列栅格，全文显示 360px |
+| 7 | 文字/图片模式切换选中态是灰底 | 三层竞争 + `!important` 缺口 | Arco Radio-button checked 惯法：软主色底 + 主色墨（§5.2），实测 `#e8f3ff` / `#165dff` = 5.19:1 |
+| 8 | 「无对白 仅环境声」磁贴 4px 圆角 + 蓝底绿框 + 900 字重 | `creation-workspaces.css` 写死值 | 磁贴归 2px + 同族边框 + 字重 600 |
+| 9 | 面板 8px 圆角 | `original-theme.css` 的 `!important` 压过 `studio-system.css` 的 0px | 面板族在有效层钉 `border-radius: 0px !important`（§5） |
+
+同轮把创作层的写死藏青/炭色清零（`workstation.css` 16 处改为 token 派生：主按钮投影、
+输入聚焦环、空画布蓝晕、参考摘要卡、标题栏连接芯片等），并补三条盲区守卫：圆角别名解析
+（`var(--radius)` → 8px 逃逸口）、UA 归一化、状态配对 AA（四主题真实合成）。新规则全部
+过了变异测试（注入违规 → 确认会咬）。
+
+**本轮未落地、登记为后续项**：视频子系统（`src/video-workspace.css`）保留自己的 8px 面板
+语言；创作层与共享层里还留着一批半透明深色铬（移动端顶栏、媒体仓、提示条、旧提示卡——
+`creation-workspaces.css` / `feature-workspaces.css` / `movie-and-mobile.css` /
+`shell-and-controls.css` / `production-workspace.css` / `scene-composer.css`），
+亮主题下这些仍是深色面。名单与口径见 `AGENTS.md` 的 TODO。
 
 ---
 
