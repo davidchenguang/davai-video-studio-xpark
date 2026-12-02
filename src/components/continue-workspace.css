@@ -87,9 +87,9 @@
 .continue-source-toolbar:has(.continue-source-picker-error){flex-wrap:wrap}
 .continue-source-picker-error{flex:1 0 100%;margin:0;padding:8px 10px;border:1px solid color-mix(in srgb,var(--warning) 40%,var(--line));border-radius: 2px;color:var(--warning);font-size:12px;line-height:1.5}
 .continue-layout,.continue-workspace.single-beat .continue-layout{grid-template-columns:minmax(0,1fr) minmax(280px,320px);align-items:start;gap:14px}
-.continue-editor{display:grid;grid-column:1;grid-row:2;grid-template-columns:minmax(0,1fr) minmax(300px,.8fr);align-items:start;gap:14px}
-.continue-editor>.continue-live-monitor{grid-column:1;grid-row:1}
-.continue-editor>.continue-editor-card{grid-column:2;grid-row:1}
+.continue-editor{display:grid;grid-column:1;grid-row:2;grid-template-columns:minmax(0,1fr) minmax(300px,.8fr);align-items:stretch;gap:14px}
+.continue-editor>.continue-live-monitor{grid-column:1;grid-row:1;display:flex;flex-direction:column}
+.continue-editor>.continue-editor-card{grid-column:2;grid-row:1;display:flex;flex-direction:column}
 .continue-editor>.continue-inline-error,.continue-editor>.video-export-actions,.continue-editor>.continue-final-output{grid-column:1/-1}
 .continue-settings{grid-column:2;grid-row:2;position:static}
 .continue-settings .continue-fields{grid-template-columns:1fr}
@@ -108,6 +108,12 @@
 .continue-editor-actions{align-items:stretch;flex-direction:column}
 .continue-editor-actions button{justify-content:center;width:100%;min-height:36px}
 .continue-live-monitor{box-shadow:none}
+/* 两列底边收口（登记册 §8.6 两列底边律）：>1370px 两列布局下监视器列随编辑卡拉伸，
+   视频/占位区吃掉多余高度。限宽门槛防止单列堆叠时空态塌陷与长视频失去限高。 */
+@media(min-width:1371px){
+  .continue-editor>.continue-live-monitor .continue-preview,.continue-editor>.continue-live-monitor .continue-render-preview figure>div,.continue-editor>.continue-live-monitor>.continue-monitor-empty,.continue-editor>.continue-live-monitor>.continue-render-placeholder{min-height:0;height:100%;flex:1}
+  .continue-editor>.continue-live-monitor .continue-preview{max-height:none}
+}
 .continue-live-monitor .continue-preview,.continue-live-monitor .continue-render-preview figure>div,.continue-live-monitor>.continue-monitor-empty,.continue-live-monitor>.continue-render-placeholder{min-height:330px}
 .settings-collapsed .continue-layout,.continue-workspace.single-beat.settings-collapsed .continue-layout{grid-template-columns:minmax(0,1fr)}
 .settings-collapsed .continue-editor{grid-column:1;grid-template-columns:minmax(0,1.2fr) minmax(300px,.8fr)}

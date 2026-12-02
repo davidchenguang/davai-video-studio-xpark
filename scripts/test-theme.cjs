@@ -797,6 +797,15 @@ const MICRO_WHITELIST = [
     const scratchCss = readSource('src/scratchpad.css')
     assert.ok(/\.scratchpad-layout \{[^}]*align-items: stretch;/.test(scratchCss), 'the scratchpad two-column row stretches so the tool rail bottoms out with the editor card (no dead space under the rail)')
     assert.ok(/\.scratchpad-tools \{ grid-area: tools; display: grid; grid-template-rows: minmax\(0, 1fr\) auto;/.test(scratchCss), 'the scratchpad tool rail gives the spare height to the tool grid and pins the model card to auto (no hollow gap inside the rail)')
+    // 两列底边收口推广（2026-12-02 普查）：续接视频与图片编辑的左右两列同样 stretch 收口。
+    // 其余多栏屏（LTX/ACE/H3 图片/Music 3/设置）走 sticky 短列律，禁用 stretch 收口。
+    const contCss = readSource('src/components/continue-workspace.css')
+    const photoCss = readSource('src/components/photo-edit.css')
+    assert.ok(/\.continue-editor\{[^}]*align-items:stretch/.test(contCss), 'the continue editor row stretches so the live monitor bottoms out with the editor card (no dead space under the monitor)')
+    assert.ok(/@media\(min-width:1371px\)\{[^@]*\.continue-editor>\.continue-live-monitor \.continue-preview\{max-height:none\}/.test(contCss.replace(/\n/g, '')), 'the monitor video only absorbs spare height inside the two-column layout (>=1371px); the stacked single column keeps its clamps')
+    assert.ok(/\.photo-edit-grid\{[^}]*align-items:stretch/.test(photoCss), 'the photo-edit two-column row stretches so the right rail bottoms out with the left cards')
+    assert.ok(/\.photo-edit-left,\.photo-edit-right\{[^}]*grid-template-rows:minmax\(0,1fr\) auto/.test(photoCss), 'the photo-edit rails distribute spare height (stretching card, pinned auto card) like the scratchpad law')
+    assert.ok(/@media\(min-width:901px\)\{[^@]*\.photo-edit-result \.photo-edit-result-stage\{flex:1\}/.test(photoCss.replace(/\n/g, '')), 'the result stage absorbs the stretch only in the two-column layout (>=901px); the stacked single column keeps its natural height')
     assert.ok(/\.no-window-caption \.titlebar \{ padding-right: 0 !important; \}/.test(vwcss) && /\.no-window-caption \.studio-topbar \.video-window-gutter \{ display: none; \}/.test(vwcss), 'macOS and browsers carry no caption: the reserved gutter collapses so the header extends to the right edge (no fake window buttons)')
     const wcoApp = readSource('src/App.tsx')
     assert.ok(/function WindowControls\(\)/.test(wcoApp) && /<span className="video-window-gutter"><WindowControls \/><\/span>/.test(wcoApp) && wcoApp.includes("getWindowControls().then"), 'StudioTopBar mounts the WindowControls component in the reserved gutter (Linux renders caption buttons there; other platforms render nothing)')
