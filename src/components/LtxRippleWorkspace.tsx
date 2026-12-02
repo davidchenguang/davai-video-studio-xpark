@@ -130,8 +130,8 @@ export function LtxRippleWorkspace({ settings, outputDirectory, connected, liveC
     } catch (reason) { setError(reason instanceof Error ? reason.message : String(reason)) }
     finally { setWorking(false) }
   }
-  return <div className="ripple-workspace">
-    <header className="ripple-heading"><div><span className="ripple-kicker">首帧到全帧</span><h1>LTX Ripple</h1><p>修改首帧，并让这次编辑沿原始片段的运动与节奏延续到每一帧。</p></div><button type="button" className="ripple-reset" disabled={preparing} onClick={() => { localStorage.removeItem(storageKey); setDraft({ ...initialDraft, seed: Math.floor(Math.random() * 1_000_000_000) }); setError('') }}><RotateCcw size={15}/> 重置输入</button></header>
+  return <div className="standard-page ripple-workspace">
+    <header className="page-heading"><div><h1>LTX Ripple</h1><p>修改首帧，并让这次编辑沿原始片段的运动与节奏延续到每一帧。</p></div><button type="button" className="ripple-reset" disabled={preparing} onClick={() => { localStorage.removeItem(storageKey); setDraft({ ...initialDraft, seed: Math.floor(Math.random() * 1_000_000_000) }); setError('') }}><RotateCcw size={15}/> 重置输入</button></header>
     <div className="ripple-grid">
       <div className="ripple-controls">
         <section className="ripple-card"><div className="ripple-section-title"><span>01</span><div><h2>源视频运动</h2><p>视频提供运动、构图、节奏与音频。</p></div></div>{sourceUrl ? <div className="ripple-source"><ReliableVideo src={sourceUrl} controls preload="metadata" playsInline /></div> : <button className="ripple-source" type="button" onClick={() => void choose('video')}><span className="ripple-empty-media"><Video size={28}/><strong>选择源视频</strong><small>MP4 或其他受支持的本地片段</small></span></button>}{draft.source && <div className="ripple-file-row"><span title={draft.source.path}>{draft.source.name}</span><button type="button" onClick={() => void choose('video')}>替换</button></div>}{busy && <p className="ripple-muted" role="status"><LoaderCircle size={14} className="ripple-spin"/> {busy}…</p>}{metadata && <p className="ripple-muted">{metadata.width} × {metadata.height} · {metadata.duration.toFixed(1)} 秒 · {metadata.frameCount} 帧</p>}</section>

@@ -564,6 +564,10 @@ H3 视频
   视频，支持 T2V、I2V、Ref2VA。」），副标题 12px muted、窄屏截断。不另加条带：
   分区页签 + 每区 intro 已是两层标题，再叠一层页头条带就是三层。守卫钉
   `.video-mode-identity h1` 规格（变异测试过）。
+- **页头原点律（2026-12-02）**：页头标题块（`.page-heading > :first-child`）`align-self:
+  flex-start`——h1 恒落内容列原点 (244, 72)，右侧动作槽（`.heading-actions`/状态徽标）
+  垂直居中于标题块，不把标题往下挤。页头不再写眉标/导语行（Ripple「首帧到全帧」、
+  片段工坊「编辑 / 拼接 / 提取」、草稿本「提示词工坊」等全部删除）。
 - **H3 视频回归全站统一 header（2026-12-02 二次修正）**：用户看图指出「header」指的不是
   页标题字号，而是 H3 图片等屏顶部那条标准 header 条（工作区名 + 项目 + 查找设置 +
   对比 + 引擎状态）。此前该屏把标准 titlebar 整个 `display:none` 换成自造 ModeBar，而
@@ -574,6 +578,9 @@ H3 视频
   标准 `.page-heading`（`.video-page-heading` 只补壳内排布，字号/行高单一来源）。
   壳网格从 `52px 1fr 64px` 改 `auto 1fr 64px`，titlebar 四屏实测同为 48px。守卫四条
   钉（titlebar 不隐藏、单一来源规则在、页头排布、副标题墨水），变异测试全咬。
+  同日页边距统一后：壳自带 24px 内缩（`.video-workspace-shell` padding
+  `var(--oy-space-6) var(--oy-space-6) 0`），页头只留光学 2px + 下分隔距，
+  h1 与标准族同落 (244, 72)。
 
 ### 8.5 焦点与键盘
 
@@ -656,6 +663,7 @@ H3 视频
 | --- | --- | --- |
 | 标题层级 | `.page-heading h1` 五份竞争规则合一到 `--oy-font-display`；角色屏补语义 h1；续接屏规则链收编；其设置栏 h2 从 10px+uppercase 改回 13px 段标题 | ✅ 已落地（`c483489`） |
 | 页面外框 | `.create-page/.standard-page` 从 10 处定义（6 条基础 + 7 条死断点）收成一条：`padding: var(--oy-space-6) var(--oy-space-6) var(--oy-space-8)`，宽 1720px 居中；`--space-panel` 收编为 `--oy-space-panel`（定值 24px，替换 `clamp(20px,1.7vw,30px)`——实机 25.16px 落在半像素上）。改完 1480–480px 六个宽度下分数边距为 0，面板边缘全部落整数 | ✅ 已落地 |
+| 页边距全站统一（2026-12-02） | 用户指出各屏内容区左上角起始位置不一致。普查 21 屏：14 屏 h1 已落 (244,72)，7 屏异类（H3 视频 12px、续接 22px、Ripple 26/28px、图片编辑 27/28px、片段工坊 12px、影片剪辑 0px、草稿本 38px clamp）。收编：①异类屏全部挂 `.standard-page`（Ripple/图片编辑/续接/草稿本），删各自私有外框与页头规则，页头走标准 `.page-heading`；②H3 视频壳 `.video-workspace-shell` 自带 `var(--oy-space-6)` 内缩（页头只留光学 2px）；③片段工坊 12/18px → `--oy-space-6`；④影片剪辑 `.movie-integrated` 行头改标准 `.page-heading` + 24px 内缩。页头标题块 `align-self: flex-start` 钉死原点（h1 恒落 (244,72)，与右侧动作槽高度无关）。眉标/导语行删除（Ripple kicker、图片编辑 eyebrow、片段工坊 eyebrow、草稿本 kicker——登记册 §8.4「不加眉标」）。死令牌 `--ripple-kicker`/`--photo-edit-eyebrow` 删除。窄屏：standard-page 家族落 §8.4 的 16/12px；H3 视频/片段工坊/影片剪辑全出血壳保持 24px。守卫钉 7 条变异测试全咬 | ✅ 已落地 |
 | 第二强调色 | 非影片屏上的 `--identity-movie` 紫色全部收编：Z-Image/H3 图片模式图标未选中态紫/青 → `--muted`；设置 GPU 路由选中卡紫框紫渐变 → accent 系 `color-mix`；状态栏渲染估时 → `--info-accent`；场景编排下区四色顶边（蓝/紫/蓝/黄）→ 单条 `--line-strong`；参考图构图徽标 → `--info-accent`；标题栏模式微件硬编码紫 → accent。删死样式：`.h3-pro-review-toggle`/`.h3-pro-refine-control`（TSX 无引用）、`.file-pill strong`、`.movie-summary-strip`、`.runtime-meter i`、被 `!important` 全量压制的 `--spectrum` 渐变边框组与定义。紫色现在只活在影片身份家族（`.movie-editor-standalone`、`--playhead`、`--asset-*`、D15 登记的生成 CTA 彩虹渐变）。四主题 × 四屏 computed 扫描紫色残留为 0 | ✅ 已落地 |
 
 保留为后续审计的死样式（本步不删，涉及面更广）：`source-media-*` 整族（`source-media-modal` 已无 TSX 引用）、`.movie-steps` 四色页签（影片屏身份家族，刻意保留）。

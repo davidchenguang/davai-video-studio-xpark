@@ -166,8 +166,8 @@
 .studio-shell-active .job-list { overflow: hidden; }
 .studio-shell-active .movie-page { max-width: none; }
 .studio-shell-active .movie-editor-workspace { grid-template-columns: 220px minmax(0, 1fr) 320px; min-height: 56vh; }
-.studio-shell-active .clip-master-workspace { height: auto; min-height: calc(100dvh - 120px); padding: 12px; }
-.studio-shell-active .clip-workspace-heading h1 { font-size: 16px; }
+/* 片段工坊与全站页面同框：横向内缩 24px（纵向可用高度按新内缩补偿，不动既有节奏）。 */
+.studio-shell-active .clip-master-workspace { height: auto; min-height: calc(100dvh - 96px); padding: var(--oy-space-6); }
 
 @media (max-width: 1180px) {
   .studio-topbar .video-project-name { display: none; }

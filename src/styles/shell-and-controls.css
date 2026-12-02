@@ -427,12 +427,20 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
    capped, centred, and its gutter comes from the spacing scale. The old
    padding was viewport-relative (clamp(18px, 2.4vw, 38px) → 35.52px on a
    1480px window), which put the column's edges on half-pixels — every border
-   inside inherited the offset, which is why the panels never quite lined up. */
+   inside inherited the offset, which is why the panels never quite lined up.
+   Every page-type workspace reaches this rule by carrying `standard-page`;
+   no screen may declare its own outer padding or column width. */
 .create-page, .standard-page { width: min(1720px, 100%); min-height: 100%; margin-inline: auto; padding: var(--oy-space-6) var(--oy-space-6) var(--oy-space-8); }
 @media (max-width: 760px) {
   .create-page, .standard-page { padding: var(--oy-space-4) var(--oy-space-3) var(--oy-space-7); }
 }
 .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 18px; }
+/* The title block owns the origin: it starts at the content origin on every
+   screen, whatever height the right-hand slot happens to have. The slot
+   itself stays centred against the title block. */
+.page-heading > :first-child { align-self: flex-start; }
+/* The heading's right-hand slot: a row of controls that never shrinks. */
+.page-heading > .heading-actions { display: flex; align-items: center; gap: 9px; flex: 0 0 auto; }
 .eyebrow { margin: 0 0 7px !important; color: var(--accent) !important; font-size: 12px !important; font-weight: 600;  }
 .page-heading h1 { margin: 0; font-family: var(--oy-font-family); font-size: var(--oy-font-display); line-height: 1.4;  }
 .page-heading p { margin: 7px 0 0; color: var(--muted); font-size: 14px; }

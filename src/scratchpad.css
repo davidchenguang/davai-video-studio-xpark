@@ -1,10 +1,8 @@
 .studio-view-scratchpad .main-area { overflow: auto; background: radial-gradient(circle at 18% 0%, rgb(19 76 163 / 22%), transparent 36%), radial-gradient(circle at 85% 18%, rgb(90 37 176 / 16%), transparent 32%), var(--bg); }
-.scratchpad-workspace { --scratch-line: var(--line); --scratch-panel: var(--scratch-glass); display: grid; gap: 18px; width: min(1500px, 100%); min-height: 100%; margin: 0 auto; padding: clamp(18px, 3vw, 38px); color: var(--text); }
-.scratchpad-hero { display: flex; align-items: end; justify-content: space-between; gap: 24px; min-height: 120px; padding: 4px 4px 12px; }
-.scratchpad-hero h1 { margin: 6px 0 5px; font-size: 28px; line-height: 1.29; font-weight: 600;  }
-.scratchpad-hero p { max-width: 720px; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5715; }
-.scratchpad-kicker { display: inline-flex; align-items: center; gap: 6px; color: var(--info-accent); font-size: 12px; font-weight: 600;  text-transform: uppercase; }
-.scratchpad-status { display: flex; align-items: center; gap: 11px; min-width: 250px; padding: 12px 14px; border: 1px solid var(--scratch-line); border-radius: 0px; background: var(--scratch-chip); }
+/* 页面外框由 .standard-page 统一给（登记册 §8.4）；页头走标准 .page-heading，
+   草稿本只留下自己的底色与状态卡，不再自订标题字级与外框。 */
+.scratchpad-workspace { --scratch-line: var(--line); --scratch-panel: var(--scratch-glass); display: grid; gap: 18px; color: var(--text); }
+.scratchpad-status { display: flex; align-items: center; gap: 11px; min-width: 250px; flex: 0 0 auto; padding: 12px 14px; border: 1px solid var(--scratch-line); border-radius: 0px; background: var(--scratch-chip); }
 .scratchpad-status > i { width: 9px; height: 9px; border-radius: 50%; background: var(--muted-2); box-shadow: 0 0 0 5px rgb(107 119 133 / 10%); }
 .scratchpad-status > i.ready { background: var(--status-ok); box-shadow: 0 0 0 5px color-mix(in srgb, var(--status-ok) 10%, transparent); }
 .scratchpad-status span { display: grid; min-width: 0; }
@@ -42,5 +40,5 @@
 .scratchpad-duration { display: flex; align-items: center; gap: 8px; padding: 10px 15px 0; color: var(--muted); font-size: 12px; }.scratchpad-duration input { width: 72px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--surface-2); color: var(--text); font-size: 14px; }
 .scratchpad-compiler pre { min-height: 170px; max-height: 360px; overflow: auto; margin: 10px 15px; padding: 16px; border: 1px solid var(--line); border-radius: 0px; background: var(--bg); color: var(--text); font: 12px/1.5715 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre-wrap; }
 .scratchpad-compiler > footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 12px 15px; border-top: 1px solid var(--scratch-line); }.scratchpad-compiler > footer > span { max-width: 70ch; color: var(--muted); font-size: 12px; }.scratchpad-compiler > footer button { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
-@media (max-width: 900px) { .scratchpad-layout { grid-template-columns: 1fr; grid-template-areas: "canvas" "tools" "compiler"; }.scratchpad-hero { align-items: start; flex-direction: column; }.scratchpad-status { width: 100%; }.scratchpad-destinations { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 560px) { .scratchpad-workspace { padding: 12px; }.scratchpad-tool-grid, .scratchpad-destinations { grid-template-columns: 1fr; }.scratchpad-canvas > header { align-items: start; flex-direction: column; }.scratchpad-compiler > footer { align-items: stretch; flex-direction: column; } }
+@media (max-width: 900px) { .scratchpad-layout { grid-template-columns: 1fr; grid-template-areas: "canvas" "tools" "compiler"; }.scratchpad-status { width: 100%; }.scratchpad-destinations { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .scratchpad-tool-grid, .scratchpad-destinations { grid-template-columns: 1fr; }.scratchpad-canvas > header { align-items: start; flex-direction: column; }.scratchpad-compiler > footer { align-items: stretch; flex-direction: column; } }

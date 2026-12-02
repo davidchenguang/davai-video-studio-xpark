@@ -44,10 +44,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
 .scene-add-reference { min-height:190px; }
 .scene-lower-grid { gap:12px; }
 .scene-composer input:not([type=checkbox]),.scene-composer select,.scene-composer textarea { background:var(--bg); border-color:var(--line); border-radius:2px; }
-.clip-master-workspace { position:fixed; inset:48px 0 28px var(--sidebar); z-index:var(--oy-z-panel); background:var(--bg); display:flex; flex-direction:column; padding:18px; gap:12px; overflow:auto; }
-.clip-workspace-heading { display:flex; justify-content:space-between; gap:20px; align-items:center; }
-.clip-workspace-heading h1 { font-size:24px; margin:3px 0;  }
-.clip-workspace-heading>div:last-child { display:flex; gap:8px; }
+.clip-master-workspace { position:fixed; inset:48px 0 28px var(--sidebar); z-index:var(--oy-z-panel); background:var(--bg); display:flex; flex-direction:column; padding:var(--oy-space-6); gap:12px; overflow:auto; }
 .clip-segment-editor { flex:1; min-height:320px; overflow:auto; }
 .clip-segment-editor .clip-master-modal { width:100%; max-width:none; max-height:none; height:100%; background:transparent; border:0; box-shadow:none; display:block; }
 .clip-segment-editor .clip-master-header,.clip-segment-editor .clip-master-footer { display:none; }
@@ -368,10 +365,10 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
 .clip-master-workspace { background:var(--bg); }
 .main-area .clip-master-workspace { position:relative; inset:auto; min-height:calc(100dvh - 110px); height:calc(100dvh - 90px); }
 .clip-master-workspace>.studio-empty { flex:1; display:grid; place-content:center; }
-.clip-workspace-heading select { max-width:180px; }
+.clip-master-workspace select { max-width:180px; }
 .minimax-workspace .composer-panel>.studio-preview { order:50!important; }
 .minimax-workspace .studio-preview { background:var(--surface); }
-@media(max-width:800px) { .clip-workspace-heading { flex-wrap:wrap; } .clip-workspace-heading>div:last-child { flex-wrap:wrap; } .clip-segment-editor .clip-master-body { display:flex; flex-direction:column; } .clip-segment-editor .clip-master-preview { position:static; } .clip-master-workspace { min-width:0; } }
+@media(max-width:800px) { .clip-master-workspace .heading-actions { flex-wrap:wrap; } .clip-segment-editor .clip-master-body { display:flex; flex-direction:column; } .clip-segment-editor .clip-master-preview { position:static; } .clip-master-workspace { min-width:0; } }
 .movie-integrated[hidden] { display:none!important; } .movie-editor-route .clip-master-workspace { left:0; }
 
 /* Shared application shell and surfaces */

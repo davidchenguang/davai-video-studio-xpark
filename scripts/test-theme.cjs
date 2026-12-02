@@ -782,7 +782,38 @@ const MICRO_WHITELIST = [
     const vwcss = readSource('src/video-workspace.css')
     assert.ok(/\.video-shell-active > \.titlebar > :not\(\.studio-topbar\) \{ display: none !important; \}/.test(vwcss), 'the H3 shell shows the standard StudioTopBar header and hides the rest of the titlebar (single source, same rule as studio views)')
     assert.ok(!/\.video-shell-active > \.titlebar, \.video-shell-active > \.status-bar \{ display: none; \}/.test(vwcss), 'the H3 shell no longer hides the standard titlebar')
-    assert.ok(/\.video-page-heading \{[^}]*padding: var\(--oy-space-3\) var\(--oy-space-3\) var\(--oy-space-2\)/.test(vwcss) && !/video-mode-identity/.test(vwcss), 'the H3 page heading rides the standard .page-heading classes inside the shell (no bespoke toolbar identity)')
+    assert.ok(/\.video-page-heading \{[^}]*margin: 0 0 12px;[^}]*padding: 0 2px 9px/.test(vwcss) && !/video-mode-identity/.test(vwcss), 'the H3 page heading rides the standard .page-heading anatomy inside the shell (title at the shared 24px gutter, no bespoke toolbar identity)')
+    assert.ok(/\.video-workspace-shell \{[^}]*padding: var\(--oy-space-6\) var\(--oy-space-6\) 0/.test(vwcss), 'the H3 shell carries the shared 24px page gutter (one frame for every workspace)')
+
+    // 页面外框一条（2026-12-02 页边距统一）：全站只有 shell-and-controls.css 这一处
+    // 页框定义；页型工作区一律带 .standard-page 进来，任何屏幕不得自订外框内缩。
+    // H3 视频的全出血壳与影片剪辑的内嵌壳的 24px 也属同一条（在各自有效层）。
+    const shellCss = readSource('src/styles/shell-and-controls.css')
+    assert.ok(/\.create-page, \.standard-page \{ width: min\(1720px, 100%\); min-height: 100%; margin-inline: auto; padding: var\(--oy-space-6\) var\(--oy-space-6\) var\(--oy-space-8\); \}/.test(shellCss), 'the page frame law stays single-source in shell-and-controls.css (24px gutter from the scale)')
+    assert.ok(/\.page-heading > :first-child \{ align-self: flex-start; \}/.test(shellCss), 'the page title block owns the heading origin (flex-start, not centred against a taller action slot)')
+    for (const [file, cls] of [
+      ['src/components/ltx-ripple.css', 'ripple-workspace'],
+      ['src/components/photo-edit.css', 'photo-edit-workspace'],
+      ['src/components/continue-workspace.css', 'continue-workspace'],
+      ['src/scratchpad.css', 'scratchpad-workspace'],
+    ]) {
+      const css = readSource(file)
+      const base = css.split('@media')[0]
+      const m = base.match(new RegExp('\\.' + cls + '\\s*\\{([^}]*)\\}'))
+      assert.ok(m && !/padding/.test(m[1]) && !/(^|[^-])width\s*:/.test(m[1]) && !/max-width/.test(m[1]) && !/margin/.test(m[1]), `${cls} declares no private page frame (padding/width/margin live in .standard-page)`)
+    }
+    const rippleTs = readSource('src/components/LtxRippleWorkspace.tsx')
+    const photoTs = readSource('src/components/PhotoEditWorkspace.tsx')
+    const contTs = readSource('src/components/ContinueWorkspace.tsx')
+    const scratchTs = readSource('src/components/ScratchpadWorkspace.tsx')
+    for (const [name, src] of [['LTX Ripple', rippleTs], ['图片编辑', photoTs], ['续接视频', contTs], ['草稿本', scratchTs]]) {
+      assert.ok(/className="standard-page /.test(src) || /className=\{`standard-page /.test(src), `${name} reaches the page frame law through .standard-page`)
+    }
+    const clipCss = readSource('src/production-workspace.css')
+    assert.ok(/\.clip-master-workspace \{ position:fixed; inset:48px 0 28px var\(--sidebar\); z-index:var\(--oy-z-panel\); background:var\(--bg\); display:flex; flex-direction:column; padding:var\(--oy-space-6\);/.test(clipCss), 'the clip master frame rides the shared 24px gutter (not a private 12/18px)')
+    const movieCss = readSource('src/movie-workspace.css')
+    assert.ok(/\.movie-integrated:not\(\[hidden\]\) \{ height: 100%; display: grid; grid-template-rows: auto minmax\(0, 1fr\); overflow: hidden; padding: var\(--oy-space-6\) var\(--oy-space-6\) 0; \}/.test(movieCss), 'the movie shell carries the shared 24px page gutter')
+    assert.ok(!/\.movie-workspace-heading/.test(movieCss), 'the movie heading markup rides the standard .page-heading (no bespoke heading class left in CSS)')
     // 生效层（original-theme !important）必须与两行布局一致：单行是 titlebar 被隐藏时代的旧形状，
     // 会让 main-area 顶到 y=0、页头被 titlebar 盖住（2026-12-02 实测回归过一次）。
     const origTheme = readSource('src/original-theme.css')
@@ -1107,14 +1138,6 @@ const MICRO_WHITELIST = [
     // The light page ground carries a soft green glow, so the secondary ink
     // has to read on the tinted ground too, not only on the flat background.
     const tintedGround = '#cadedb'
-    for (const token of ['--ripple-kicker', '--photo-edit-eyebrow']) {
-      const value = resolve(light, token)
-      assert.ok(value, `light: ${token} is defined`)
-      const ratio = contrast(value, bg)
-      assert.ok(ratio >= 4.5, `light: ${token} (${value}) passes AA-normal on the page ground (${bg}) — ${ratio.toFixed(2)}:1`)
-      const tintedRatio = contrast(value, tintedGround)
-      assert.ok(tintedRatio >= 4.5, `light: ${token} (${value}) passes AA-normal on the tinted page ground (${tintedGround}) — ${tintedRatio.toFixed(2)}:1`)
-    }
     const muted = resolve(light, '--muted')
     assert.ok(muted, 'light: --muted is defined')
     for (const ground of [bg, resolve(light, '--surface-2'), tintedGround]) {
@@ -1139,11 +1162,7 @@ const MICRO_WHITELIST = [
   const ripple = readSource('src/components/ltx-ripple.css')
   const photo = readSource('src/components/photo-edit.css')
   assert.ok(/\.ripple-workspace\{[^}]*color:var\(--text/.test(ripple), 'the Ripple page text follows the theme ground')
-  assert.ok(/\.ripple-heading p\{[^}]*color:var\(--muted/.test(ripple), 'the Ripple subtitle follows the theme ground')
-  assert.ok(/\.ripple-kicker\{[^}]*color:var\(--ripple-kicker/.test(ripple), 'the Ripple eyebrow uses its theme token')
   assert.ok(/\.photo-edit-workspace\{[^}]*color:var\(--text/.test(photo), 'the photo-edit page text follows the theme ground')
-  assert.ok(/\.photo-edit-heading p\{[^}]*color:var\(--muted/.test(photo), 'the photo-edit subtitle follows the theme ground')
-  assert.ok(/\.photo-edit-eyebrow\{[^}]*color:var\(--photo-edit-eyebrow/.test(photo), 'the photo-edit eyebrow uses its theme token')
   // The tool workspaces are normal themed panels (2026-11-30): cards follow
   // the theme, the media frames (video/image stages) stay dark as content
   // surfaces. The card ink is therefore the theme's own ink.

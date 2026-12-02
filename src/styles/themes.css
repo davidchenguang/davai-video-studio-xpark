@@ -87,10 +87,6 @@
   /* LTX Ripple and photo edit are normal themed workspaces (2026-11-30,
      user decision): panels follow the theme, only media frames stay dark.
      The tool tokens alias the theme vocabulary instead of a private palette. */
-  /* Eyebrows ride arcoblue-7 (not 6): the tinted light page ground needs the
-     deeper stop to keep AA-normal (guard-pinned below). */
-  --ripple-kicker: var(--action-to);
-  --photo-edit-eyebrow: var(--action-to);
   --tool-ink: var(--text);
   --tool-ink-muted: var(--muted);
   --tool-card-from: var(--panel-glow-from, var(--surface));

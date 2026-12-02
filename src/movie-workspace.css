@@ -7,9 +7,6 @@
 .movie-frame-handoff select { width: 100%; min-width: 0; min-height: 32px; padding: 6px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--surface); color: var(--text); }
 .movie-frame-handoff button { white-space: normal; }
 .movie-integrated .movie-editor-bottom-bar { padding-bottom: 60px; }
-.movie-workspace-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px 0; }
-.movie-workspace-heading h1 { margin: 0; font-size: 20px; }
-.movie-workspace-heading p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
 .movie-editor { min-width: 0; max-width: 100%; box-sizing: border-box; }
 .movie-media-browser { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 .movie-search { display: grid; gap: 5px; padding: 8px 10px 0; color: var(--muted); font-size: 12px; }
@@ -84,11 +81,10 @@
 
 /* Movie owns the available shell cell; content never sets workstation height. */
 .studio-shell-active > .main-area:has(.movie-integrated:not([hidden])) { overflow: hidden; }
-.movie-integrated:not([hidden]) { height: 100%; display: grid; grid-template-rows: 34px minmax(0, 1fr); overflow: hidden; }
-.movie-integrated .movie-workspace-heading { padding: 2px 10px; flex-wrap: nowrap; gap: 8px; }
-.movie-integrated .movie-workspace-heading h1 { font-size: 14px; }
-.movie-integrated .movie-workspace-heading p { display: none; }
-.movie-integrated .movie-workspace-heading button { min-height: 28px; padding: 3px 8px; font-size: 12px; }
+/* 影片剪辑与全站同框：内容列内缩 24px，页头走标准 .page-heading（标题 20px/600）。
+   编辑器本体保留自己的密排栅格，只让出外框。 */
+.movie-integrated:not([hidden]) { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; padding: var(--oy-space-6) var(--oy-space-6) 0; }
+.movie-integrated .page-heading button { min-height: 28px; padding: 3px 8px; font-size: 12px; flex: 0 0 auto; }
 .movie-integrated > .movie-desktop, .davai-movie-window > .movie-desktop {
   height: 100%; min-height: 0; padding: 6px; gap: 0; overflow: hidden;
   grid-template-rows: 32px minmax(130px, 1fr) 7px minmax(120px, min(var(--movie-timeline-height), 38%)) 30px;
