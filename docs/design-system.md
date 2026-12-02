@@ -143,19 +143,21 @@ token 在 `src/styles/tokens.css` 里全部别名到主题词汇（`--oy-panel: 
 | --- | --- | --- |
 | `--oy-radius-xs` / `--oy-radius` | 2px | 控件（按钮/输入/选择器/徽标）——Arco 控件即 small-2 |
 | `--oy-radius-sm` | 4px | 面板、弹层、对话框（Arco medium-4） |
-| `--oy-radius-lg` | 8px | 大型特写面板（Arco large-8） |
+| `--oy-radius-lg` | 8px | Arco 刻度表里的大档，**零组件使用**——2026-12-02 起不得用于任何 `border-radius`（守卫 ① 钉死） |
 | `--oy-radius-full` | 999px | 胶囊、状态点（Arco circle） |
 
 - 433 处 3–29px 旧值已归档（3→2、5/6/7→4、9–29→8、99px→999px），守卫钉死四档。
 - **2026-11-30：圆角全部对齐 Arco 卡片刻度**——Arco Card 主规则是 `border-radius: none`（0），
   组件只用 0/2/4（large-8 无组件使用）。全部 8px 面板圆角归 0（`.arco-card = radius-none`），
   守卫从"四档白名单"改为逐声明扫描，只放行 `0px / 2px / 4px / 999px`。
-- **别名即逃逸口（2026-11-30 LTX 复核）**：旧的圆角守卫只扫 px 字面量，于是
-  `border-radius: var(--radius)`（别名 → `--oy-radius-lg` = 8px）整条绕过。守卫现在解析别名：
-  8px 别名只允许出现在**已登记的视频子系统语言**里（`src/video-workspace.css` 整文件 +
-  共享层里的 `.video-asset-rail` / `.video-inspector` / `.movie-copilot` / `.movie-project-bar` /
-  `.movie-summary-strip` / `.movie-stage`）。这是**冻结的偏离**：名单外的任何 8px 别名即失败，
-  名单本身不得增长——视频子系统沿用自定语言是区域自定，不是文件豁免（§5.1 末段同款口径）。
+- **别名即逃逸口 → 已封死（2026-11-30 立规，2026-12-02 收口）**：旧的圆角守卫只扫 px 字面量，于是
+  `border-radius: var(--radius)`（别名 → `--oy-radius-lg` = 8px）整条绕过。守卫因此改为解析别名。
+  2026-11-30 当时把「视频子系统的 8px 面板语言」登记为**冻结的偏离**（`src/video-workspace.css`
+  整文件 + 共享层里的 `.video-asset-rail` / `.video-inspector` / `.movie-copilot` /
+  `.movie-project-bar` / `.movie-summary-strip` / `.movie-stage`）。**2026-12-02 全局统一时该偏离
+  已退役**：Arco 的 large-8 档零组件使用，而用户看到的「有的直角有的圆角」里最刺眼的一处正是
+  H3 视频屏的 8px 大面板。现在任何形式（px 字面量 / `var(--oy-radius-lg)` / `var(--radius)`）的
+  8px 圆角一律失败，`--radius` 别名本身已从 `tokens.css` 删除（它是逃逸口，不是档位）。
 - **创作层面板 = radius-none（2026-11-30）**：Arco Card 主规则是 `border-radius: none`，
   创作层（LTX / H3 / ZImage / PhotoEdit）面板族一律 0px，包括被 `!important` 层压住的历史 8px；
   有效层在 `original-theme.css` 钉 `border-radius: 0px !important`。
@@ -310,11 +312,75 @@ winner 层必须钉住次级/危险/图标按钮的 2px 圆角。**改 CSS 后�
 （`var(--radius)` → 8px 逃逸口）、UA 归一化、状态配对 AA（四主题真实合成）。新规则全部
 过了变异测试（注入违规 → 确认会咬）。
 
-**本轮未落地、登记为后续项**：视频子系统（`src/video-workspace.css`）保留自己的 8px 面板
-语言；创作层与共享层里还留着一批半透明深色铬（移动端顶栏、媒体仓、提示条、旧提示卡——
-`creation-workspaces.css` / `feature-workspaces.css` / `movie-and-mobile.css` /
+**本轮未落地、登记为后续项**：创作层与共享层里还留着一批半透明深色铬（移动端顶栏、媒体仓、
+提示条、旧提示卡——`creation-workspaces.css` / `feature-workspaces.css` / `movie-and-mobile.css` /
 `shell-and-controls.css` / `production-workspace.css` / `scene-composer.css`），
 亮主题下这些仍是深色面。名单与口径见 `AGENTS.md` 的 TODO。
+（视频子系统的 8px 面板语言当时登记为后续项——**已于 2026-12-02 由 §5.4 收口退役**。）
+
+### 5.4 圆角角色律（2026-12-02 全局统一）
+
+需求方指出「有的页面边框是直角，有的是圆角」，要求按 Arco 规范统一。做法与 §5.3 同款：
+先把 Arco 官方编译产物的圆角真值量出来，再用 CDP 逐屏普查运行时的 computed 圆角，
+按**角色**（而不是按「哪一层最后写」）重新分配，最后把角色律写成守卫。
+
+**Arco 真值**（实测官方 bundle）：刻度为 `none 0 / small 2px / medium 4px / large 8px / circle 50%`；
+`.arco-card` = **none(0)**；`.arco-modal` / `.arco-dropdown-menu` / `.arco-select-popup` /
+`.arco-cascader-popup` / `.arco-notification` = **medium(4)**；`.arco-tooltip-content` /
+`.arco-message` / `.arco-alert` = **small(2)**；`.arco-btn` / `.arco-input` / `.arco-select` /
+`.arco-tag` = **small(2)**。**large(8px) 零组件使用**——它只是刻度表里的一档。
+
+**角色律**（本项目据此分配圆角）：
+
+| 角色 | 值 | Arco 依据 |
+| --- | --- | --- |
+| 页面容器 / 卡片 / 舞台 / 条 / 行 | **0** | `.arco-card` = radius-none |
+| 浮层：modal / dialog / dropdown / select-popup / notification | **4** | `.arco-modal` 等 = radius-medium |
+| 控件与徽标：button / input / select / toggle / tab / chip / badge / tag / kbd / tooltip / alert | **2** | `.arco-btn` / `.arco-tag` / `.arco-tooltip-content` 等 = radius-small |
+| 媒体磁贴 / 缩略图 / 媒体落点 | **4** | Arco 无对应组件，取产品磁贴档 |
+| 圆 / 胶囊 | **50% / 999** | `.arco-avatar` / 状态胶囊 |
+
+唯一例外：**窄屏铺满的弹层回到直角**（Arco Drawer 全屏无圆角），例如
+`.continue-modal` / `.character-candidate-modal` / `.clip-master-modal` / `.tips-modal` 的
+`max-width:680px` 变体。
+
+**改了什么**（131 处有效层修改 + 4 处补充）：
+
+| 族 | 改前 | 改后 | 条数 |
+| --- | --- | --- | --- |
+| H3 视频屏页面容器（`.video-prompt-panel` / `.video-preview-stage` / `.video-asset-rail` / `.video-inspector` / `.video-keyframe-strip` / `.video-generate-bar` / `.reference-source-panel`） | 8px | 0 | 8 |
+| 共享层的 `var(--radius)` 逃逸口调用点（`.movie-copilot` / `.movie-project-bar` / `.movie-summary-strip` / `.movie-stage` / `original-theme.css` 的 `!important` 版） | 8px | 0 | 5 |
+| 手写浮层（31 个弹窗容器） | 0px | 4 | 31 |
+| 视频子系统的浮层（`.video-prompt-modal` / `.video-scene-dialog` / `.video-syntax-dialog` / `.h3-tag-context-menu` / `.create-production-menu`） | 8px | 4 | 5 |
+| 伪装成面板的 4px（`.character-setup-panel` / `.character-master-card` / `.character-reference-set` / `.sol-runtime-panel` / `.movie-timeline` / `.continue-handoff` / `.scene-analysis-review` / `.scene-context-card` / `.production-run-settings` / `.character-inspector-advanced` 等） | 4px | 0 | 41 |
+| 伪装成控件的 4px（`.working-seed` / `.gpu-meter` / `.workspace-navigator-search` / `.navigator-result-icon` / `.navigator-result-engine` / `.project-feedback` / `.character-favorite` / `.titlebar-action` / `.titlebar-mobile-menu` / `.scene-status` / `.prompt-health` / `.reference-limit-warning` 等） | 4px | 2 | 55 |
+| `.ui-tooltip-content`（Arco tooltip = small） | 4px | 2 | 1 |
+| 行内 `code` 片段（Arco Tag = small） | 4px | 2 | 3 |
+| `--radius` 逃逸口别名本身 | 存在 | **删除** | 1 |
+
+**实测前后**（21 屏运行时普查，CDP computed 值）：
+
+| 圆角 | 改前（类数） | 改后（类数） |
+| --- | --- | --- |
+| 8px | 2 | **0** |
+| 4px | 21 | **9**（全部是媒体磁贴：`.ripple-source` / `.ripple-frame` / `.photo-edit-image-picker` / `.character-add-reference` / `.character-add-tile` / `.video-generate-thumb` / `.continue-script-item` / `.character-project-list` 行 / `.scratchpad-destinations` 目标卡） |
+| 2px | 42 | 48 |
+| 50% / 999px | 12 | 12（圆与胶囊，不动） |
+
+浮层打开态实测：手写弹窗 `.workspace-search-dialog` 与 `.tips-modal` 改前 0px、改后 **4px**，
+与 Radix 的 `.ui-dialog-content` / `.ui-select-content` / `.ui-dropdown-content` 一致——此前
+「同一个查找器两种圆角」是同屏可见的割裂。
+
+**新增守卫**（`scripts/test-theme.cjs`，全部过了变异测试——注入违规 → 确认会咬）：
+
+| 规则 | 内容 |
+| --- | --- |
+| ① 无 8px | 任何形式（px 字面量 / `var(--oy-radius-lg)` / `var(--radius)`）都不得解析到 8px；`--radius` 别名不得重新定义 |
+| ② 浮层族恒 4px | 容器级浮层选择器（自动发现）必须 4px；窄屏铺满变体必须是 0px |
+| ③ 角色登记表 | 登记的面板（0）/ 控件（2）选择器不得改档 |
+| ④ 磁贴族恒 4px | 磁贴不得降档；磁贴内部的图标/文字行不算磁贴本体 |
+| ⑤ 徽标主体判定 | 既有 chip 守卫从「词匹配」改为「主体判定」——`.h3-tag-context-menu` 这类名字带 tag 的浮层不再被误判为徽标 |
+
 
 ---
 

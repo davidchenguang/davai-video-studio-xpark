@@ -67,6 +67,21 @@ const controlSubject = (sel) => {
   if (bits.length >= 2 && /(?:^|[-_])(button|input|select|textarea)$/.test(last)) return last
   return null
 }
+// The chip family (Arco Tag = radius-small): the subject must BE a chip
+// element (span/kbd/code/b/i/em/mark) or a class named like one. A class that
+// merely contains the word — `.h3-tag-context-menu`, `.reference-role-badges`
+// — is not a chip unless its subject says so.
+const chipSubject = (sel) => {
+  const s = sel.replace(/::?[a-z-]+(\([^)]*\))?/g, ' ').replace(/\[[^\]]*\]/g, ' ')
+  const parts = s.split(/[\s>+~]+/).filter(Boolean)
+  if (!parts.length) return null
+  const bits = parts[parts.length - 1].split('.')
+  const tag = bits[0].toLowerCase()
+  if (['span', 'kbd', 'code', 'b', 'i', 'em', 'mark'].includes(tag)) return tag
+  const last = (bits[bits.length - 1] || '').toLowerCase()
+  if (bits.length >= 2 && /(?:^|[-_])(chip|badge|tag|kbd)$/.test(last)) return last
+  return null
+}
 // Native form widgets keep the browser's geometry (Arco checkbox is 14×14).
 const nativeWidget = (sel) => /\[type\s*=\s*['"]?(checkbox|radio|range)/i.test(sel)
 // The tile family: content-driven cards and rows (height comes from content,
@@ -484,12 +499,16 @@ const MICRO_WHITELIST = [
       }
     }
     // chips/badges/kbd ride the Arco Tag idiom (radius-small); only image
-    // thumbnails keep the 4px tile scale.
+    // thumbnails keep the 4px tile scale. The old detector matched the WORDS
+    // "span|kbd|chip|tag|badge" anywhere in the selector, so `.h3-tag-context-menu`
+    // (a context menu — a floating layer, 4px) was misfiled as a badge. The
+    // subject decides the role, same as controlSubject does for controls.
     for (const m of css.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
       const sel = m[1], body = m[2]
       if (!/border-radius:\s*4px/.test(body)) continue
       if (TILE_WHITELIST.some(sig => sel.includes(sig))) continue
-      if (/\b(span|kbd|chip|tag|badge)\b/.test(sel) && !/img/.test(sel)) {
+      if (/\bimg\b/.test(sel)) continue
+      if (chipSubject(sel)) {
         assert.fail(`${file}: chip/badge/kbd family rides the Arco tag radius 2px: ${sel.trim().slice(0, 90)}`)
       }
     }
@@ -1367,34 +1386,12 @@ const MICRO_WHITELIST = [
   assert.ok(/(^|[;{}\n])\s*small\s*\{[^}]*font-size:\s*12px/.test(base), 'the base layer pins <small> at the 12px type floor')
 
   // ② The radius guard scanned px literals only, so `border-radius: var(--radius)`
-  //    — an alias that resolves to the 8px stop — rode through unchecked. The
-  //    alias is resolved here. The video subsystem keeps its own 8px panel
-  //    language; that deviation is registered in docs/design-system.md, and
-  //    this list freezes it: the 8px alias may not appear anywhere else.
-  const ALIAS_8PX = /var\(\s*--radius\s*\)|var\(\s*--oy-radius-lg\s*\)/
-  const VIDEO_LAYER = 'src/video-workspace.css'
-  const VIDEO_LANGUAGE = [
-    '.video-asset-rail', '.video-inspector', '.movie-copilot', '.movie-project-bar',
-    '.movie-summary-strip', '.movie-stage',
-  ]
-  const cssFiles = [...fs.readdirSync('src').filter((f) => f.endsWith('.css')).map((f) => `src/${f}`),
-                    ...fs.readdirSync('src/styles').filter((f) => f.endsWith('.css')).map((f) => `src/styles/${f}`),
-                    ...fs.readdirSync('src/components').filter((f) => f.endsWith('.css')).map((f) => `src/components/${f}`),
-                    'src/components/ui/ui.css']
-  const aliased = []
-  for (const file of cssFiles) {
-    if (file === VIDEO_LAYER) continue
-    const css = readSource(file)
-    for (const m of css.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
-      const sel = m[1].trim()
-      const radii = [...m[2].matchAll(/border-radius:\s*([^;{}]+)/g)].map((x) => x[1])
-      if (!radii.some((r) => ALIAS_8PX.test(r))) continue
-      if (VIDEO_LANGUAGE.some((sig) => sel.includes(sig))) continue
-      aliased.push(`${file}: ${sel.slice(0, 70)}`)
-    }
-  }
-  assert.deepEqual(aliased, [], `no panel rides the legacy 8px radius alias (Arco Card = radius-none): ${aliased.join(' | ')}`)
-
+  //    — an alias that resolves to the 8px stop — rode through unchecked. That
+  //    blind spot is closed by the global Arco radius-role law further down
+  //    (rule ① there): no radius may resolve to 8px in ANY form, and the
+  //    `--radius` alias must stay deleted. The video subsystem used to keep its
+  //    own 8px panel language as a registered deviation; the 2026-12-02 global
+  //    unification retired it (Arco uses the large stop on zero components).
   // ③ The status chips painted the saturated warning hue on a neutral ground
   //    (measured 2.06:1). The registry's pairing rule keeps the level-1 solid
   //    fill with the same-family deep ink (measured 5.68:1) — the winning
@@ -1440,3 +1437,223 @@ const MICRO_WHITELIST = [
   //    it must not be stretched by the grid it sits in.
   assert.ok(/#ltx-preset \{[^}]*min-height:\s*36px[^}]*font-weight:\s*400/.test(workstation), 'the render-preset select rides the 36px control row at the 400 weight')
 }
+
+// 角色登记表：选择器 → 期望圆角（面板 0 / 控件 2）
+const RADIUS_ROLE = {
+  '.ai-prompt-box': '0px',
+  '.character-source-rows>div': '0px',
+  '.character-workspace-v2 .character-empty-copy': '0px',
+  '.character-workspace-v2 .character-inspector-advanced': '0px',
+  '.character-workspace-v2 .character-inspector-intro': '0px',
+  '.character-workspace-v2 .character-reference-list > p': '0px',
+  '.character-workspace-v2 .character-reference-list-items article': '0px',
+  '.clip-master-export-plan div': '0px',
+  '.clip-master-picker-empty': '0px',
+  '.clip-master-saved-files > div': '0px',
+  '.comfy-activity-console': '0px',
+  '.continue-handoff': '0px',
+  '.continue-output-name': '0px',
+  '.continue-render-source': '0px',
+  '.continue-replacements>div': '0px',
+  '.continuity-switches': '0px',
+  '.intent-library article': '0px',
+  '.library-rife': '0px',
+  '.minimax-workspace .automatic-reference-summary': '0px',
+  '.minimax-workspace .preview-panel': '0px',
+  '.minimax-workspace .scene-reference-body>details[open]>.scene-attribute-grid': '0px',
+  '.movie-copilot': '0px',
+  '.movie-desktop .movie-editor-projectbar': '0px',
+  '.movie-desktop .movie-timeline': '0px',
+  '.movie-editor .movie-program-viewport': '0px',
+  '.movie-editor-bottom-bar': '0px',
+  '.movie-editor-standalone .movie-editor-projectbar, .movie-editor-standalone .movie-editor-workspace, .movie-editor-standalone .movie-timeline': '0px',
+  '.movie-inspector-fields section': '0px',
+  '.movie-project-bar': '0px',
+  '.movie-revision-diff': '0px',
+  '.movie-stage': '0px',
+  '.movie-summary-strip': '0px',
+  '.production-run-settings': '0px',
+  '.reference-empty': '0px',
+  '.reference-source-panel': '0px',
+  '.render-preset-manager article': '0px',
+  '.scene-analysis-review': '0px',
+  '.scene-context-card': '0px',
+  '.selection-attribute-grid': '0px',
+  '.smart-insert-menu': '0px',
+  '.sol-runtime-panel': '0px',
+  '.studio-shell-active .movie-media-list > p': '0px',
+  '.studio-shell-active :is(.character-setup-panel, .character-master-card, .character-reference-set)': '0px',
+  '.video-asset-rail, .video-inspector': '0px',
+  '.video-generate-bar': '0px',
+  '.video-keyframe-strip': '0px',
+  '.video-preview-canvas': '0px',
+  '.video-prompt-panel, .video-input-strip, .video-preview-stage': '0px',
+  '.wardrobe-accessory-empty': '0px',
+  '.add-reference': '2px',
+  '.asset-library-rail .asset-library-search': '2px',
+  '.bookmark-seek': '2px',
+  '.canonical-lock-grid label,.canonical-review-check': '2px',
+  '.character-detail-image-remove': '2px',
+  '.character-reference-choices label': '2px',
+  '.character-wardrobe-picker label': '2px',
+  '.character-workspace-v2 .character-favorite': '2px',
+  '.character-workspace-v2 .character-reference-list-remove': '2px',
+  '.character-workspace-v2 .character-search': '2px',
+  '.clip-master-confirmation': '2px',
+  '.clip-master-error': '2px',
+  '.clip-selection-heading output': '2px',
+  '.continue-source-banner-icon': '2px',
+  '.continue-source-picker-error': '2px',
+  '.h3-inline-completion': '2px',
+  '.minimax-workspace .preview-availability': '2px',
+  '.minimax-workspace .reference-fit-toggle': '2px',
+  '.minimax-workspace .scene-reference-body>details[open]>label': '2px',
+  '.mobile-reference-add': '2px',
+  '.mobile-reference-choice label': '2px',
+  '.movie-editor-standalone .movie-media-list > button > svg': '2px',
+  '.movie-media-add': '2px',
+  '.movie-media-remove': '2px',
+  '.opening-frame-builder fieldset label': '2px',
+  '.production-run-settings > .production-setting-toggle': '2px',
+  '.project-feedback': '2px',
+  '.prompt-health': '2px',
+  '.range-line output': '2px',
+  '.ref2va-intent-icon': '2px',
+  '.reference-limit-warning': '2px',
+  '.reference-media-strip figcaption > b': '2px',
+  '.scene-context-stats>div': '2px',
+  '.scene-index': '2px',
+  '.scene-reference-image b': '2px',
+  '.scene-review-link': '2px',
+  '.scene-status': '2px',
+  '.smart-insert-results .favorite': '2px',
+  '.status-bar .gpu-meter': '2px',
+  '.status-bar .sol-toggle': '2px',
+  '.status-bar .working-seed': '2px',
+  '.status-bar-continue-upscale': '2px',
+  '.status-bar-sampler .sampler-countdown': '2px',
+  '.studio-shell-active .library-media-duration': '2px',
+  '.studio-shell-active .zimage-mode-picker label': '2px',
+  '.titlebar-action': '2px',
+  '.titlebar-mobile-menu': '2px',
+  '.titlebar-render-anyway': '2px',
+  '.ui-tooltip-content': '2px',
+  '.video-compare-audio': '2px',
+  '.video-compare-restart': '2px',
+  '.video-preview-health': '2px',
+  '.video-prompt-command-sidebar > header em': '2px',
+  '.workspace-navigator-results .navigator-result-engine': '2px',
+  '.workspace-navigator-results .navigator-result-icon': '2px',
+  '.workspace-navigator-search': '2px',
+}
+
+// ---- Arco 圆角角色律（2026-12-02 全局统一） ----
+// Arco 官方编译产物的真值（实测）：--border-radius-none 0 / small 2px /
+// medium 4px / large 8px / circle 50%；.arco-card = none(0)；
+// .arco-modal / .arco-dropdown-menu / .arco-select-popup / .arco-cascader-popup
+// = medium(4)；.arco-tooltip-content / .arco-message / .arco-alert = small(2)；
+// .arco-btn / .arco-input / .arco-select / .arco-tag = small(2)；
+// large(8px) 零组件使用——它只是刻度表里的一档，不是任何组件的形状。
+// 于是圆角按「角色」分配，而不是按「哪一层最后写」分配：
+//   页面容器/卡片/舞台/条/行 → 0px（Arco Card = radius-none）
+//   浮层 modal/dialog/dropdown/select-popup/notification → 4px（Arco radius-medium）
+//   控件与徽标 button/input/select/toggle/tab/chip/badge/tag/kbd/tooltip/alert → 2px（Arco radius-small）
+//   媒体磁贴/缩略图/媒体落点 → 4px（产品档）；圆与胶囊 → 50% / 999px
+// 窄屏铺满的弹层回到直角（Arco Drawer 全屏无圆角），这是唯一允许的例外。
+{
+  const RADIUS_TOKEN = {
+    '--oy-radius': '2px', '--oy-radius-xs': '2px', '--oy-radius-sm': '4px',
+    '--oy-radius-lg': '8px', '--oy-radius-full': '999px',
+  }
+  const radiusOf = (raw) => {
+    const v = raw.replace(/!important/g, '').trim()
+    const m = v.match(/var\(\s*(--[\w-]+)\s*\)/)
+    const resolved = m ? (RADIUS_TOKEN[m[1]] ?? v) : v
+    return resolved === '0' ? '0px' : resolved
+  }
+  // 窄屏铺满变体：铺满整屏的弹层回到直角；基态用 min()/calc() 限宽，不算铺满。
+  const fullscreenVariant = (body) =>
+    /(?:width|height|min-height|max-height):\s*(?:100%|none)|100dvh|100vh/.test(body) && !/width:\s*min\(/.test(body)
+  const OVERLAY_SEL = /\b(modal|dialog|popup|popover|dropdown|menu-panel|context-menu|launcher)\b/i
+  const containerLevel = (sel) => !/[>+~]/.test(sel) && !/\s/.test(sel.trim())
+  // 这些名字带 modal/dialog 但不是浮层容器本身（浮层内部件 / 非浮层控件）
+  const OVERLAY_EXCEPT = ['.tips-modal-icon', '.dialogue-character-preview', '.no-dialogue-toggle']
+
+  const cssFiles = [...fs.readdirSync('src').filter((f) => f.endsWith('.css')).map((f) => `src/${f}`),
+                    ...fs.readdirSync('src/styles').filter((f) => f.endsWith('.css')).map((f) => `src/styles/${f}`),
+                    ...fs.readdirSync('src/components').filter((f) => f.endsWith('.css')).map((f) => `src/components/${f}`),
+                    'src/components/ui/ui.css']
+
+  // ① 8px 是刻度表里没有任何组件使用的一档：任何形式都不得再出现。
+  const eightPx = []
+  for (const file of cssFiles) {
+    const css = readSource(file)
+    for (const m of css.matchAll(/border-radius:\s*([^;{}]+)/g)) {
+      if (radiusOf(m[1]) === '8px') eightPx.push(`${file}: ${m[1].trim()}`)
+    }
+  }
+  assert.deepEqual(eightPx, [], `no radius resolves to the unused Arco large stop (8px): ${eightPx.join(' | ')}`)
+  // 逃逸口别名已退役：--radius 曾指向 8px，调用点迁完后必须连定义一起删。
+  const tokensCss = readSource('src/styles/tokens.css')
+  assert.ok(!/^\s*--radius\s*:/m.test(tokensCss), 'the legacy --radius alias (8px escape hatch) stays deleted')
+
+  // ② 浮层族恒 4px（Arco radius-medium）：容器级浮层不得回落到直角。
+  const overlayBad = []
+  for (const file of cssFiles) {
+    const css = readSource(file)
+    for (const m of css.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+      const sel = m[1].trim()
+      if (sel.startsWith('@') || sel.includes('/*')) continue
+      for (const part of sel.split(',').map((x) => x.trim())) {
+        if (!containerLevel(part) || !OVERLAY_SEL.test(part)) continue
+        if (OVERLAY_EXCEPT.some((x) => part.includes(x))) continue
+        for (const rm of m[2].matchAll(/border-radius:\s*([^;{}]+)/g)) {
+          const value = radiusOf(rm[1])
+          if (value === '4px') continue
+          if (value === '0px' && fullscreenVariant(m[2])) continue
+          overlayBad.push(`${file}: ${part} -> ${rm[1].trim()}`)
+        }
+      }
+    }
+  }
+  assert.deepEqual(overlayBad, [], `floating layers ride the Arco medium radius (4px): ${overlayBad.join(' | ')}`)
+
+  // ③ 角色登记表：面板 0px / 控件 2px。登记的选择器不得改档。
+  const roleBad = []
+  for (const file of cssFiles) {
+    const css = readSource(file)
+    for (const m of css.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+      const sel = m[1].trim().replace(/\s+/g, ' ')
+      if (sel.startsWith('@') || sel.includes('/*')) continue
+      const expected = RADIUS_ROLE[sel]
+      if (!expected) continue
+      for (const rm of m[2].matchAll(/border-radius:\s*([^;{}]+)/g)) {
+        const value = radiusOf(rm[1])
+        if (value === expected) continue
+        if (value === '0px' && fullscreenVariant(m[2])) continue
+        roleBad.push(`${file}: ${sel} -> ${rm[1].trim()} (期望 ${expected})`)
+      }
+    }
+  }
+  assert.deepEqual(roleBad, [], `the registered radius roles hold: ${roleBad.join(' | ')}`)
+
+  // ④ 磁贴族恒 4px：媒体磁贴与内容磁贴不得降档；磁贴内部的图标/文字行不算磁贴本体。
+  const INLINE_SUBJECT = /^(?:svg|span|i|b|em|small|strong|code)$/i
+  const tileBad = []
+  for (const file of cssFiles) {
+    const css = readSource(file)
+    for (const m of css.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+      const sel = m[1].trim()
+      if (sel.startsWith('@') || sel.includes('/*')) continue
+      if (!TILE_WHITELIST.some((sig) => sel.includes(sig))) continue
+      const subject = sel.split(',').pop().trim().split(/[\s>+~]+/).pop() || ''
+      if (INLINE_SUBJECT.test(subject)) continue
+      for (const rm of m[2].matchAll(/border-radius:\s*([^;{}]+)/g)) {
+        if (radiusOf(rm[1]) !== '4px') tileBad.push(`${file}: ${sel} -> ${rm[1].trim()}`)
+      }
+    }
+  }
+  assert.deepEqual(tileBad, [], `the tile family stays on the 4px product scale: ${tileBad.join(' | ')}`)
+}
+
+

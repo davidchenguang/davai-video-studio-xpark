@@ -127,7 +127,7 @@
 }
 .studio-shell-active :is(.zimage-composer, .ace-composer) { padding: 14px; }
 .studio-shell-active .zimage-mode-picker { margin-bottom: 12px; }
-.studio-shell-active .zimage-mode-picker label { grid-template-columns: auto auto minmax(0, 1fr); gap: 6px; min-height: 36px; padding: 6px 8px; border-radius: 4px; }
+.studio-shell-active .zimage-mode-picker label { grid-template-columns: auto auto minmax(0, 1fr); gap: 6px; min-height: 36px; padding: 6px 8px; border-radius: 2px; }
 .studio-shell-active .zimage-mode-picker label.selected { border-color: var(--info-accent); background: var(--accent-soft); box-shadow: none; }
 .studio-shell-active .zimage-mode-picker strong { font-size: 12px; white-space: nowrap; }
 .studio-shell-active .zimage-mode-picker small, .studio-shell-active .zimage-mode-picker em { display: none; }
@@ -152,7 +152,7 @@
 .studio-shell-active .character-project-list header small, .studio-shell-active .character-workbench header small { font-size: 12px; }
 .studio-shell-active .character-workbench { background: var(--surface); }
 .studio-shell-active .character-workbench > header { min-height: 49px; padding: 7px 13px; }
-.studio-shell-active :is(.character-setup-panel, .character-master-card, .character-reference-set) { border-color: var(--line); border-radius: 4px; background: var(--surface-2); box-shadow: none; }
+.studio-shell-active :is(.character-setup-panel, .character-master-card, .character-reference-set) { border-color: var(--line); border-radius: 0px; background: var(--surface-2); box-shadow: none; }
 
 /* Reference prep, queues, libraries, settings and editors share the same rails. */
 .studio-shell-active .reference-prep-studio { max-width: none; }

@@ -197,7 +197,7 @@
 .dialogue-tool-button { border-color: color-mix(in srgb,var(--info-accent) .25,transparent) !important; color: var(--asset-teal, var(--info-accent)) !important; }
 .dialogue-tool-button:hover { border-color: color-mix(in srgb,var(--info-accent) .5,transparent) !important; background: color-mix(in srgb,var(--info-accent) .08,transparent) !important; }
 .character-dialogue-backdrop { z-index:var(--oy-z-backdrop); padding: 14px; backdrop-filter: blur(10px); }
-.character-dialogue-modal { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; width: min(780px, 100%); max-height: calc(100dvh - 70px); overflow: hidden; border: 1px solid var(--line-strong); border-radius: 0px; background: var(--surface); box-shadow: var(--dialog-shadow); }
+.character-dialogue-modal { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; width: min(780px, 100%); max-height: calc(100dvh - 70px); overflow: hidden; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--surface); box-shadow: var(--dialog-shadow); }
 .character-dialogue-modal > header, .character-dialogue-modal > footer { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 17px; background: var(--surface); }
 .character-dialogue-modal > header { border-bottom: 1px solid var(--line); }
 .character-dialogue-modal > header > div { display: flex; align-items: center; min-width: 0; gap: 11px; }
@@ -300,7 +300,7 @@
 .character-detail-reference-list article { display: grid; grid-template-columns: 170px minmax(0, 1fr) 30px; align-items: start; gap: 9px; padding-top: 9px; border-top: 1px solid var(--line); }
 .character-detail-image-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .character-detail-image-slot { position: relative; min-width: 0; }
-.character-detail-image-remove { position: absolute; top: 3px; right: 3px; display: grid; width: 20px; height: 20px; place-items: center; padding: 0; border: 1px solid rgb(255 255 255 / .22); border-radius: 4px; background: rgb(0 0 0 / .8); color: var(--text); cursor: pointer; }
+.character-detail-image-remove { position: absolute; top: 3px; right: 3px; display: grid; width: 20px; height: 20px; place-items: center; padding: 0; border: 1px solid rgb(255 255 255 / .22); border-radius: 2px; background: rgb(0 0 0 / .8); color: var(--text); cursor: pointer; }
 .character-detail-image-remove:hover { border-color: rgb(249 141 134 / .7); color: var(--danger); }
 .character-detail-image { display: grid; width: 80px; height: 80px; place-items: center; gap: 4px; overflow: hidden; border: 1px dashed var(--line-strong); border-radius: 4px; background: var(--surface-3); color: var(--muted); cursor: pointer; font-size: 12px; }
 .character-detail-image img { width: 100%; height: 100%; object-fit: cover; }
@@ -342,7 +342,7 @@
 .wardrobe-accessory-list input { width: 100%; min-width: 0; height: 32px; padding: 0 9px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--bg); color: var(--text); font-size: 12px; }
 .wardrobe-accessory-list button { display: grid; width: 32px; height: 32px; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 2px; background: transparent; color: var(--muted); cursor: pointer; }
 .wardrobe-accessory-list button:hover { border-color: rgb(249 141 134 / .35); color: var(--danger); }
-.wardrobe-accessory-empty { margin: 9px 0 0; padding: 10px; border: 1px dashed var(--line); border-radius: 4px; color: var(--muted-2); font-size: 12px; }
+.wardrobe-accessory-empty { margin: 9px 0 0; padding: 10px; border: 1px dashed var(--line); border-radius: 0px; color: var(--muted-2); font-size: 12px; }
 
 @media (max-width: 900px) {
   .selected-reference-strip { align-items: stretch; flex-direction: column; }

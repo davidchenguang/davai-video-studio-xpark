@@ -84,7 +84,7 @@ html, body, .app-shell, .main-area, .app-shell.studio-shell-active,
   .video-asset-filters button.active) {
   border-color:var(--accent) !important;
 }
-.video-asset-rail, .video-inspector { border-color:var(--line) !important; border-radius:var(--radius) !important; background:var(--surface) !important; }
+.video-asset-rail, .video-inspector { border-color:var(--line) !important; border-radius: 0px !important; background:var(--surface) !important; }
 .app-shell .nav-button:hover { background:var(--surface-2) !important; }
 .app-shell .nav-button.active {
   border-color:var(--line-strong) !important; background:var(--accent-soft) !important;

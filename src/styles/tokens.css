@@ -98,6 +98,4 @@
      原来是 clamp(20px, 1.7vw, 30px)——实机算出 25.16px，落在半像素上，
      右栏的边框因此永远差半个像素对不齐。 */
   --oy-space-panel: 24px;
-  /* 旧圆角变量的唯一出处；调用点迁到 --oy-radius-* 后删掉这一行 */
-  --radius: var(--oy-radius-lg);
 }

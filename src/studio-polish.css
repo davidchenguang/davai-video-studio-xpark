@@ -261,7 +261,7 @@
 .character-studio .character-reference-grid .reference-type-picker select { max-width: 105px; min-height: 28px; }
 .character-studio .character-add-reference { min-height: 224px; border-radius: 4px; font-size: 12px; }
 
-.character-candidate-modal { width: min(1320px, 100%); border-radius: 0px; background: var(--surface-2); }
+.character-candidate-modal { width: min(1320px, 100%); border-radius: 4px; background: var(--surface-2); }
 .character-candidate-modal > header,
 .character-candidate-modal > footer { padding: 16px 18px; }
 .character-candidate-modal > header strong { font-size: 14px; }
@@ -426,7 +426,7 @@
 .location-studio .location-survey-progress strong { font-size: 14px; }
 .location-studio .location-survey-progress span,
 .location-studio .location-survey-progress small { font-size: 12px; }
-.location-builder-modal { width: min(1240px, 100%); border-radius: 0px; background: var(--surface-2); }
+.location-builder-modal { width: min(1240px, 100%); border-radius: 4px; background: var(--surface-2); }
 .location-builder-modal > header,
 .location-builder-modal > footer { padding: 16px 18px; }
 .location-builder-modal > header strong { font-size: 14px; }
