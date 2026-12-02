@@ -40,13 +40,15 @@ html, body, .app-shell, .main-area, .app-shell.studio-shell-active,
 .app-shell.studio-shell-active.sidebar-collapsed { --sidebar:64px !important; }
 .app-shell.video-shell-active {
   --sidebar:218px !important;
-  grid-template: minmax(0,1fr) / var(--sidebar) minmax(0,1fr) !important;
+  /* 2026-12-02：H3 视频回归标准 titlebar 后是两行布局（48px header + 主区），
+     与 studio 视图同构；此前单行是 titlebar 被隐藏时代的旧形状。 */
+  grid-template: 48px minmax(0,1fr) / var(--sidebar) minmax(0,1fr) !important;
 }
 .app-shell.video-shell-active > .sidebar {
-  display:flex !important; grid-column:1 !important; grid-row:1 !important;
+  display:flex !important; grid-column:1 !important; grid-row:2 !important;
   padding:10px 9px 12px !important; overflow-y:auto !important;
 }
-.video-shell-active > .main-area { grid-column:2 !important; grid-row:1 !important; }
+.video-shell-active > .main-area { grid-column:2 !important; grid-row:2 !important; }
 .app-shell.video-shell-active.sidebar-collapsed { --sidebar:64px !important; }
 .video-workspace-main {
   grid-template-columns:minmax(340px,1fr) minmax(330px,.95fr) !important;

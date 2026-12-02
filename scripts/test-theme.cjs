@@ -783,6 +783,10 @@ const MICRO_WHITELIST = [
     assert.ok(/\.video-shell-active > \.titlebar > :not\(\.studio-topbar\) \{ display: none !important; \}/.test(vwcss), 'the H3 shell shows the standard StudioTopBar header and hides the rest of the titlebar (single source, same rule as studio views)')
     assert.ok(!/\.video-shell-active > \.titlebar, \.video-shell-active > \.status-bar \{ display: none; \}/.test(vwcss), 'the H3 shell no longer hides the standard titlebar')
     assert.ok(/\.video-page-heading \{[^}]*padding: var\(--oy-space-3\) var\(--oy-space-3\) var\(--oy-space-2\)/.test(vwcss) && !/video-mode-identity/.test(vwcss), 'the H3 page heading rides the standard .page-heading classes inside the shell (no bespoke toolbar identity)')
+    // 生效层（original-theme !important）必须与两行布局一致：单行是 titlebar 被隐藏时代的旧形状，
+    // 会让 main-area 顶到 y=0、页头被 titlebar 盖住（2026-12-02 实测回归过一次）。
+    const origTheme = readSource('src/original-theme.css')
+    assert.ok(/\.app-shell\.video-shell-active \{[^}]*grid-template: 48px minmax\(0,1fr\) \/ var\(--sidebar\) minmax\(0,1fr\) !important;[^}]*\}/.test(origTheme.replace(/\n\s*/g, ' ')) && !/grid-row:1 !important/.test(origTheme.slice(origTheme.indexOf('.video-shell-active > .main-area'), origTheme.indexOf('.video-shell-active > .main-area') + 90)), 'the winning layer pins the two-row video shell (48px header + main area) so the page heading is not covered by the titlebar')
     const cmp = readSource('src/components/video-compare.css')
     assert.ok(/\.video-compare-heading h2 \{[^}]*font-size: 28px/.test(cmp), 'the compare heading rides the Arco h3 stop (28px, not a clamp)')
     // Button primitives: every cascade layer must carry the same Arco shape,
