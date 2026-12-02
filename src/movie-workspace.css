@@ -10,7 +10,7 @@
 .movie-editor { min-width: 0; max-width: 100%; box-sizing: border-box; }
 .movie-media-browser { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 .movie-search { display: grid; gap: 5px; padding: 8px 10px 0; color: var(--muted); font-size: 12px; }
-.movie-search input, .movie-search select { width: 100%; min-width: 0; box-sizing: border-box; min-height: 32px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--surface); color: var(--text); padding: 6px 8px; }
+.movie-search input, .movie-search select { width: 100%; min-width: 0; box-sizing: border-box; min-height: 32px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--surface); color: var(--text); padding: 4px 8px; }
 .movie-media-list { flex: 1; min-height: 0; max-height: 350px; overflow: auto; }
 .movie-editor .movie-media-list > button { content-visibility: auto; contain-intrinsic-size: auto 72px; }
 .movie-editor .movie-inspector-fields small { white-space: normal; overflow-wrap: anywhere; color: var(--muted); font-size: 12px; line-height: 1.5715; }
@@ -121,7 +121,7 @@
 .movie-desktop .movie-inspector-fields > * { grid-column: 1; }
 .movie-desktop .movie-media-list { max-height: none; }
 .movie-desktop .movie-search { padding: 4px 7px 0; gap: 2px; }
-.movie-desktop .movie-search input, .movie-desktop .movie-search select { min-height: 28px; padding: 3px 6px; }
+.movie-desktop .movie-search input, .movie-desktop .movie-search select { min-height: 28px; padding: 2px 6px; } /* 28 档：14px×1.5715 行盒 22 + 2×2 padding + 2 边框 */
 .movie-desktop .movie-media-view { display: flex; gap: 4px; padding: 5px 7px 0; }
 .movie-desktop .movie-media-view button { flex: 1; border: 1px solid var(--line); border-radius: 2px; background: var(--surface-2); color: var(--text); font-size: 12px; padding: 4px; cursor: pointer; }
 .movie-desktop button[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }

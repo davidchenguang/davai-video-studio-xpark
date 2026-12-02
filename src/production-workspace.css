@@ -459,7 +459,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
 .selection-attribute-grid label { display:flex; align-items:center; gap:7px; padding:7px; background:var(--bg); color:var(--muted); font-size:12px; text-transform:capitalize; }
 .selection-camera-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:9px; }
 .selection-camera-grid label { display:grid; gap:4px; color:var(--muted); font-size:12px; }
-.selection-camera-grid select { min-height:32px; font-size:12px; }
+.selection-camera-grid select { min-height:32px; }
 .minimax-workspace .ref2va-intent-bar { display:flex; min-height:48px; flex-direction:column; align-items:stretch; gap:9px; margin:0 0 10px!important; padding:10px!important; border:1px solid var(--line)!important; border-radius:0px!important; background:var(--surface-1)!important; }
 .minimax-workspace .ref2va-intent-bar>div:first-child { display:flex; align-items:center; gap:9px; min-width:0; }
 .minimax-workspace .ref2va-intent-bar .ref2va-intent-copy { display:grid; gap:2px; min-width:0; }
@@ -903,7 +903,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
 .minimax-workspace .reference-crop-item>details>summary { padding:8px 10px; color:var(--muted-2); font-size:12px; }
 .minimax-workspace .reference-framing-badge { position:absolute; z-index:var(--oy-z-local-2); top:7px; right:7px; padding:3px 6px; border-radius:2px; background:rgb(23 23 26 / 82%); color:var(--info-accent); font-size:12px; font-style:normal; font-weight: 600;  }
 .minimax-workspace .scene-reference-framing { display:flex; align-items:center; justify-content:space-between; gap:8px; color:var(--muted-2); font-size:12px; }
-.minimax-workspace .scene-reference-framing select { min-height:28px; padding:3px 24px 3px 8px; border:1px solid var(--line); border-radius:2px; background:var(--bg); color:var(--text); font-size:12px; }
+.minimax-workspace .scene-reference-framing select { height:28px; padding:2px 24px 2px 8px; border:1px solid var(--line); border-radius:2px; background:var(--bg); color:var(--text); }
 
 /* Keep the consolidated Create menu attached to its trigger. The generic scene
    menu is right-aligned, which pushed this wider variant underneath the sidebar. */
@@ -1106,7 +1106,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
 }
 .workspace-search-input-wrap { min-height:60px; background:linear-gradient(90deg,color-mix(in srgb, var(--accent) 5%, transparent),transparent 42%),var(--surface-2); }
 .workspace-search-input-wrap>svg { color:var(--workflow-lime); filter:drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 24%, transparent)); }
-.workspace-search-input-wrap input { font-size:16px; font-weight: 600; }
+.workspace-search-input-wrap input { font-size:14px; }
 .workspace-search-result { position:relative; overflow:hidden; }
 .workspace-search-result::before { position:absolute; inset:7px auto 7px 0; width:2px; border-radius:2px; background:transparent; content:''; }
 .workspace-search-result:hover,

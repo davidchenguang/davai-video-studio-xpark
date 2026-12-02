@@ -272,6 +272,28 @@ select/menu-item/tag **全部是 radius-small(2px)**；4px 只属于面板刻度
 - 守卫按**规则主语**判定控件：`.ai-chat-panel > form button`、`input:not(...)`、`.foo input`
   都算控件；原生 `input[type=checkbox|radio|range]` 例外（保留浏览器几何）。
 
+**控件文字档（2026-12-02 输入/下拉字体全站普查）**：Arco 编译产物里控件文字只有一档——
+`.arco-input` / `.arco-select-view` = **14px / 400 / 行高 1.5715**；mini 档（24px 高）12px；
+全 bundle `font-size:16px` 出现 **0 次，控件没有 16px 档**。旧实现两条根因：①基线层
+`button, input, textarea, select { font: inherit }` 让控件吃掉 label 的 12px/600——字号随
+标签漂移；②旧基线用 `input[type='text']` 属性选择器，裸 `<input>` 全部漏网。收口：基线层
+`shell-and-controls.css` 钉 `input, textarea, select { font: 400 14px/1.5715 var(--oy-font-family) }`
+（`button { font: inherit }` 保留——按钮文字属上表按钮行，不在此档），17 个 CSS 文件约
+60 条组件级 font 声明清除（组件层声明特异性更高，会覆盖基线让档位失效）；移动端路由共用
+同一基线，无单独档。**高度耦合**：14px × 1.5715 = 22px 行盒，32 档 = 竖 padding 4px、
+36 档 = 6px、28 档 = 2px（各含 1px 边框 ×2）。注册例外（守卫钉死不得删）：
+
+- **24px mini 档保留 12px**：`.status-bar-attention select`、`.bookmark-list article label input`
+  （书签时间码，等宽）——Arco btn/input-size-mini = 24 高 / 12px。
+- **可编辑标题档**：`.continue-editor-heading input` = 20px / 600 / 1.4（Arco Typography
+  editable h4 惯法；旧写法 `font: 600 20px/1.4 inherit` 是无效简写，被浏览器整体丢弃）。
+- **等宽提示词族**：视频提示词弹窗 / 草稿本 / H3 调试 textarea 用 `ui-monospace` 家族，
+  字号一律 14px。
+
+验收：CDP 全站 18 屏 1579 行普查，单行文本控件字体偏离 0、高度脱档 0（普查前 49 处偏离：
+12px 24 处、600 字重 18 处、16px 5 处，另有 12→14 涨高挤出的 30px 脱档 1 处——影片剪辑
+movie-search，28 档 padding 归位）。守卫（test-theme.cjs 控件文字档段）12 条变异全咬。
+
 **级联裁决：改有效层，不改登记册（2026-11-30 第二轮对抗审计 P1-A）**
 
 审计指出"某层存在登记形状"不等于"运行时是那个形状"——旧守卫验证的是**存在性**，不是
@@ -669,6 +691,7 @@ H3 视频
 | 草稿本两列底边（2026-12-02） | 用户圈出草稿本内容区说「对齐会让布局更好看」：第一行两列 `align-items:start` 各随内容高，右栏（工具+模型卡）比编辑器卡矮 106px，底边悬空挂着一块死空间，编译区被推得不齐。改为第一行 `align-items:stretch`，右栏 `.scratchpad-tools` 内部 `grid-template-rows: minmax(0,1fr) auto`——多余高度交给工具网格（三行按钮均匀长高、`align-content:stretch`），「书写模型」卡 `auto` 钉底；卡内无空洞。CDP 实测两列 top/bottom 归一到 179–656；860px 断点单列堆叠不受影响。守卫钉 2 条变异全咬 | ✅ 已落地 |
 | 两列底边普查与收口（2026-12-02） | 「检查其他页面是否还有类似问题」。全站 20 屏 CDP 普查（逐屏导航、找主网格两列行的底边差；列距阈值 8px、必须报告 examined 计数——初版 ≥40px 阈值曾把草稿本 16px 缝隙全滤掉出全 OK 假阴性）。结论分三类：①**sticky 短列律屏不是缺陷**——LTX 2.5（1291px 差）、ACE-Step（422）、H3 图片（291）、Music 3（2902）、设置的短列是 `position:sticky` 滚动随行（`workspace-preview-panel`/`music3-player`/`settings-sidebar`），多点滚动轨迹验证钉住行为；不给空监视器多余高度是 feature-workspaces.css 的显式设计决定，Z-Image 差 0 是 composer 自动向上伸展对齐预览自然高。②**真缺陷两屏**——续接视频（监视器列比编辑卡矮 423px）与图片编辑（右栏矮 174px）。③LTX Ripple 14px 属光学噪声不处理；队列/媒体库/片段工坊/影片剪辑/H3 视频单列或全出血无两列行 | ⏪ 见下方「多栏底边律裁决」 |
 | 多栏底边律裁决（2026-12-02，用户复核否决 stretch） | 用户复核续接视频截图后否决第一版改法：**「它是刻意被拉长的。这个播放器很不合适，还是恢复到原来的形态吧」**——把监视器列 stretch 起来、让视频区 `flex:1` 吃掉多余高度，等于把空预览拉成 786px 的巨大空框（CDP 实测拉伸版监视器 1020px vs 原生 570px）。**裁决：多栏底边对齐不得以牺牲预览容器形态为代价——预览/监视器类短列一律走 sticky 短列律**（短列随滚动钉住、容器保持原始尺寸），**只有卡片型栏位**（草稿本工具栏、编辑器卡）可分摊多余高度。落地：①续接视频 `.continue-live-monitor` 改 `position:sticky;top:16px;align-self:start`、行回 `align-items:start`，监视器回到 570px 原生尺寸，滚动钉在 top 64 随行（多点轨迹验证）；②图片编辑右栏 `.photo-edit-right` 同样改 sticky（≥901px 两列时生效），`.photo-edit-result-stage` 回到 360px 自然高（右栏 745px 原生），单列 ≤900px 不受影响。③撤销两屏所有 stretch/`max-height:none`/`height:100%` 覆盖。**教训：底边不齐是排版症状，拉长预览容器是更大的伤害；先问「这一列该有多高」，再问「怎么对齐」。** 守卫钉 6 条变异全咬（sticky 律 2 条 + 禁 stretch/禁限高覆盖 4 条） | ✅ 已落地 |
+| 控件文字档统一（2026-12-02） | 用户要求「检查所有输入框和下拉框中间文字的字体、字号是否一致、是否符合 Arco 规范，不要任何豁免」。以 Arco 编译产物为准：input/select/textarea = **14px/400/1.5715**，mini 档（24px 高）12px，控件**无 16px 档**（全 bundle 0 次）。CDP 全站 18 屏 1579 行普查：49 处偏离（12px 24 处、600 字重 18 处、16px 5 处）+ 1 处高度脱档。根因两条：基线层 `font:inherit` 让 label 的 12px/600 泄入控件；旧基线 `input[type='text']` 属性选择器对裸 `<input>` 不命中。收口：`shell-and-controls.css` 基线钉 `input,textarea,select { font: 400 14px/1.5715 var(--oy-font-family) }`（`button{font:inherit}` 保留），17 文件约 60 条组件级声明清除；高度档竖 padding 重配（32 档 4px / 28 档 2px）；影片剪辑 movie-search 30px 回 28 档；H3 调试 textarea 12→14px；label 容器 `.clip-master-batch-input` 改名 `-batch-field`（名字误导守卫与语义）。注册例外仅三个：24px mini 档 12px ×2（状态栏 select、书签时间码 input）、可编辑标题 20px/600（`.continue-editor-heading input`，Arco Typography editable）。等宽提示词族（视频提示词弹窗/草稿本/H3 调试）家族保留 `ui-monospace`，字号一律 14px。终验 CDP 复扫：单行文本控件字体偏离 0、高度脱档 0。守卫（test-theme.cjs「Control-text tier」段）12 条变异全咬 | ✅ 已落地 |
 
 保留为后续审计的死样式（本步不删，涉及面更广）：`source-media-*` 整族（`source-media-modal` 已无 TSX 引用）、`.movie-steps` 四色页签（影片屏身份家族，刻意保留）。
 

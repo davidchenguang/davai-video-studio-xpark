@@ -210,7 +210,7 @@ textarea::placeholder, input::placeholder { color: var(--line-strong); }
 .smart-insert-menu > header, .smart-insert-menu > footer { display: flex; align-items: center; gap: 7px; padding: 8px 10px; color: var(--muted); font-size: 12px; }
 .smart-insert-menu > header { border-bottom: 1px solid var(--line); }
 .smart-insert-menu > header svg { color: var(--accent); }
-.smart-insert-menu > header input { min-width: 0; flex: 1; height: 32px; padding: 0 9px; border: 1px solid var(--line); border-radius: 2px; background: var(--bg); color: var(--text); font-size: 12px; }
+.smart-insert-menu > header input { min-width: 0; flex: 1; height: 32px; padding: 0 9px; border: 1px solid var(--line); border-radius: 2px; background: var(--bg); color: var(--text); }
 .smart-insert-menu > header input:focus { border-color: var(--line-strong); outline: none; box-shadow: 0 0 0 3px rgb(126 225 139 / .06); }
 .smart-insert-menu > header > span { flex: 0 0 auto; color: var(--muted); font-size: 12px; white-space: nowrap; }
 .smart-insert-menu kbd { padding: 2px 5px; border: 1px solid var(--line); border-radius: 2px; background: var(--surface-2); font: inherit; }
@@ -220,7 +220,7 @@ textarea::placeholder, input::placeholder { color: var(--line-strong); }
 .smart-insert-filters button:hover, .smart-insert-filters button.active { border-color: rgb(126 225 139 / .4); background: var(--accent-soft); color: var(--accent); }
 .smart-insert-filters small { color: var(--muted-2); font-size: 12px; }
 .smart-insert-sort { display: inline-flex; align-items: center; gap: 5px; flex: 0 0 auto; color: var(--muted-2); font-size: 12px; }
-.smart-insert-sort select { min-height: 28px; padding: 0 20px 0 7px; border: 1px solid var(--line); border-radius: 2px; background: var(--surface-2); color: var(--text); font-size: 12px; }
+.smart-insert-sort select { min-height: 28px; padding: 0 20px 0 7px; border: 1px solid var(--line); border-radius: 2px; background: var(--surface-2); color: var(--text); }
 .smart-insert-categories { display: flex; gap: 5px; min-width: 0; padding: 8px 9px; overflow-x: auto; border-bottom: 1px solid var(--line); scrollbar-width: thin; }
 .smart-insert-categories button { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; flex: 0 0 auto; padding: 0 8px; border: 1px solid var(--line); border-radius: 2px; background: transparent; color: var(--muted); font-size: 12px; cursor: pointer; }
 .smart-insert-categories button:hover, .smart-insert-categories button.active { border-color: rgb(126 225 139 / .4); background: var(--accent-soft); color: var(--accent); }
@@ -267,7 +267,7 @@ textarea::placeholder, input::placeholder { color: var(--line-strong); }
 .assistant-result-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .assistant-result-heading > span { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font-size: 12px; font-weight: 600; }
 .assistant-result-heading small { color: var(--muted-2); font-size: 12px; }
-.assistant-result textarea { min-height: 112px; max-height: 260px; background: var(--bg); font-size: 12px; }
+.assistant-result textarea { min-height: 112px; max-height: 260px; background: var(--bg); }
 .assistant-actions { display: flex; justify-content: flex-end; gap: 7px; }
 .control-row { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 14px; margin-top: 18px; }
 .select-wrap { position: relative; }
@@ -588,9 +588,9 @@ textarea::placeholder, input::placeholder { color: var(--line-strong); }
 .bookmark-seek { display: grid; width: 54px; height: 42px; place-items: center; overflow: hidden; padding: 0; border: 1px solid var(--line); border-radius: 2px; background: var(--bg); color: var(--warning); cursor: pointer; }
 .bookmark-seek img { width: 100%; height: 100%; object-fit: cover; }
 .bookmark-list article > div:nth-child(2) { display: grid; min-width: 0; gap: 4px; }
-.bookmark-list article > div:nth-child(2) > input { height: 28px; min-width: 0; padding: 4px 6px; font-size: 12px; }
+.bookmark-list article > div:nth-child(2) > input { height: 28px; min-width: 0; padding: 2px 6px; }
 .bookmark-list article label { display: grid; grid-template-columns: auto 70px minmax(0,1fr); align-items: center; gap: 4px; color: var(--muted); font-size: 12px; }
-.bookmark-list article label input { height: 24px; min-width: 0; padding: 2px 4px; font-family: ui-monospace,Consolas,monospace; font-size: 12px; }
+.bookmark-list article label input { height: 24px; min-width: 0; padding: 2px 4px; font-family: ui-monospace,Consolas,monospace; font-size: 12px; } /* mini 档：24px 高控件 12px（Arco btn/input-size-mini） */
 .bookmark-list article label span { overflow: hidden; font-family: ui-monospace,Consolas,monospace; text-overflow: ellipsis; white-space: nowrap; }
 .bookmark-actions { display: flex!important; align-items: center; gap: 4px!important; }
 .bookmark-actions button { display: grid; width: 28px; height: 28px; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 2px; background: var(--bg); color: var(--muted); cursor: pointer; }

@@ -20,7 +20,7 @@
 .scratchpad-canvas header span, .scratchpad-compiler header span, .scratchpad-tools header span { display: grid; }
 .scratchpad-canvas header small, .scratchpad-compiler header small, .scratchpad-tools header small { margin-top: 2px; color: var(--muted); font-size: 12px; }
 .scratchpad-canvas header button, .scratchpad-compiler header button { display: inline-flex; align-items: center; gap: 8px; min-height: 28px; padding: 0 15px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--surface-2); color: var(--text); font-size: 14px; } /* Arco btn-size-small：28/14px/0 15px/2px */
-.scratchpad-canvas .h3-prompt-editor > textarea { width: 100%; min-height: 360px; padding: 24px; resize: vertical; border: 0; border-radius: 2px; outline: 0; background: var(--scratch-field); color: var(--text); font: 16px/1.5715 ui-monospace, SFMono-Regular, Consolas, monospace; }
+.scratchpad-canvas .h3-prompt-editor > textarea { width: 100%; min-height: 360px; padding: 24px; resize: vertical; border: 0; border-radius: 2px; outline: 0; background: var(--scratch-field); color: var(--text); font: 14px/1.5715 ui-monospace, SFMono-Regular, Consolas, monospace; }
 .scratchpad-canvas .h3-prompt-editor > textarea:focus { box-shadow: inset 0 0 0 1px var(--info-accent); }
 .scratchpad-canvas > footer { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 10px 15px; color: var(--muted); font-size: 12px; }
 .scratchpad-canvas > footer label { display: inline-flex; align-items: center; gap: 7px; color: var(--text); }

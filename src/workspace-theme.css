@@ -204,15 +204,15 @@ select option { background: var(--surface); color: var(--text); }
 .smart-insert-menu { position: relative; inset: auto; z-index: auto; width: 100%; height: auto; min-height: 0; margin-top: 12px; grid-template-rows: auto auto auto minmax(0, auto) auto auto; border-radius: 0px; background: var(--surface); box-shadow: none; }
 .smart-insert-results { max-height: clamp(140px, 30dvh, 320px); }
 .smart-insert-menu > header { padding: 10px; }
-.smart-insert-menu > header input { min-height: 36px; font-size: 12px; }
+.smart-insert-menu > header input { min-height: 36px; }
 .smart-insert-menu > header input:focus { outline: 2px solid var(--accent); outline-offset: 1px; box-shadow: none; }
 .smart-insert-menu > header .icon-button { width: 32px; height: 32px; flex-shrink: 0; }
 .smart-insert-toolbar { flex-wrap: wrap; gap: 8px; }
 .smart-insert-filters { flex-wrap: wrap; overflow: visible; }
 .smart-insert-filters button { min-height: 32px; font-size: 12px; }
-.smart-insert-sort, .smart-insert-sort select { font-size: 12px; }
+.smart-insert-sort { font-size: 12px; }
 .smart-command-category { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--muted); }
-.smart-command-category select { flex: 1; min-width: 0; min-height: 32px; padding: 5px 8px; border: 1px solid var(--line-strong); font-size: 12px; }
+.smart-command-category select { flex: 1; min-width: 0; min-height: 32px; padding: 3px 8px; border: 1px solid var(--line-strong); }
 .smart-insert-results strong { font-size: 12px; }
 .smart-insert-results small { white-space: normal; font-size: 12px; line-height: 1.5715; }
 .smart-insert-result-main { grid-template-columns: 28px minmax(0, 1fr); padding-block: 10px; }

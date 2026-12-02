@@ -221,14 +221,14 @@
 .dialogue-character-preview { display: grid; width: 52px; height: 52px; place-items: center; overflow: hidden; border: 1px solid var(--line); border-radius: 0px; background: var(--surface-3); color: var(--muted); }
 .dialogue-character-preview img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .dialogue-character-row label, .dialogue-form-grid label, .dialogue-wide-field { display: grid; min-width: 0; gap: 6px; color: var(--muted); font-size: 12px; font-weight: 600; }
-.dialogue-character-row select, .dialogue-form-grid select, .dialogue-form-grid input, .dialogue-wide-field textarea { width: 100%; min-width: 0; border: 1px solid var(--line-strong); border-radius: 2px; outline: none; background: var(--bg); color: var(--text); font: inherit; }
+.dialogue-character-row select, .dialogue-form-grid select, .dialogue-form-grid input, .dialogue-wide-field textarea { width: 100%; min-width: 0; border: 1px solid var(--line-strong); border-radius: 2px; outline: none; background: var(--bg); color: var(--text); }
 .dialogue-character-row select, .dialogue-form-grid select, .dialogue-form-grid input { height: 36px; padding: 0 9px; }
 .dialogue-character-row select:focus, .dialogue-form-grid select:focus, .dialogue-form-grid input:focus, .dialogue-wide-field textarea:focus { border-color: var(--asset-teal, var(--info-accent)); box-shadow: 0 0 0 2px color-mix(in srgb,var(--info-accent) .1,transparent); }
 .dialogue-voice-note { display: grid; align-content: center; min-width: 0; gap: 3px; padding: 7px 10px; border-left: 2px solid color-mix(in srgb,var(--info-accent) .3,transparent); background: color-mix(in srgb,var(--info-accent) .035,transparent); }
 .dialogue-voice-note strong { color: var(--muted); font-size: 12px; text-transform: uppercase; }
 .dialogue-voice-note span { overflow-wrap: anywhere; color: var(--muted); font-size: 12px; line-height: 1.5715; }
 .dialogue-wide-field textarea { min-height: 82px; padding: 9px 10px; line-height: 1.5715; resize: vertical; }
-.dialogue-wide-field textarea.dialogue-line-editor { min-height: 92px; font-size: 12px; }
+.dialogue-wide-field textarea.dialogue-line-editor { min-height: 92px; }
 .dialogue-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
 .dialogue-form-grid label > span, .dialogue-wide-field > span { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .dialogue-form-grid em { color: var(--muted-2); font-size: 12px; font-style: normal; font-weight: 500; text-transform: uppercase; }
@@ -306,7 +306,8 @@
 .character-detail-image img { width: 100%; height: 100%; object-fit: cover; }
 .character-detail-reference-list article > div { display: grid; gap: 6px; min-width: 0; }
 .character-detail-reference-list label { display: grid; gap: 3px; color: var(--muted); font-size: 12px; }
-.character-detail-reference-list input, .character-detail-reference-list textarea { width: 100%; min-width: 0; box-sizing: border-box; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; padding: 7px; }
+.character-detail-reference-list input, .character-detail-reference-list textarea { width: 100%; min-width: 0; box-sizing: border-box; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--bg); color: var(--text); padding: 7px; }
+.character-detail-reference-list input { height: 32px; padding: 0 9px; }
 .character-detail-reference-list textarea { min-height: 48px; resize: vertical; }
 .character-detail-disabled { display: flex; align-items: flex-start; gap: 8px; margin-top: 14px; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 0px; color: var(--muted); }
 .character-detail-disabled > span { display: grid; gap: 2px; }
@@ -339,7 +340,7 @@
 .wardrobe-accessory-list { display: grid; gap: 7px; margin-top: 9px; }
 .wardrobe-accessory-list label { display: grid; grid-template-columns: 46px minmax(0, 1fr) 30px; align-items: center; gap: 7px; min-width: 0; }
 .wardrobe-accessory-list label > span { color: var(--muted-2); font-size: 12px; }
-.wardrobe-accessory-list input { width: 100%; min-width: 0; height: 32px; padding: 0 9px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--bg); color: var(--text); font-size: 12px; }
+.wardrobe-accessory-list input { width: 100%; min-width: 0; height: 32px; padding: 0 9px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--bg); color: var(--text); }
 .wardrobe-accessory-list button { display: grid; width: 32px; height: 32px; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 2px; background: transparent; color: var(--muted); cursor: pointer; }
 .wardrobe-accessory-list button:hover { border-color: rgb(249 141 134 / .35); color: var(--danger); }
 .wardrobe-accessory-empty { margin: 9px 0 0; padding: 10px; border: 1px dashed var(--line); border-radius: 0px; color: var(--muted-2); font-size: 12px; }

@@ -4,7 +4,6 @@
 @media (max-width: 1250px) { .compare-titlebar-button { width: 32px; padding: 0; } .compare-titlebar-button span { display: none; } }
 .video-compare-backdrop { position: fixed; inset: 0; z-index: var(--oy-z-overlay); overflow: auto; background: var(--bg); color: var(--text); }
 .video-compare { --compare-lane-a: #3491fa; /* Arco blue-6 */ --compare-lane-b: #8e51da; /* Arco purple-6 (dark) */ --compare-lane-c: #f9cc44; /* Arco gold-6 (dark) */ display: flex; flex-direction: column; min-height: 100%; background: radial-gradient(circle at 52% -18%, color-mix(in srgb, var(--accent) 21%, transparent), transparent 45%), var(--bg); font-family: var(--oy-font-family); }
-.video-compare button, .video-compare input { font: inherit; }
 .video-compare button:focus-visible, .video-compare input:focus-visible, .video-compare [role="slider"]:focus-visible { outline: 2px solid var(--check-tint); outline-offset: 3px; }
 .video-compare-header { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 70px; padding: 12px clamp(18px, 3vw, 48px); border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 75%, transparent); }
 .video-compare-brand, .video-compare-header-actions { display: flex; align-items: center; gap: 13px; }

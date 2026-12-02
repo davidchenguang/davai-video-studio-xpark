@@ -2,7 +2,7 @@
 .workspace-navigator header { padding-right: 28px; }
 .workspace-navigator header p { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
 .workspace-navigator-search { display: flex; align-items: center; gap: 10px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 2px; flex: none; }
-.workspace-navigator-search input { width: 100%; min-width: 0; padding: 12px 0; border: 0; background: transparent; color: inherit; font: inherit; }
+.workspace-navigator-search input { width: 100%; min-width: 0; height: 32px; padding: 0; border: 0; background: transparent; color: inherit; }
 .workspace-navigator-results { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .workspace-navigator-results h2 { margin: 18px 0 8px; color: var(--muted); font-size: 12px; font-weight: 600; }
 .workspace-navigator-results section:first-child h2 { margin-top: 0; }

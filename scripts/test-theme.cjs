@@ -515,6 +515,69 @@ const MICRO_WHITELIST = [
   }
 }
 
+// ---- Control-text tier (2026-12-02 input/select font census) ----
+// Arco 的控件文字只有一档：14px / 400 / 1.5715（mini 24px 高例外 12px；
+// compiled bundle 里 font-size:16px 出现 0 次——控件没有 16px 档）。
+// 基线层 shell-and-controls.css 钉档；组件层不得再写 font:inherit /
+// font-size:12px / 16px / 500+ 字重——特异性更高，会让控件文字随 label 漂移。
+{
+  const base = readSource('src/styles/shell-and-controls.css')
+  assert.ok(/input,\s*textarea,\s*select\s*\{\s*font:\s*400\s*14px\/1\.5715\s*var\(--oy-font-family\)\s*;?\s*\}/.test(base),
+    'the base layer pins control text at 400 14px/1.5715 (Arco .arco-input tier)')
+  assert.ok(/^button\s*\{\s*font:\s*inherit;?\s*\}/m.test(base),
+    'buttons keep font:inherit in the base layer (control tier does not apply to button labels)')
+
+  // 注册例外：24px mini 档控件保留 12px（Arco btn/input-size-mini = 24/12）。
+  const CONTROL_TEXT_MINI = [
+    '.status-bar-attention select', // 状态栏 24px 档
+    '.bookmark-list article label input', // 书签时间码 24px 档（等宽）
+  ]
+  // 注册例外：Arco Typography editable 标题档（h4 可编辑标题 = 20px/600）。
+  const CONTROL_TEXT_TITLE = ['.continue-editor-heading input']
+
+  const files = [...fs.readdirSync('src').filter(f => f.endsWith('.css')).map(f => `src/${f}`),
+                 ...fs.readdirSync('src/styles').filter(f => f.endsWith('.css')).map(f => `src/styles/${f}`),
+                 ...fs.readdirSync('src/components').filter(f => f.endsWith('.css')).map(f => `src/components/${f}`),
+                 'src/components/ui/ui.css']
+  for (const file of files) {
+    const css = readSource(file)
+    for (const m of css.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+      const sel = m[1], body = m[2]
+      const subject = controlSubject(sel)
+      if (!subject || /button$/.test(subject) || nativeWidget(sel)) continue
+      if (/font\s*:\s*inherit/.test(body) || /font-size\s*:\s*inherit/.test(body)) {
+        assert.fail(`${file}: control rule must not say font:inherit — it out-ranks the base tier and re-leaks label type: ${sel.trim().slice(0, 90)}`)
+      }
+      const isMini = CONTROL_TEXT_MINI.some(sig => sel.includes(sig))
+      const isTitle = CONTROL_TEXT_TITLE.some(sig => sel.includes(sig))
+      const fontSizes = [...body.matchAll(/font-size\s*:\s*(\d+)px/g).map(x => x[1]),
+                        ...[...body.matchAll(/(?<![\w-])font\s*:\s*([^;{}]+)/g)].flatMap(x => { const g = x[1].match(/(?:^|\s)(\d{2})px(?:\/|\s|$)/); return g ? [g[1]] : [] })]
+      for (const size of fontSizes) {
+        if (size === '14') continue
+        if (size === '12' && isMini) continue
+        if (size === '20' && isTitle) continue
+        assert.fail(`${file}: control text sits at 14px (Arco .arco-input); 12px belongs to the 24px mini tier, 16px does not exist on controls: ${sel.trim().slice(0, 90)} -> ${size}px`)
+      }
+      const weight = body.match(/font-weight\s*:\s*(\d{3})/)?.[1]
+                 || [...body.matchAll(/(?<![\w-])font\s*:\s*([^;{}]+)/g)].map(x => x[1].match(/(?:^|\s)(\d{3})(?:\s|\/)/)?.[1]).find(Boolean)
+      if (weight && weight !== '400' && !isTitle) {
+        assert.fail(`${file}: control text weight is 400 (Arco controls have no 500/600 tier; the editable title is the one exception): ${sel.trim().slice(0, 90)} -> ${weight}`)
+      }
+    }
+  }
+
+  // 例外钉死：例外条目本身不得被删（否则 mini 24px 控件会被基线顶回 14px/32px）。
+  const continueCss = readSource('src/components/continue-workspace.css')
+  assert.ok(/\.continue-editor-heading input\s*\{[^}]*font:\s*600\s*20px\/1\.4\s*var\(--oy-font-family\)/.test(continueCss),
+    'the editable heading keeps the registered Arco Typography title tier 600 20px/1.4')
+  const creationCss = readSource('src/styles/creation-workspaces.css')
+  assert.ok(/\.bookmark-list article label input\s*\{[^}]*font-size:\s*12px/.test(creationCss),
+    'the bookmark timecode keeps its registered mini tier 12px')
+  const workstationCss = readSource('src/styles/workstation.css')
+  assert.ok(/\.status-bar-attention select\s*\{[^}]*font-size:\s*12px/.test(workstationCss),
+    'the status-bar select keeps its registered mini tier 12px')
+}
+
 // ---- Guard blind spots closed (2026-11-30 adversarial audit) ----
 // An external read-only audit against the official Arco bundle found five
 // violation classes this guard could not see. All five are assertions now:

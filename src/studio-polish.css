@@ -194,8 +194,8 @@
 .character-studio .character-form label { gap: 7px; font-size: 12px; }
 .character-studio .character-form input,
 .character-studio .character-form select { height: 36px; padding-inline: 11px; }
-.character-studio .character-form textarea { min-height: 104px; padding: 11px; font-size: 12px; }
-.character-studio .character-prompt-panel .character-reference-prompt textarea { min-height: 320px; font-size: 12px; line-height: 1.5715; }
+.character-studio .character-form textarea { min-height: 104px; padding: 11px; }
+.character-studio .character-prompt-panel .character-reference-prompt textarea { min-height: 320px; line-height: 1.5715; }
 
 .character-studio .character-production-heading { gap: 11px; padding: 24px 18px 0; }
 .character-studio .character-production-heading span { font-size: 16px;  }
@@ -212,7 +212,7 @@
   background: var(--surface-2);
 }
 .character-studio .character-survey-render-controls label { gap: 6px; font-size: 12px; }
-.character-studio .character-survey-render-controls select { height: 36px; font-size: 12px; }
+.character-studio .character-survey-render-controls select { height: 36px; }
 .character-studio .character-survey-render-controls > small { align-self: center; color: var(--muted); font-size: 12px; line-height: 1.5715; }
 
 .character-studio .character-production-grid {
@@ -377,9 +377,9 @@
 .wardrobe-studio .character-form { gap: 14px; padding: 16px; }
 .wardrobe-studio .character-form label { gap: 7px; font-size: 12px; }
 .wardrobe-studio .character-form input { height: 36px; }
-.wardrobe-studio .character-form textarea { min-height: 125px; padding: 11px; font-size: 12px; line-height: 1.5715; }
+.wardrobe-studio .character-form textarea { min-height: 125px; padding: 11px; line-height: 1.5715; }
 .wardrobe-studio .wardrobe-render-panel .character-reference-prompt { padding: 15px; }
-.wardrobe-studio .wardrobe-render-panel .character-reference-prompt textarea { min-height: 430px; padding: 14px; font-size: 12px; line-height: 1.5715; }
+.wardrobe-studio .wardrobe-render-panel .character-reference-prompt textarea { min-height: 430px; padding: 14px; line-height: 1.5715; }
 .wardrobe-studio .wardrobe-render-panel footer { min-height: 62px; gap: 9px; padding: 13px 15px; }
 .wardrobe-studio .wardrobe-render-panel footer button { min-height: 36px; padding: 9px 12px; font-size: 12px; }
 .wardrobe-studio .wardrobe-accessory-moved { margin: 14px 16px 16px; padding: 13px; border-radius: 0 2px 2px 0; }
