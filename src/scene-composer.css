@@ -91,7 +91,7 @@
 .minimax-workspace .preview-panel{border:0;background:transparent;overflow:visible;position:static}
 .minimax-workspace .preview-panel>.panel-heading{border:1px solid var(--line);border-bottom:0;border-radius:0px;background:var(--surface)}
 .minimax-workspace .preview-panel>.preview-stage{border:1px solid var(--line);border-radius:0px;background:var(--bg);min-height:180px;aspect-ratio:16/10}
-.minimax-workspace .scene-view-tabs button{border:0;border-radius:2px 4px 0 0;background:transparent;padding:10px 13px;color:var(--muted);font-size:12px}
+.minimax-workspace .scene-view-tabs button{border:0;border-radius:2px;background:transparent;padding:10px 13px;color:var(--muted);font-size:12px} /* 生效层在 production-workspace.css：同选择器 2px，此处不对称的 2px 4px 0 0 是失效残留 */
 .minimax-workspace .scene-view-tabs button.selected{background:var(--surface-2);color:var(--check-tint);box-shadow:inset 0 -3px var(--info-accent)}
 .minimax-workspace .scene-view-tabs button:nth-child(3){margin-left:auto;order:5;font-size:12px;color:var(--muted)}
 .minimax-workspace .scene-authoring .scene-heading{justify-content:flex-start}.minimax-workspace .scene-heading strong{font-size:14px}.minimax-workspace .scene-heading small{font-size:12px}

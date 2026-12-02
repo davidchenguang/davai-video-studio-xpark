@@ -381,6 +381,13 @@ winner 层必须钉住次级/危险/图标按钮的 2px 圆角。**改 CSS 后�
 | ④ 磁贴族恒 4px | 磁贴不得降档；磁贴内部的图标/文字行不算磁贴本体 |
 | ⑤ 徽标主体判定 | 既有 chip 守卫从「词匹配」改为「主体判定」——`.h3-tag-context-menu` 这类名字带 tag 的浮层不再被误判为徽标 |
 
+**不对称圆角的口径**（普查补遗）：左邻接提示条（`border-left:2px` 的注记，如
+`.render-extras .field-help` / `.advanced-sampling-note` / `.wardrobe-accessory-moved`）、
+聊天气泡的朝向角（`.movie-chat-message`）、半圆标签（`0 999px 999px 0`）、贴边输入组
+（`.path-input button`）保留**功能性的角差**——这些不是「直角圆角不统一」，是 Arco 同样
+存在的「指向性形状」（Alert 侧条、气泡尾巴）；数值本身都已落在 {0,2,4,999} 刻度内。
+失效的 `2px 4px 0 0`（scene-composer 的视图页签残留，生效层是 2px）已归一。
+
 
 ---
 
