@@ -113,7 +113,7 @@ body { background: var(--bg); }
 
 .zimage-composer { padding: 20px; }
 .zimage-mode-picker label, .model-choice-grid label { border-color: var(--surface-3); background: var(--surface-2); }
-.zimage-mode-picker label.selected, .model-choice-grid label.selected { border-color: rgb(125 193 252 / .64); background: var(--surface-3); }
+.zimage-mode-picker label.selected, .model-choice-grid label.selected { border-color: var(--accent); background: var(--accent-soft); } /* 选中卡登记形：软主色底 + accent 边（§5.2，2026-12-03 Phase 4 普查，旧灰底+64% 蓝边是获胜层旧值） */
 .provider-note { border-color: var(--line-strong); background: var(--surface-2); }
 .provider-note strong { font-size: 12px; }
 .provider-note small { color: var(--muted); font-size: 12px; }

@@ -578,6 +578,36 @@ const MICRO_WHITELIST = [
     'the status-bar select keeps its registered mini tier 12px')
 }
 
+// ---- Selection-state winner layers (2026-12-03 Phase 4 two-theme sweep) ----
+// 蓝/亮双主题逐屏普查抓到两处「登记 ≠ 运行时」级联矛盾：获胜层携带旧中性值，
+// 把登记的选中形（软主色底 + accent 边 / asset-tone 软底）压成灰底。
+{
+  // ① 选项卡选中形：每个定义层都必须携带 accent 边 + accent-soft 底（§5.2
+  // 分段控件选中）。规则级形状钉——获胜层回退到手写彩边/灰底即咬。
+  for (const [file, sel] of [['src/styles/workstation.css', '.zimage-mode-picker label.selected, .model-choice-grid label.selected'],
+                             ['src/styles/creation-workspaces.css', '.model-choice-grid label.selected']]) {
+    const css = readSource(file)
+    const rule = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].find(m => m[1].trim() === sel)
+    assert.ok(rule, `${file} still defines ${sel} (the single-shape rule must not vanish)`)
+    assert.ok(/border-color:\s*var\(--accent\)/.test(rule[2]) && /background:\s*var\(--accent-soft\)/.test(rule[2]),
+      `${file}: ${sel} must carry the registered shape accent border + accent-soft background`)
+    assert.ok(!/surface-3/.test(rule[2]), `${file}: ${sel} must not fall back to a neutral grey fill`)
+  }
+  // ② 素材列表选中行：tone 软底族（movie-and-mobile 的 45% tone 边 + workstation
+  // 的 13% tone 混底）是登记形；workspace-theme 的灰色中和层已删除，不得复生。
+  const themeCss = readSource('src/workspace-theme.css')
+  assert.ok(!/\.character-project-list\s*>\s*div\s*>\s*button\.active/.test(themeCss),
+    'workspace-theme.css must not re-add a .character-project-list active neutralizer — the tone-tinted layers own this state')
+  for (const file of [...fs.readdirSync('src').filter(f => f.endsWith('.css')).map(f => `src/${f}`),
+                       ...fs.readdirSync('src/styles').filter(f => f.endsWith('.css')).map(f => `src/styles/${f}`)]) {
+    for (const m of readSource(file).matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+      if (!/character-project-list/.test(m[1]) || !/\.active/.test(m[1])) continue
+      assert.ok(!/var\(--surface-3\)/.test(m[2]),
+        `${file}: the project-list active row must not be neutralized to surface-3 (tone-tinted soft is the registered shape): ${m[1].trim().slice(0, 90)}`)
+    }
+  }
+}
+
 // ---- Guard blind spots closed (2026-11-30 adversarial audit) ----
 // An external read-only audit against the official Arco bundle found five
 // violation classes this guard could not see. All five are assertions now:

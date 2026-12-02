@@ -103,7 +103,7 @@ select option { background: var(--surface); color: var(--text); }
 .character-workbench > header small, .character-section-heading small { font-size: 12px; white-space: normal; }
 .character-preset-row { grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; }
 .character-project-list { background: var(--surface); }
-.character-project-list > div > button.active { background: var(--surface-3); border-color: var(--line-strong); }
+/* 素材列表选中行不在此层着色：tone 软底族由 movie-and-mobile/workstation 执法（2026-12-03 Phase 4 普查删除灰色中和层） */
 .library-grid { grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); }
 .library-card:hover { transform: none; box-shadow: none; border-color: var(--line-strong); }
 .status-bar { gap: 8px; }
