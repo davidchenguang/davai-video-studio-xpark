@@ -1088,7 +1088,7 @@ const themedWindows = new Set<BrowserWindow>()
 function applyShellToWindow(window: BrowserWindow, shell: NativeShell) {
   if (window.isDestroyed()) return
   try { window.setBackgroundColor(shell.backgroundColor) } catch { /* pre-usage windows may reject late color changes */ }
-  if (process.platform !== 'linux') {
+  if (process.platform === 'win32') {
     try { window.setTitleBarOverlay(shell.titleBarOverlay) } catch { /* overlay needs hidden title bar support */ }
   }
 }
@@ -1133,8 +1133,9 @@ async function createWindow() {
     backgroundColor: shell.backgroundColor,
     titleBarStyle: 'hidden',
     // Linux 的 WCO 只画底色不画按钮（无 glyph、点击无响应），预留条反而盖住右上角；
-    // Linux 由渲染进程画 caption 按钮（window:get-controls 的 domControls），Windows 保留原生 WCO。
-    ...(process.platform === 'linux' ? {} : { titleBarOverlay: { ...shell.titleBarOverlay } }),
+    // Linux 由渲染进程画 caption 按钮（window:get-controls 的 domControls）。
+    // macOS 交通灯在左上，overlay 同样没有意义——只有 Windows 保留原生 WCO。
+    ...(process.platform === 'win32' ? { titleBarOverlay: { ...shell.titleBarOverlay } } : {}),
     webPreferences: {
       preload: join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -1301,12 +1302,16 @@ app.whenReady().then(async () => {
     target.setAlwaysOnTop(Boolean(enabled), 'floating')
     return target.isAlwaysOnTop()
   })
-  // Linux 主窗口没有原生 caption 按钮：渲染进程画的最小化/最大化/关闭经这三条通道落到真实窗口。
+  // 窗口按钮的平台归属：Linux 主窗口没有原生 caption 按钮，渲染进程画的
+  // 最小化/最大化/关闭经这几条通道落到真实窗口；Windows 走原生 WCO（右上要
+  // 预留）；macOS 交通灯在左上。浏览器（LAN desktop / dev:web）没有 caption
+  // 概念——渲染进程据 reserved 收掉预留槽，不画假按钮。
   ipcMain.handle('window:get-controls', (event) => {
     const target = BrowserWindow.fromWebContents(event.sender)
     return {
-      // Linux 由 DOM 画 caption 按钮；Windows 用原生 WCO，macOS 用交通灯。
+      // Linux 由 DOM 画 caption 按钮；Windows 用原生 WCO（右上预留）；其余无 caption。
       domControls: process.platform === 'linux',
+      reserved: process.platform === 'win32',
       maximized: Boolean(target && !target.isDestroyed() && target.isMaximized()),
     }
   })

@@ -214,7 +214,7 @@ export function installBrowserMock() {
     syncMobileCharacters: async (characters) => ({ synced: characters.length }),
     rotateLanToken: async () => ({ running: true, url: `${location.origin}/?mobile=1&token=browser-preview`, desktopUrl: `${location.origin}/?desktop=1&token=browser-preview`, port: Number(location.port) }),
     setWindowAlwaysOnTop: async (enabled) => enabled,
-    getWindowControls: async () => ({ domControls: false, maximized: false }),
+    getWindowControls: async () => ({ domControls: false, reserved: false, maximized: false }), // 浏览器没有 caption：收掉预留槽
     windowMinimize: async () => false,
     windowToggleMaximize: async () => null,
     windowClose: async () => false,

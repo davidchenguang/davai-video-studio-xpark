@@ -748,7 +748,7 @@ export type DesktopApi = {
   syncMobileCharacters(characters: unknown[]): Promise<{ synced: number }>
   rotateLanToken(): Promise<LanStatus>
   setWindowAlwaysOnTop(enabled: boolean): Promise<boolean>
-  getWindowControls(): Promise<{ domControls: boolean; maximized: boolean }>
+  getWindowControls(): Promise<{ domControls: boolean; reserved: boolean; maximized: boolean }>
   windowMinimize(): Promise<boolean>
   windowToggleMaximize(): Promise<boolean | null>
   windowClose(): Promise<boolean>

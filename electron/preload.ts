@@ -86,7 +86,7 @@ contextBridge.exposeInMainWorld('minimax', {
   syncMobileCharacters: (characters: unknown[]) => ipcRenderer.invoke('lan:sync-characters', characters),
   rotateLanToken: () => ipcRenderer.invoke('lan:rotate-token'),
   setWindowAlwaysOnTop: (enabled: boolean) => ipcRenderer.invoke('window:set-always-on-top', enabled),
-  getWindowControls: () => ipcRenderer.invoke('window:get-controls'),
+  getWindowControls: () => ipcRenderer.invoke('window:get-controls'), // { domControls, reserved, maximized }
   windowMinimize: () => ipcRenderer.invoke('window:minimize'),
   windowToggleMaximize: () => ipcRenderer.invoke('window:toggle-maximize'),
   windowClose: () => ipcRenderer.invoke('window:close'),

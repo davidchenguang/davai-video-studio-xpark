@@ -38,9 +38,13 @@
    不画按钮，主进程不启用 overlay，按钮由 DOM 画在 gutter 里。规格仿 Windows
    caption：46px 宽、符号色 --muted（对应 nativeShellTheme 的 symbolColor）；
    关闭悬停用 danger 压深成深红底白字（Arco 词汇表内，视觉对齐原生 caption）。
-   非 Linux 无 .dom-window-controls，gutter 保持占位。 */
+   macOS 与浏览器（LAN desktop / dev:web）没有 caption——.no-window-caption 把
+   148px 槽与 156px 预留一起收掉，header 延伸到右缘，网页不画假窗口按钮。
+   Windows 原生 WCO 占右上：无类，gutter 保持占位。 */
 .dom-window-controls .titlebar { padding-right: 0 !important; }
 .dom-window-controls .studio-topbar .video-window-gutter { width: auto; flex: 0 0 auto; }
+.no-window-caption .titlebar { padding-right: 0 !important; }
+.no-window-caption .studio-topbar .video-window-gutter { display: none; }
 .window-controls { display: flex; align-items: stretch; }
 .window-control { display: inline-flex; align-items: center; justify-content: center; width: 46px; border: 0; background: transparent; color: var(--muted); cursor: default; }
 .window-control:hover { background: var(--surface-2); color: var(--text); }

@@ -3977,10 +3977,11 @@ const h3Sections: readonly WorkspaceSectionTab<H3Section>[] = [
 ]
 
 /**
- * Linux 主窗口的 caption 按钮（最小化/最大化/关闭）。Electron 的 WCO 在 Linux
- * 只画底色不画按钮，主进程因此不再启用 overlay，改由这里画；Windows 走原生
- * WCO、macOS 走交通灯，此时 window:get-controls 返回 domControls=false，
- * 本组件渲染为空，`.dom-window-controls` 根类也不会挂上。
+ * 窗口按钮的平台归属。Linux：Electron 的 WCO 在 Linux 只画底色不画按钮，
+ * 主进程不启用 overlay，caption 按钮由这里画（.dom-window-controls）。
+ * Windows：原生 WCO 占右上，渲染进程保持预留槽不动（.titlebar 的 156px）。
+ * macOS 与一切浏览器（LAN desktop / dev:web）：没有 caption 概念，网页也不该
+ * 画假窗口按钮——挂 .no-window-caption 把预留槽收掉，header 延伸到右缘。
  */
 function WindowControls() {
   const [enabled, setEnabled] = useState(false)
@@ -3992,12 +3993,13 @@ function WindowControls() {
       setEnabled(controls.domControls)
       setMaximized(controls.maximized)
       if (controls.domControls) document.documentElement.classList.add('dom-window-controls')
+      else if (!controls.reserved) document.documentElement.classList.add('no-window-caption')
     }).catch(() => undefined)
     const off = window.minimax.onWindowControlsState((state) => { if (active) setMaximized(state.maximized) })
     return () => {
       active = false
       off()
-      document.documentElement.classList.remove('dom-window-controls')
+      document.documentElement.classList.remove('dom-window-controls', 'no-window-caption')
     }
   }, [])
   if (!enabled) return null
