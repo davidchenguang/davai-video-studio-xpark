@@ -792,6 +792,11 @@ const MICRO_WHITELIST = [
     assert.ok(/\.window-control-close:hover \{ background: color-mix\(in srgb, var\(--danger\) 78%, #000000\); color: #ffffff; \}/.test(vwcss), 'the close-button hover is the danger stop darkened onto white ink (native caption idiom, still inside the Arco vocabulary)')
     assert.ok(/\.dom-window-controls \.titlebar \{ padding-right: 0 !important; \}/.test(vwcss), 'with DOM caption buttons the titlebar drops the 156px WCO reservation so the buttons hug the window edge')
     assert.ok(/\.dom-window-controls \.studio-topbar \.video-window-gutter \{ width: auto; flex: 0 0 auto; \}/.test(vwcss), 'the DOM caption gutter auto-sizes to the buttons (the fixed 148px spacer is the native-WCO shape only)')
+    // 草稿本两列底边（2026-12-02）：第一行 stretch 对齐，右栏网格吸收多余高度，
+    // 「书写模型」卡底边与编辑器卡齐平——不再右栏短一截挂死空间。
+    const scratchCss = readSource('src/scratchpad.css')
+    assert.ok(/\.scratchpad-layout \{[^}]*align-items: stretch;/.test(scratchCss), 'the scratchpad two-column row stretches so the tool rail bottoms out with the editor card (no dead space under the rail)')
+    assert.ok(/\.scratchpad-tools \{ grid-area: tools; display: grid; grid-template-rows: minmax\(0, 1fr\) auto;/.test(scratchCss), 'the scratchpad tool rail gives the spare height to the tool grid and pins the model card to auto (no hollow gap inside the rail)')
     assert.ok(/\.no-window-caption \.titlebar \{ padding-right: 0 !important; \}/.test(vwcss) && /\.no-window-caption \.studio-topbar \.video-window-gutter \{ display: none; \}/.test(vwcss), 'macOS and browsers carry no caption: the reserved gutter collapses so the header extends to the right edge (no fake window buttons)')
     const wcoApp = readSource('src/App.tsx')
     assert.ok(/function WindowControls\(\)/.test(wcoApp) && /<span className="video-window-gutter"><WindowControls \/><\/span>/.test(wcoApp) && wcoApp.includes("getWindowControls().then"), 'StudioTopBar mounts the WindowControls component in the reserved gutter (Linux renders caption buttons there; other platforms render nothing)')
