@@ -777,6 +777,10 @@ const MICRO_WHITELIST = [
     assert.ok(/\.ui-select-item\[data-state='checked'\]\{font-weight:500\}/.test(ui), 'the checked item emphasizes via weight 500, not a hue (Arco select)')
     const polish = readSource('src/studio-polish.css')
     assert.ok(/\.page-heading h1 \{[^}]*line-height: 1\.4/.test(polish), 'the page title rides the Arco h5 line-height (20px/1.4)')
+    // H3 视频是全出血工作区，没有 .page-heading 条带：页头由工具条身份块承载，
+    // 规格必须与 .page-heading h1 相同（20px/1.4/600），文案与目录册一致。
+    const vwcss = readSource('src/video-workspace.css')
+    assert.ok(/\.video-mode-identity h1 \{[^}]*font-size: var\(--oy-font-display\)[^}]*line-height: 1\.4/.test(vwcss), 'the H3 toolbar identity carries the page-title scale (20px/1.4/600) — the screen has no separate page-heading band')
     const cmp = readSource('src/components/video-compare.css')
     assert.ok(/\.video-compare-heading h2 \{[^}]*font-size: 28px/.test(cmp), 'the compare heading rides the Arco h3 stop (28px, not a clamp)')
     // Button primitives: every cascade layer must carry the same Arco shape,
@@ -952,7 +956,7 @@ const MICRO_WHITELIST = [
   assert.ok(!/\.video-workspace-switcher\s*\{[^}]*--info-accent/.test(video), 'the workspace switcher keeps its baseline ink')
   // Labels that were muted in the baseline stay muted.
   assert.ok(/\.video-pipeline-state\s*\{[^}]*color:\s*var\(--muted\)/.test(video), 'the pipeline state chip keeps its baseline muted ink')
-  assert.ok(/\.video-mode-identity small\s*\{[^}]*color:\s*var\(--muted\)/.test(video), 'the mode identity small keeps its baseline muted ink')
+  assert.ok(/\.video-mode-identity p\s*\{[^}]*color:\s*var\(--muted\)/.test(video), 'the mode identity subtitle keeps its baseline muted ink')
   // Field borders were neutral blue-grays in the baseline, not accents.
   const workstation = readSource('src/styles/workstation.css')
   assert.ok(!/\.field-border:\s*var\(--info-accent\)/.test(workstation), 'field borders stay neutral (not the accent)')

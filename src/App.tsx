@@ -3991,7 +3991,7 @@ function StudioTopBar({ view, musicEngine, projectName, connected, onOpenProject
 
 function ModeBar({ projectName, onOpenProjects, connected, modelReady, onOpenSettings, onOpenCompare, compareOpen, onOpenNavigator, onReset }: Pick<VideoShellProps, 'projectName' | 'onOpenProjects' | 'connected' | 'modelReady' | 'onOpenSettings' | 'onOpenCompare' | 'compareOpen' | 'onOpenNavigator' | 'onReset'>) {
   return <header className="video-mode-bar">
-    <div className="video-mode-identity"><strong>H3 视频</strong><small>用 MiniMax H3 创作</small></div>
+    <div className="video-mode-identity"><h1>H3 视频</h1><p>用文字、图片或参考图生成视频，支持 T2V、I2V、Ref2VA。</p></div>
     <button type="button" className="video-workspace-switcher" onClick={onOpenNavigator} aria-haspopup="dialog" title="浏览工作区"><Menu size={16} /><span>工作区</span></button>
     <button type="button" className="video-project-name" onClick={onOpenProjects}>项目：{projectName}<ChevronDown size={13} /></button>
     <span className="video-mode-spacer" />
