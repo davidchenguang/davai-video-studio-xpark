@@ -56,6 +56,7 @@ import {
   ChevronDown,
   CircleStop,
   Columns3,
+  Copy,
   Clock3,
   Dices,
   ExternalLink,
@@ -69,6 +70,7 @@ import {
   MapPin,
   Menu,
   MessageSquareText,
+  Minus,
   PanelLeftClose,
   PanelTopOpen,
   Play,
@@ -80,6 +82,7 @@ import {
   Shirt,
   SlidersHorizontal,
   Sparkles,
+  Square,
   Trash2,
   Users,
   WandSparkles,
@@ -3973,6 +3976,38 @@ const h3Sections: readonly WorkspaceSectionTab<H3Section>[] = [
   { id: 'result', label: '结果', description: '渲染结果与后续' },
 ]
 
+/**
+ * Linux 主窗口的 caption 按钮（最小化/最大化/关闭）。Electron 的 WCO 在 Linux
+ * 只画底色不画按钮，主进程因此不再启用 overlay，改由这里画；Windows 走原生
+ * WCO、macOS 走交通灯，此时 window:get-controls 返回 domControls=false，
+ * 本组件渲染为空，`.dom-window-controls` 根类也不会挂上。
+ */
+function WindowControls() {
+  const [enabled, setEnabled] = useState(false)
+  const [maximized, setMaximized] = useState(false)
+  useEffect(() => {
+    let active = true
+    void window.minimax.getWindowControls().then((controls) => {
+      if (!active || !controls) return
+      setEnabled(controls.domControls)
+      setMaximized(controls.maximized)
+      if (controls.domControls) document.documentElement.classList.add('dom-window-controls')
+    }).catch(() => undefined)
+    const off = window.minimax.onWindowControlsState((state) => { if (active) setMaximized(state.maximized) })
+    return () => {
+      active = false
+      off()
+      document.documentElement.classList.remove('dom-window-controls')
+    }
+  }, [])
+  if (!enabled) return null
+  return <div className="window-controls" role="group" aria-label="窗口控制">
+    <button type="button" className="window-control" onClick={() => void window.minimax.windowMinimize()} aria-label="最小化窗口" title="最小化"><Minus size={15} /></button>
+    <button type="button" className="window-control" onClick={() => void window.minimax.windowToggleMaximize()} aria-label={maximized ? '还原窗口' : '最大化窗口'} title={maximized ? '还原' : '最大化'}>{maximized ? <Copy size={13} /> : <Square size={13} />}</button>
+    <button type="button" className="window-control window-control-close" onClick={() => void window.minimax.windowClose()} aria-label="关闭窗口" title="关闭"><X size={15} /></button>
+  </div>
+}
+
 function StudioTopBar({ view, musicEngine, projectName, connected, modelReady, onReset, onOpenProjects, onFindSettings, onOpenSettings, onOpenCompare, compareOpen }: {
   view: View; musicEngine: 'acestep' | 'music3'; projectName: string; connected: boolean; modelReady?: boolean
   onReset?(): void; onOpenProjects(): void; onFindSettings(): void; onOpenSettings(): void; onOpenCompare(): void; compareOpen: boolean
@@ -3985,7 +4020,7 @@ function StudioTopBar({ view, musicEngine, projectName, connected, modelReady, o
     {onReset && <button type="button" className="video-mode-reset" title="清空提示词与素材；保留渲染设置" aria-label="清空提示词与素材" onClick={() => { if (window.confirm('清空 H3 提示词与已附加的素材吗？渲染设置、已保存的项目、媒体文件与队列历史都会保留。')) onReset() }}><RotateCcw size={15} /><span>清空提示词与素材</span></button>}
     <button className="compare-titlebar-button" type="button" onClick={onOpenCompare} aria-haspopup="dialog" aria-expanded={compareOpen} title="打开视频对比"><Columns3 size={15} /><span>对比</span></button>
     <button type="button" className={`video-pipeline-state ${connected && modelReady !== false ? 'ready' : ''}`} onClick={onOpenSettings} title="打开连接设置"><i />{!connected ? '离线 · 去设置' : modelReady === false ? '配置模型' : modelReady ? '引擎就绪' : '引擎已连接'}</button>
-    <span className="video-window-gutter" aria-hidden="true" />
+    <span className="video-window-gutter"><WindowControls /></span>
   </div>
 }
 

@@ -785,6 +785,16 @@ const MICRO_WHITELIST = [
     assert.ok(/\.video-page-heading \{[^}]*margin: 0 0 12px;[^}]*padding: 0 2px 9px/.test(vwcss) && !/video-mode-identity/.test(vwcss), 'the H3 page heading rides the standard .page-heading anatomy inside the shell (title at the shared 24px gutter, no bespoke toolbar identity)')
     assert.ok(/\.video-workspace-shell \{[^}]*padding: var\(--oy-space-6\) var\(--oy-space-6\) 0/.test(vwcss), 'the H3 shell carries the shared 24px page gutter (one frame for every workspace)')
 
+    // Linux 窗口按钮（2026-12-02）：Electron 的 WCO 在 Linux 只画底色不画按钮，
+    // 主进程因此不启用 overlay，caption 按钮由 DOM 画进 gutter；Windows 保留
+    // 原生 WCO，gutter 维持纯占位（.dom-window-controls 不挂类即回退占位形态）。
+    assert.ok(/\.window-control \{[^}]*width: 46px;[^}]*color: var\(--muted\);/.test(vwcss), 'the Linux caption buttons ride the Windows caption metrics (46px wide, --muted symbol ink like nativeShellTheme)')
+    assert.ok(/\.window-control-close:hover \{ background: color-mix\(in srgb, var\(--danger\) 78%, #000000\); color: #ffffff; \}/.test(vwcss), 'the close-button hover is the danger stop darkened onto white ink (native caption idiom, still inside the Arco vocabulary)')
+    assert.ok(/\.dom-window-controls \.titlebar \{ padding-right: 0 !important; \}/.test(vwcss), 'with DOM caption buttons the titlebar drops the 156px WCO reservation so the buttons hug the window edge')
+    assert.ok(/\.dom-window-controls \.studio-topbar \.video-window-gutter \{ width: auto; flex: 0 0 auto; \}/.test(vwcss), 'the DOM caption gutter auto-sizes to the buttons (the fixed 148px spacer is the native-WCO shape only)')
+    const wcoApp = readSource('src/App.tsx')
+    assert.ok(/function WindowControls\(\)/.test(wcoApp) && /<span className="video-window-gutter"><WindowControls \/><\/span>/.test(wcoApp) && wcoApp.includes("getWindowControls().then"), 'StudioTopBar mounts the WindowControls component in the reserved gutter (Linux renders caption buttons there; other platforms render nothing)')
+
     // 页面外框一条（2026-12-02 页边距统一）：全站只有 shell-and-controls.css 这一处
     // 页框定义；页型工作区一律带 .standard-page 进来，任何屏幕不得自订外框内缩。
     // H3 视频的全出血壳与影片剪辑的内嵌壳的 24px 也属同一条（在各自有效层）。

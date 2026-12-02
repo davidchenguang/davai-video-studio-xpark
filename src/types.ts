@@ -748,6 +748,11 @@ export type DesktopApi = {
   syncMobileCharacters(characters: unknown[]): Promise<{ synced: number }>
   rotateLanToken(): Promise<LanStatus>
   setWindowAlwaysOnTop(enabled: boolean): Promise<boolean>
+  getWindowControls(): Promise<{ domControls: boolean; maximized: boolean }>
+  windowMinimize(): Promise<boolean>
+  windowToggleMaximize(): Promise<boolean | null>
+  windowClose(): Promise<boolean>
+  onWindowControlsState(listener: (state: { maximized: boolean }) => void): () => void
   openStudio(): Promise<void>
   openMovieEditor(): Promise<void>
   mmh3Status(baseUrl: string): Promise<Mmh3Status>

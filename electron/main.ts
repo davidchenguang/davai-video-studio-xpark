@@ -1088,7 +1088,9 @@ const themedWindows = new Set<BrowserWindow>()
 function applyShellToWindow(window: BrowserWindow, shell: NativeShell) {
   if (window.isDestroyed()) return
   try { window.setBackgroundColor(shell.backgroundColor) } catch { /* pre-usage windows may reject late color changes */ }
-  try { window.setTitleBarOverlay(shell.titleBarOverlay) } catch { /* overlay needs hidden title bar support */ }
+  if (process.platform !== 'linux') {
+    try { window.setTitleBarOverlay(shell.titleBarOverlay) } catch { /* overlay needs hidden title bar support */ }
+  }
 }
 
 async function themeWindowShell(window: BrowserWindow) {
@@ -1130,7 +1132,9 @@ async function createWindow() {
     minHeight: 620,
     backgroundColor: shell.backgroundColor,
     titleBarStyle: 'hidden',
-    titleBarOverlay: { ...shell.titleBarOverlay },
+    // Linux 的 WCO 只画底色不画按钮（无 glyph、点击无响应），预留条反而盖住右上角；
+    // Linux 由渲染进程画 caption 按钮（window:get-controls 的 domControls），Windows 保留原生 WCO。
+    ...(process.platform === 'linux' ? {} : { titleBarOverlay: { ...shell.titleBarOverlay } }),
     webPreferences: {
       preload: join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -1139,6 +1143,12 @@ async function createWindow() {
   })
   studioWindow = window
   window.on('closed', () => { if (studioWindow === window) studioWindow = null })
+  // 最大化/还原后推送状态，渲染进程据此切换「最大化/还原」图标。
+  const pushControlsState = () => {
+    if (!window.isDestroyed()) window.webContents.send('window:controls-state', { maximized: window.isMaximized() })
+  }
+  window.on('maximize', pushControlsState)
+  window.on('unmaximize', pushControlsState)
   window.setMenuBarVisibility(false)
   void themeWindowShell(window).catch(() => undefined)
   window.webContents.setZoomFactor(settings.uiScale / 100)
@@ -1290,6 +1300,34 @@ app.whenReady().then(async () => {
     if (!target) return false
     target.setAlwaysOnTop(Boolean(enabled), 'floating')
     return target.isAlwaysOnTop()
+  })
+  // Linux 主窗口没有原生 caption 按钮：渲染进程画的最小化/最大化/关闭经这三条通道落到真实窗口。
+  ipcMain.handle('window:get-controls', (event) => {
+    const target = BrowserWindow.fromWebContents(event.sender)
+    return {
+      // Linux 由 DOM 画 caption 按钮；Windows 用原生 WCO，macOS 用交通灯。
+      domControls: process.platform === 'linux',
+      maximized: Boolean(target && !target.isDestroyed() && target.isMaximized()),
+    }
+  })
+  ipcMain.handle('window:minimize', (event) => {
+    const target = BrowserWindow.fromWebContents(event.sender)
+    if (!target || target.isDestroyed()) return false
+    target.minimize()
+    return true
+  })
+  ipcMain.handle('window:toggle-maximize', (event) => {
+    const target = BrowserWindow.fromWebContents(event.sender)
+    if (!target || target.isDestroyed()) return null
+    if (target.isMaximized()) target.unmaximize()
+    else target.maximize()
+    return target.isMaximized()
+  })
+  ipcMain.handle('window:close', (event) => {
+    const target = BrowserWindow.fromWebContents(event.sender)
+    if (!target || target.isDestroyed()) return false
+    target.close()
+    return true
   })
   ipcMain.handle('window:open-studio', () => { if (!studioWindow || studioWindow.isDestroyed()) { void createWindow(); return } if (studioWindow.isMinimized()) studioWindow.restore(); studioWindow.show(); studioWindow.focus() })
   ipcMain.handle('window:open-movie-editor', () => { void createMovieEditorWindow() })

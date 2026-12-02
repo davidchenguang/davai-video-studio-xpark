@@ -86,6 +86,15 @@ contextBridge.exposeInMainWorld('minimax', {
   syncMobileCharacters: (characters: unknown[]) => ipcRenderer.invoke('lan:sync-characters', characters),
   rotateLanToken: () => ipcRenderer.invoke('lan:rotate-token'),
   setWindowAlwaysOnTop: (enabled: boolean) => ipcRenderer.invoke('window:set-always-on-top', enabled),
+  getWindowControls: () => ipcRenderer.invoke('window:get-controls'),
+  windowMinimize: () => ipcRenderer.invoke('window:minimize'),
+  windowToggleMaximize: () => ipcRenderer.invoke('window:toggle-maximize'),
+  windowClose: () => ipcRenderer.invoke('window:close'),
+  onWindowControlsState: (listener: (state: { maximized: boolean }) => void) => {
+    const handler = (_event: Electron.IpcRendererEvent, state: { maximized: boolean }) => listener(state)
+    ipcRenderer.on('window:controls-state', handler)
+    return () => ipcRenderer.removeListener('window:controls-state', handler)
+  },
   openDevTools: () => ipcRenderer.invoke('window:open-dev-tools'),
   openStudio: () => ipcRenderer.invoke('window:open-studio'),
   openMovieEditor: () => ipcRenderer.invoke('window:open-movie-editor'),
