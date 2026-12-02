@@ -557,13 +557,23 @@ H3 视频
   `clamp()` 动态字号——守卫现在真的拦：`font-size: clamp()/calc()/min()/max()`、
   `font:` 简写里的字号、以及 ≥40px 裸值都在扫描分支里（此前审计实测过该声明为假，
   守卫看不到 clamp；2026-11-30 盲区闭合后此条恢复为真）。
-- **H3 视频的页头由工具条身份块承载（2026-12-02）**：该屏是全出血工作区（隐藏应用
+- **H3 视频的页头由工具条身份块承载（2026-12-02，同日被下一条取代）**：该屏是全出血工作区（隐藏应用
   titlebar 与 status-bar），没有 `.page-heading` 条带；此前身份只是 14px 工具条标签，
   全屏没有 20px 页标题——是唯一缺页头的创作屏。现在 `.video-mode-identity` 即页头：
   语义 `<h1>`、同一 20px/1.4/600 规格、文案与目录册一致（「用文字、图片或参考图生成
   视频，支持 T2V、I2V、Ref2VA。」），副标题 12px muted、窄屏截断。不另加条带：
   分区页签 + 每区 intro 已是两层标题，再叠一层页头条带就是三层。守卫钉
   `.video-mode-identity h1` 规格（变异测试过）。
+- **H3 视频回归全站统一 header（2026-12-02 二次修正）**：用户看图指出「header」指的不是
+  页标题字号，而是 H3 图片等屏顶部那条标准 header 条（工作区名 + 项目 + 查找设置 +
+  对比 + 引擎状态）。此前该屏把标准 titlebar 整个 `display:none` 换成自造 ModeBar，而
+  ModeBar 缺「查找设置」，形态也不同。修正：**删除 ModeBar，H3 视频直接用标准
+  titlebar + StudioTopBar**（与其他屏同一 DOM、同一规则——`.video-shell-active >
+  .titlebar > :not(.studio-topbar) { display:none }` 与 studio 视图同款）；清空按钮与
+  modelReady 感知的引擎状态通过 StudioTopBar 的可选 props 带入；页标题落回内容区
+  标准 `.page-heading`（`.video-page-heading` 只补壳内排布，字号/行高单一来源）。
+  壳网格从 `52px 1fr 64px` 改 `auto 1fr 64px`，titlebar 四屏实测同为 48px。守卫四条
+  钉（titlebar 不隐藏、单一来源规则在、页头排布、副标题墨水），变异测试全咬。
 
 ### 8.5 焦点与键盘
 

@@ -77,7 +77,6 @@ import {
   RotateCcw,
   Search,
   Scissors,
-  Settings,
   Shirt,
   SlidersHorizontal,
   Sparkles,
@@ -3514,7 +3513,7 @@ function App() {
   return (
     <div className={`app-shell ${sidebarOpen ? '' : 'sidebar-collapsed'} ${view === 'create' ? 'video-shell-active' : `studio-shell-active studio-view-${view}`}`}>
       <header className="titlebar" aria-label="应用标题栏">
-        {view !== 'create' && <StudioTopBar view={view} musicEngine={musicEngine} projectName={workspaceProjects.find(project => project.id === activeWorkspaceProjectId && project.scope === workspaceProjectScope(view, musicEngine))?.name ?? '当前工作区'} connected={status.connected} onOpenProjects={() => setProjectManagerOpen(true)} onFindSettings={openWorkspaceSearch} onOpenSettings={() => setView('settings')} onOpenCompare={() => setCompareOpen(true)} compareOpen={compareOpen} />}
+        <StudioTopBar view={view} musicEngine={musicEngine} projectName={workspaceProjects.find(project => project.id === activeWorkspaceProjectId && project.scope === workspaceProjectScope(view, musicEngine))?.name ?? '当前工作区'} connected={status.connected} modelReady={view === 'create' ? modelReady : undefined} onReset={view === 'create' ? () => { if (window.confirm('清空 H3 提示词与已附加的素材吗？渲染设置、已保存的项目、媒体文件与队列历史都会保留。')) resetCurrentWorkspace() } : undefined} onOpenProjects={() => setProjectManagerOpen(true)} onFindSettings={openWorkspaceSearch} onOpenSettings={() => setView('settings')} onOpenCompare={() => setCompareOpen(true)} compareOpen={compareOpen} />
         <button className="titlebar-mobile-menu" onClick={() => setSidebarOpen(true)} aria-label="打开工作区菜单"><Menu size={18} /></button>
         <div className="titlebar-brand"><span className="brand-mark"><Film size={18} /></span><span><strong>DavAi Video Studio</strong><small>创作&nbsp;&nbsp;•&nbsp;&nbsp;可视化&nbsp;&nbsp;•&nbsp;&nbsp;讲故事</small></span></div>
         <button className="titlebar-search" type="button" onClick={openWorkspaceSearch} title={`在${workspaceNameIn(workspaceTipsFor(view, musicEngine).title)}中搜索设置`} aria-haspopup="dialog" aria-expanded={workspaceSearchOpen} aria-keyshortcuts="Control+F Meta+F"><Search size={15} /><span>在{workspaceNameIn(workspaceTipsFor(view, musicEngine).title)}中查找设置…</span><kbd>Ctrl+F</kbd></button>
@@ -3974,34 +3973,20 @@ const h3Sections: readonly WorkspaceSectionTab<H3Section>[] = [
   { id: 'result', label: '结果', description: '渲染结果与后续' },
 ]
 
-function StudioTopBar({ view, musicEngine, projectName, connected, onOpenProjects, onFindSettings, onOpenSettings, onOpenCompare, compareOpen }: {
-  view: View; musicEngine: 'acestep' | 'music3'; projectName: string; connected: boolean
-  onOpenProjects(): void; onFindSettings(): void; onOpenSettings(): void; onOpenCompare(): void; compareOpen: boolean
+function StudioTopBar({ view, musicEngine, projectName, connected, modelReady, onReset, onOpenProjects, onFindSettings, onOpenSettings, onOpenCompare, compareOpen }: {
+  view: View; musicEngine: 'acestep' | 'music3'; projectName: string; connected: boolean; modelReady?: boolean
+  onReset?(): void; onOpenProjects(): void; onFindSettings(): void; onOpenSettings(): void; onOpenCompare(): void; compareOpen: boolean
 }) {
   return <div className="studio-topbar">
     <span className="studio-topbar-current" aria-current="page">{workspaceLabel(view, musicEngine)}</span>
     <span className="video-mode-spacer" />
     <button type="button" className="video-project-name" onClick={onOpenProjects} title="打开项目">项目：{projectName}<ChevronDown size={13} /></button>
     <button type="button" className="studio-topbar-find" onClick={onFindSettings} title={`在${workspaceNameIn(workspaceLabel(view, musicEngine))}中查找设置（Ctrl+F）`} aria-label="查找工作区设置" aria-keyshortcuts="Control+F Meta+F"><Search size={15} /><span>查找设置</span></button>
+    {onReset && <button type="button" className="video-mode-reset" title="清空提示词与素材；保留渲染设置" aria-label="清空提示词与素材" onClick={() => { if (window.confirm('清空 H3 提示词与已附加的素材吗？渲染设置、已保存的项目、媒体文件与队列历史都会保留。')) onReset() }}><RotateCcw size={15} /><span>清空提示词与素材</span></button>}
     <button className="compare-titlebar-button" type="button" onClick={onOpenCompare} aria-haspopup="dialog" aria-expanded={compareOpen} title="打开视频对比"><Columns3 size={15} /><span>对比</span></button>
-    <button type="button" className={`video-pipeline-state ${connected ? 'ready' : ''}`} onClick={onOpenSettings} title="打开连接设置"><i />{connected ? '引擎已连接' : '离线 · 去设置'}</button>
+    <button type="button" className={`video-pipeline-state ${connected && modelReady !== false ? 'ready' : ''}`} onClick={onOpenSettings} title="打开连接设置"><i />{!connected ? '离线 · 去设置' : modelReady === false ? '配置模型' : modelReady ? '引擎就绪' : '引擎已连接'}</button>
     <span className="video-window-gutter" aria-hidden="true" />
   </div>
-}
-
-function ModeBar({ projectName, onOpenProjects, connected, modelReady, onOpenSettings, onOpenCompare, compareOpen, onOpenNavigator, onReset }: Pick<VideoShellProps, 'projectName' | 'onOpenProjects' | 'connected' | 'modelReady' | 'onOpenSettings' | 'onOpenCompare' | 'compareOpen' | 'onOpenNavigator' | 'onReset'>) {
-  return <header className="video-mode-bar">
-    <div className="video-mode-identity"><h1>H3 视频</h1><p>用文字、图片或参考图生成视频，支持 T2V、I2V、Ref2VA。</p></div>
-    <button type="button" className="video-workspace-switcher" onClick={onOpenNavigator} aria-haspopup="dialog" title="浏览工作区"><Menu size={16} /><span>工作区</span></button>
-    <button type="button" className="video-project-name" onClick={onOpenProjects}>项目：{projectName}<ChevronDown size={13} /></button>
-    <span className="video-mode-spacer" />
-    <button type="button" className="video-mode-reset" title="清空提示词与素材；保留渲染设置" aria-label="清空提示词与素材" onClick={() => { if (window.confirm('清空 H3 提示词与已附加的素材吗？渲染设置、已保存的项目、媒体文件与队列历史都会保留。')) onReset() }}><RotateCcw size={15} /><span>清空提示词与素材</span></button>
-    <button className="compare-titlebar-button" type="button" onClick={onOpenCompare} aria-haspopup="dialog" aria-expanded={compareOpen} title="打开视频对比"><Columns3 size={15} /><span>对比</span></button>
-    <button type="button" className={`video-pipeline-state ${connected && modelReady ? 'ready' : ''}`} onClick={onOpenSettings} title="打开连接与模型设置"><i />{!connected ? '离线 · 去设置' : !modelReady ? '配置模型' : '引擎就绪'}</button>
-    <button type="button" className="video-mode-settings" title="应用设置" aria-label="应用设置" onClick={onOpenSettings}><Settings size={18} /></button>
-    <span className="video-window-gutter" aria-hidden="true" />
-
-  </header>
 }
 
 function AssetRail({ props, onSelect }: { props: VideoShellProps; onSelect(file: MediaFile): void }) {
@@ -4254,7 +4239,7 @@ function VideoWorkspaceShell(props: VideoShellProps) {
   useEffect(() => { const popup = popoutRef.current; if (popup && !popup.closed && popup.document.documentElement.dataset.theme !== document.documentElement.dataset.theme) popup.document.documentElement.dataset.theme = document.documentElement.dataset.theme })
   const assetRail = <AssetRail props={props} onSelect={file => { setRailAsset(file); const ref = boundScene.references.find(item => item.file.path === file.path); setSelection(ref ? { kind: 'reference', id: ref.id } : { kind: 'scene' }); setActiveSection('settings') }} />
   return <div className="video-workspace-shell">
-    <ModeBar projectName={props.projectName} onOpenProjects={props.onOpenProjects} connected={props.connected} modelReady={props.modelReady} onOpenSettings={props.onOpenSettings} onOpenCompare={props.onOpenCompare} compareOpen={props.compareOpen} onOpenNavigator={props.onOpenNavigator} onReset={props.onReset} />
+    <div className="page-heading video-page-heading"><div><h1>H3 视频</h1><p>用文字、图片或参考图生成视频，支持 T2V、I2V、Ref2VA。</p></div></div>
     <div className="video-workspace-main">
       <div className="video-workbench">
         <WorkspaceSectionTabs<H3Section> tabs={h3Sections} active={activeSection} onChange={setActiveSection} label="H3 工作流分区" />
