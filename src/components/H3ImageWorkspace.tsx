@@ -140,6 +140,18 @@ export function H3ImageWorkspace({
   // itself when such a request arrives.
   const chosenMmh3Model = mmh3Model.trim()
   const chosenModelDefaults = chosenMmh3Model ? mmh3ImageModelDefaults(chosenMmh3Model, mmh3PictureModels) : null
+  // The picker groups by recommendation: the engine default and the h3-image
+  // family are what this page is for; the rest of the t2i registry sits one
+  // group below. The split reads the registry name — isH3ImageModel matches
+  // ComfyUI file names, which the registry does not use.
+  const recommendedPictureModels = mmh3PictureModels.filter((model) => model.name.startsWith('h3-image'))
+  const otherPictureModels = mmh3PictureModels.filter((model) => !model.name.startsWith('h3-image'))
+  const unknownMmh3Model = Boolean(mmh3Model) && !mmh3PictureModels.some((model) => model.name === mmh3Model)
+  const pictureModelOption = (model: Mmh3ImageModelHealth) => (
+    <option key={model.name} value={model.name}>
+      {`${model.name} · ${model.steps} 步 · ${model.width}×${model.height}${model.edit ? ' · 可编辑参考图' : ''}${model.available === false ? ' · 缺模型文件' : ''}`}
+    </option>
+  )
 
   const updateJob = useCallback((next: H3ImageJob | null) => {
     jobRef.current = next
@@ -455,7 +467,7 @@ export function H3ImageWorkspace({
     <div className="zimage-workspace-grid">
       <section className="zimage-composer">
         <div className="field-group h3image-engine-status"><span className="field-label"><label>渲染引擎</label></span><EngineSelector engines={mmh3.engines} engineId={mmh3.engineId} health={mmh3.health} checking={mmh3.checking} onChange={mmh3.setEngineId} />{onMmh3 && <small className="field-help" role="status" aria-live="polite">mmh3 用自己的生图配方渲染，与 ComfyUI 的输出不等价；实时预览帧在 mmh3 上不可用。</small>}</div>
-        {onMmh3 && <div className="field-group"><div className="field-label"><label htmlFor="h3image-mmh3-model">图片模型</label></div><select id="h3image-mmh3-model" value={mmh3Model} disabled={busy} onChange={(event) => setMmh3Model(event.target.value)}><option value="">引擎默认（--image-model）</option>{mmh3PictureModels.map((model) => <option key={model.name} value={model.name}>{`${model.name} · ${model.steps} 步 · ${model.width}×${model.height}${model.edit ? ' · 可编辑参考图' : ''}${model.available === false ? ' · 缺模型文件' : ''}`}</option>)}{mmh3Model && !mmh3PictureModels.some((model) => model.name === mmh3Model) && <option value={mmh3Model}>{`${mmh3Model} · 未知模型`}</option>}</select><small className="field-help" role="status" aria-live="polite">{mmh3ModelNote}</small></div>}
+        {onMmh3 && <div className="field-group"><div className="field-label"><label htmlFor="h3image-mmh3-model">图片模型</label></div><select id="h3image-mmh3-model" value={mmh3Model} disabled={busy} onChange={(event) => setMmh3Model(event.target.value)}><optgroup label="H3-Image · 官方推荐"><option value="">引擎默认（--image-model）</option>{recommendedPictureModels.map(pictureModelOption)}</optgroup>{(otherPictureModels.length > 0 || unknownMmh3Model) && <optgroup label="其他图像模型">{otherPictureModels.map(pictureModelOption)}{unknownMmh3Model && <option value={mmh3Model}>{`${mmh3Model} · 未知模型`}</option>}</optgroup>}</select><small className="field-help" role="status" aria-live="polite">{mmh3ModelNote}</small></div>}
         <div className="field-group h3image-engine-status"><span className="field-label"><label>模型来源</label></span><p className="field-help">{statusLine}</p>{(!tierOverride || available) && <button className="text-button" onClick={() => {
           setAdvancedOpen(true)
           document.getElementById('h3image-advanced')?.scrollIntoView({ behavior: 'smooth', block: 'start' })

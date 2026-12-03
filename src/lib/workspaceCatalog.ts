@@ -74,12 +74,12 @@ export const workspaceCatalog: WorkspaceEntry[] = [
   },
   {
     id: 'h3image', view: 'h3image', label: 'H3 图片', icon: 'image-h3',
-    description: '使用 MiniMax H3-Image 生成静态图片，中文排版精准，可直接发往 H3 与 LTX 视频。',
+    description: '使用 MiniMax H3-Image（推荐）或同引擎其他模型生成静态图片，中文排版精准，可直接发往 H3 与 LTX 视频。',
     aliases: ['H3-Image', '中文排版'], group: 'create', subgroup: 'image',
   },
   {
     id: 'zimage', view: 'zimage', label: 'Z-Image', icon: 'image',
-    description: '使用 Z-Image 生成静态图片。',
+    description: '使用 Z-Image 生成静态图片；原版 40 步细节与 CFG 精调在这里，快速出图可用 H3 图片页。',
     aliases: ['生成图片', '静帧'], group: 'create', subgroup: 'image',
   },
   {

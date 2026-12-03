@@ -296,4 +296,25 @@ gate('S8 the unknown picture-model note says who does not know it', () => {
   assert.ok(!image.includes('引擎的模型清单里没有'), 'the wording is not said inline')
 })
 
+// S9: the picture picker groups the registry by recommendation. The engine
+// default and the h3-image family form the official group; the rest of the
+// t2i registry sits in a second group — the recommendation is visible at
+// choice time, not only in the page description. The catalog descriptions
+// carry the split's other half: what Z-Image alone offers (the 40-step
+// original with CFG) and where the quick path lives.
+gate('S9 the picture picker groups the registry by recommendation', () => {
+  const image = read('src/components/H3ImageWorkspace.tsx')
+  assert.ok(image.includes('<optgroup label="H3-Image · 官方推荐">'), 'the official H3-Image group heads the picker')
+  assert.ok(image.includes('<optgroup label="其他图像模型">'), 'the other image models sit in their own group')
+  // The split reads the registry name — isH3ImageModel matches ComfyUI file
+  // names (minimax_h3_image_*), which the registry does not use.
+  assert.ok(image.includes("name.startsWith('h3-image')"), 'the group split reads the registry name')
+  const { workspaceCatalog } = loadModule('src/lib/workspaceCatalog.ts')
+  const h3image = workspaceCatalog.find((item) => item.id === 'h3image')
+  const zimage = workspaceCatalog.find((item) => item.id === 'zimage')
+  assert.ok(h3image.description.includes('推荐'), 'the H3 entry keeps its recommendation in the description')
+  assert.ok(zimage.description.includes('40 步'), 'the Z-Image entry names what it alone offers')
+  assert.ok(zimage.description.includes('H3 图片'), 'the Z-Image entry names the quick path')
+})
+
 console.log('engine status tests passed')
