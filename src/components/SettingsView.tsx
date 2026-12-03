@@ -356,7 +356,6 @@ export function SettingsView({ settings, setSettings, info, models, jobs, gpu, h
         <button className="secondary-button" onClick={addCustomEngine} disabled={!/^https?:\/\/.+/.test(newEngineUrl.trim())}>添加引擎</button>
         <small className="field-help">内置的 DavAi (本机) 不可删除；自定义引擎在上面的列表里用「删除」移除。</small>
       </div>
-      <p className="settings-note">ComfyUI 的地址与令牌在「ComfyUI 连接」一栏设置；这一栏只列 DavAi 引擎实例，两者不重叠。</p>
     </section>
     <section className="settings-section" id="settings-default-engine"><div className="settings-heading"><div><Flag size={19} /><span><strong>默认引擎</strong><small>决定新工作区从哪个引擎起步。</small></span></div></div>
       <div className="engine-settings-default"><label htmlFor="active-engine">新工作区起点</label><select id="active-engine" value={settings.activeEngineId ?? 'comfy'} onChange={(event) => setSettings({ ...settings, activeEngineId: event.target.value })}>{defaultEngineOptions.map((engine) => <option key={engine.id} value={engine.id}>{engine.label}</option>)}</select><small className="field-help">可选 ComfyUI 或任一 DavAi 实例。H3 视频与 H3 生图各自记住上次用的引擎，之后在工作区里改选择不会受这里影响。</small>{defaultWarning && <small className="field-help engine-settings-default-warning" role="status" aria-live="polite">{defaultWarning}</small>}</div>
