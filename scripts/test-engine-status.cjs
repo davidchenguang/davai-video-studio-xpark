@@ -317,4 +317,54 @@ gate('S9 the picture picker groups the registry by recommendation', () => {
   assert.ok(zimage.description.includes('H3 图片'), 'the Z-Image entry names the quick path')
 })
 
+// S10: the settings page reuses the same engine health the workspaces see —
+// one mount-wide check, a silent refresh, and a per-row badge next to the
+// address it describes. The default-engine warning is the only place the
+// health and the default choice meet: it says the consequence (new
+// workspaces start broken) without disabling the option, because an engine
+// that is down now may be back before the next render.
+gate('S10 the settings engines section surfaces per-engine health', () => {
+  const settings = read('src/components/SettingsView.tsx')
+  // The section mounts the same selection hook the workspaces use, with its
+  // own storage key so it never writes over a workspace's remembered choice.
+  assert.ok(settings.includes("useEngineSelection('davai_settings_engines'"), 'the settings page mounts its own engine-selection health')
+  // One button asks every engine at once, ComfyUI check included.
+  assert.ok(settings.includes('测试引擎'), 'the section header carries the test-all button')
+  assert.ok(settings.includes('onCheck'), 'the test-all button also refreshes the ComfyUI connection')
+  // Each mmh3 row shows its own badge and one-line detail under the fields.
+  assert.ok(settings.includes('engineRowBadge('), 'rows render their badge through the shared helper')
+  assert.ok(settings.includes('role="status"'), 'the detail line is a live region')
+  // The default-engine warning exists as a pure helper: it speaks only for
+  // offline / models-missing and never names a healthy engine.
+  const { defaultEngineHealthWarning, engineRowBadge, enginesOverallState, ENGINES_OVERALL_LABELS } = loadModule('src/components/settingsEngineHealth.ts')
+  assert.equal(defaultEngineHealthWarning(undefined), '', 'no health yet means no warning')
+  assert.equal(defaultEngineHealthWarning({ engineId: 'mmh3', kind: 'mmh3', state: 'ready', detail: '', missing: [], checkedAt: 0 }), '', 'a ready default is not warned about')
+  assert.equal(defaultEngineHealthWarning({ engineId: 'mmh3', kind: 'mmh3', state: 'busy', detail: '', missing: [], checkedAt: 0 }), '', 'a busy default is not warned about')
+  assert.ok(defaultEngineHealthWarning({ engineId: 'mmh3', kind: 'mmh3', state: 'offline', detail: '', missing: [], checkedAt: 0 }).includes('离线'), 'an offline default warns')
+  assert.ok(defaultEngineHealthWarning({ engineId: 'mmh3', kind: 'mmh3', state: 'models-missing', detail: '', missing: ['x.safetensors'], checkedAt: 0 }).includes('缺少模型文件'), 'a models-missing default warns')
+
+  // A row shows its own state: the badge carries the class, the detail line
+  // carries the sentence, and an engine nobody asked yet says so.
+  const unchecked = engineRowBadge(undefined)
+  assert.equal(unchecked.className, 'engine-health engine-health-unknown', 'an unchecked engine is grey, not green')
+  assert.equal(unchecked.label, '尚未检查', 'an unchecked engine says it was not checked')
+  const offline = engineRowBadge({ engineId: 'mmh3', kind: 'mmh3', state: 'offline', detail: 'mmh3 离线：连接被拒绝。', missing: [], checkedAt: 0 })
+  assert.equal(offline.className, 'engine-health engine-health-offline', 'the badge class names the state')
+  assert.ok(offline.detail.includes('离线'), 'the detail line says what is wrong')
+  const ready = engineRowBadge({ engineId: 'mmh3', kind: 'mmh3', state: 'ready', detail: 'mmh3 服务可达。', missing: [], checkedAt: 0 })
+  assert.equal(ready.className, 'engine-health engine-health-ready', 'a ready engine reads as ready')
+
+  // The section pill takes the worst news any engine has; an engine that has
+  // not answered yet is not a failure and does not demote it.
+  assert.equal(enginesOverallState([]), 'unchecked', 'no engines means unchecked')
+  assert.equal(enginesOverallState([undefined, undefined]), 'unchecked', 'unanswered engines are not failures')
+  assert.equal(enginesOverallState(['ready', 'ready']), 'ready', 'all ready means ready')
+  assert.equal(enginesOverallState(['ready', 'busy']), 'busy', 'a busy engine shows as busy')
+  assert.equal(enginesOverallState(['ready', 'models-missing']), 'models-missing', 'a missing model shows as such')
+  assert.equal(enginesOverallState(['ready', 'offline']), 'offline', 'an offline engine wins the section')
+  assert.equal(enginesOverallState(['offline', 'models-missing']), 'offline', 'offline outranks the rest')
+  assert.equal(ENGINES_OVERALL_LABELS.ready, '就绪', 'the ready section reads as ready')
+  assert.ok(ENGINES_OVERALL_LABELS.offline.includes('离线'), 'the offline section names the offline engine')
+})
+
 console.log('engine status tests passed')

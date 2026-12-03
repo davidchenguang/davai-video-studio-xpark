@@ -19,6 +19,9 @@ import { buildLtx25Workflow } from '../lib/ltx25Workflow'
 import { buildZImage } from '../lib/zimage'
 import { parseSolRuntimeDiagnostics, solRuntimeLabel } from '../lib/solDiagnostics'
 import { DEFAULT_MMH3_BASE_URL, DEFAULT_MMH3_FAST_BASE_URL, type EngineConfig } from '../lib/engine/engines'
+import { useEngineSelection } from '../lib/engine/useEngineSelection'
+import { engineHealthStamp } from '../lib/engine/engineHealth'
+import { defaultEngineHealthWarning, ENGINES_OVERALL_LABELS, engineRowBadge, enginesOverallState } from './settingsEngineHealth'
 import type { Turbo8Profile, UpscaleMode } from '../types'
 
 function formatBytes(bytes: number) {
@@ -94,6 +97,11 @@ export function SettingsView({ settings, setSettings, info, models, jobs, gpu, h
   const [factoryResetPhrase, setFactoryResetPhrase] = useState('')
   const [devToolsError, setDevToolsError] = useState('')
   const [activeSettingsSection, setActiveSettingsSection] = useState('display')
+  // The 渲染引擎 section asks the same engine health the workspaces ask, under
+  // its own storage key so mounting it never rewrites a workspace's
+  // remembered choice. Mount checks once; the hook's quiet refresh keeps the
+  // badges honest while the page stays open.
+  const settingsEngines = useEngineSelection('davai_settings_engines', settings, { comfyConnected: status.connected })
   const settingsSections = [
     ['display', '显示与操作'],
     ['engine', 'ComfyUI 引擎'],
@@ -119,6 +127,11 @@ export function SettingsView({ settings, setSettings, info, models, jobs, gpu, h
   const engineEntries: EngineConfig[] = settings.engines?.length
     ? settings.engines
     : [{ id: 'comfy', label: 'ComfyUI', kind: 'comfy', baseUrl: settings.comfyUrl }, { id: 'mmh3', label: 'mmh3 (本机)', kind: 'mmh3', baseUrl: DEFAULT_MMH3_BASE_URL, fastBaseUrl: DEFAULT_MMH3_FAST_BASE_URL }]
+  // The section pill summarizes every engine: one not-ready state is enough to
+  // demote it, ready wins only when nothing else says otherwise.
+  const enginesOverall = enginesOverallState(engineEntries.map((engine) => settingsEngines.health[engine.id]?.state))
+  const defaultEngine = engineEntries.find((engine) => engine.id === (settings.activeEngineId ?? 'comfy'))
+  const defaultWarning = defaultEngineHealthWarning(settingsEngines.health[defaultEngine?.id ?? ''])
   const updateEngine = (id: string, patch: Partial<EngineConfig>) => {
     // The token lives in the base URL query (engineToken=...): the main process
     // reads it there for HTTP headers and the WebSocket handshake re-uses it,
@@ -311,15 +324,18 @@ export function SettingsView({ settings, setSettings, info, models, jobs, gpu, h
     <div className="settings-layout"><aside className="settings-sidebar" aria-label="设置分区"><span>设置分区</span>{settingsSections.map(([id, label]) => <button key={id} type="button" className={activeSettingsSection === id ? 'active' : ''} onClick={() => openSettingsSection(id)}>{label}</button>)}</aside><div className="settings-content">
     <section className="settings-section settings-display-section" id="settings-display"><div className="settings-heading"><div><SlidersHorizontal size={19} /><span><strong>显示与操作</strong><small>让工作区在你的屏幕分辨率与文字大小下都舒适易用。</small></span></div><output>{settings.uiScale}%</output></div><div className="ui-scale-control"><div><label htmlFor="ui-scale">界面缩放</label><small>立即改变整个应用。该选择会保存在本地设置中。</small></div><div><input id="ui-scale" type="range" min="75" max="150" step="5" value={settings.uiScale} onChange={(event) => { const uiScale = Number(event.target.value); setSettings({ ...settings, uiScale }); void window.minimax.setUiScale(uiScale / 100) }} /><div><button type="button" className="secondary-button" onClick={() => { setSettings({ ...settings, uiScale: 100 }); void window.minimax.setUiScale(1) }}>重置为 100%</button><strong>{settings.uiScale}%</strong></div></div></div><SelectField label="界面主题" value={settings.theme} onChange={(theme) => setSettings({ ...settings, theme: theme as AppSettings['theme'] })} options={THEME_LABELS.map(([value, text]) => [value, text] as [string, string])} /><div className="connection-row"><div className="field-group grow"><strong>开发者工具</strong><small>在视频渲染期间检查渲染进程的错误与性能。</small></div><button type="button" className="secondary-button" onClick={() => { setDevToolsError(''); void window.minimax.openDevTools().catch((cause) => setDevToolsError(cause instanceof Error ? cause.message : String(cause))) }}><ExternalLink size={15} />打开开发者工具</button></div>{devToolsError && <p className="settings-warning" role="alert"><AlertCircle size={15} />{devToolsError}</p>}</section>
     <section className="settings-section" id="settings-engine"><div className="settings-heading"><div><Activity size={19} /><span><strong>ComfyUI 引擎</strong><small>桌面应用只与这个本地地址通信。</small></span></div><span className={`health-pill ${status.connected ? 'online' : ''}`}>{status.connected ? '已连接' : '离线'}</span></div><div className="connection-row"><div className="field-group grow"><label htmlFor="comfy-url">服务器地址</label><input id="comfy-url" value={settings.comfyUrl} onChange={(event) => setSettings({ ...settings, comfyUrl: event.target.value, engines: (settings.engines ?? []).map((engine) => engine.id === 'comfy' ? { ...engine, baseUrl: event.target.value } : engine) })} /></div><button className="secondary-button test-button" onClick={onCheck} disabled={checking}>{checking ? <LoaderCircle size={16} className="spin" /> : <RefreshCw size={16} />}测试连接</button></div>{status.connected && status.stats?.devices?.[0] && <div className="device-strip"><Gauge size={17} /><span><strong>{status.stats.devices[0].name ?? '计算设备'}</strong><small>{status.stats.devices[0].vram_total ? `${formatBytes(status.stats.devices[0].vram_total)} 显存 · 空闲 ${formatBytes(status.stats.devices[0].vram_free ?? 0)}` : '已检测到 ComfyUI 设备'}</small></span></div>}{outputDirectoryMismatch && <div className="settings-warning" role="alert"><AlertCircle size={15} /><span><strong>输出文件夹与正在运行的 ComfyUI 不一致</strong><small>ComfyUI 正在保存到 <code>{detectedOutputDirectory}</code>，而 DavAi 在 <code>{settings.outputDirectory}</code> 中查找，已完成的渲染可能会显示为丢失。</small></span><button type="button" className="secondary-button" onClick={() => setSettings({ ...settings, outputDirectory: detectedOutputDirectory!, clipMasterOutputDirectory: `${detectedOutputDirectory}\\video` })}>使用检测到的文件夹</button></div>}</section>
-    <section className="settings-section" id="settings-engines"><div className="settings-heading"><div><SlidersHorizontal size={19} /><span><strong>渲染引擎</strong><small>H3 视频与 H3 生图在这些引擎之间选择；其余工作区始终使用 ComfyUI。</small></span></div></div>
-      <div className="engine-settings-list">{engineEntries.map((engine) => <div className="engine-settings-row" key={engine.id}>
+    <section className="settings-section" id="settings-engines"><div className="settings-heading"><div><SlidersHorizontal size={19} /><span><strong>渲染引擎</strong><small>H3 视频与 H3 生图在这些引擎之间选择；其余工作区始终使用 ComfyUI。</small></span></div><div className="engine-settings-heading-state"><span className={`health-pill ${enginesOverall === 'ready' ? 'online' : ''}`}>{ENGINES_OVERALL_LABELS[enginesOverall]}</span><button className="secondary-button test-button" onClick={() => { onCheck(); void settingsEngines.checkAll() }} disabled={checking || settingsEngines.checking}>{settingsEngines.checking ? <LoaderCircle size={16} className="spin" /> : <RefreshCw size={16} />}测试引擎</button></div></div>
+      <div className="engine-settings-list">{engineEntries.map((engine) => {
+        const badge = engineRowBadge(settingsEngines.health[engine.id])
+        return <div className="engine-settings-row" key={engine.id}>
         <div className="field-group"><label htmlFor={`engine-label-${engine.id}`}>名称</label><input id={`engine-label-${engine.id}`} value={engine.label} onChange={(event) => updateEngine(engine.id, { label: event.target.value })} /></div>
         <div className="field-group grow"><label htmlFor={`engine-url-${engine.id}`}>{engine.kind === 'mmh3' ? '主实例地址' : '服务器地址'}</label><input id={`engine-url-${engine.id}`} value={engine.baseUrl} onChange={(event) => updateEngine(engine.id, { baseUrl: event.target.value })} /></div>
         {engine.kind === 'mmh3' && <div className="field-group grow"><label htmlFor={`engine-fast-url-${engine.id}`}>极速实例地址</label><input id={`engine-fast-url-${engine.id}`} value={engine.fastBaseUrl ?? ''} placeholder={DEFAULT_MMH3_FAST_BASE_URL} onChange={(event) => updateEngine(engine.id, { fastBaseUrl: event.target.value })} /></div>}
         <div className="field-group"><label htmlFor={`engine-token-${engine.id}`}>访问令牌</label><input id={`engine-token-${engine.id}`} type="password" value={engine.baseUrl.match(/[?&]engineToken=([^&]+)/)?.[1] ? decodeURIComponent(engine.baseUrl.match(/[?&]engineToken=([^&]+)/)![1]) : ''} placeholder="网关未启用令牌则留空" onChange={(event) => updateEngine(engine.id, { token: event.target.value.trim() || undefined })} /></div>
-        {engine.kind === 'mmh3' && <small className="field-help">引擎在带令牌校验的网关后面时填写令牌；直连本机实例则留空。</small>}
-      </div>)}</div>
-      <div className="engine-settings-default"><label htmlFor="active-engine">默认引擎</label><select id="active-engine" value={settings.activeEngineId ?? 'comfy'} onChange={(event) => setSettings({ ...settings, activeEngineId: event.target.value })}>{engineEntries.map((engine) => <option key={engine.id} value={engine.id}>{engine.label}</option>)}</select><small className="field-help">H3 视频与 H3 生图各自记住上次选择的引擎；这里决定新工作区的起点。</small></div>
+        <span className={badge.className}>{badge.label}</span>
+        {engine.kind === 'mmh3' && <small className="field-help engine-settings-health" role="status" aria-live="polite">{badge.detail}<span aria-hidden="true">{engineHealthStamp(settingsEngines.health[engine.id])}</span></small>}
+      </div>})}</div>
+      <div className="engine-settings-default"><label htmlFor="active-engine">默认引擎</label><select id="active-engine" value={settings.activeEngineId ?? 'comfy'} onChange={(event) => setSettings({ ...settings, activeEngineId: event.target.value })}>{engineEntries.map((engine) => <option key={engine.id} value={engine.id}>{engine.label}</option>)}</select><small className="field-help">H3 视频与 H3 生图各自记住上次选择的引擎；这里决定新工作区的起点。</small>{defaultWarning && <small className="field-help engine-settings-default-warning" role="status" aria-live="polite">{defaultWarning}</small>}</div>
       <div className="engine-settings-add">
         <div className="field-group"><label htmlFor="new-engine-name">新引擎名称</label><input id="new-engine-name" value={newEngineName} placeholder="如 mmh3 (工作站)" onChange={(event) => setNewEngineName(event.target.value)} /></div>
         <div className="field-group grow"><label htmlFor="new-engine-url">主实例地址</label><input id="new-engine-url" value={newEngineUrl} placeholder={DEFAULT_MMH3_BASE_URL} onChange={(event) => setNewEngineUrl(event.target.value)} /></div>

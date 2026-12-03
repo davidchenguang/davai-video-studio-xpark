@@ -1187,6 +1187,7 @@
 .engine-selector-control .select-wrap select { width: 100%; }
 .engine-health { border-radius: 999px; padding: 2px 9px; font-size: 12px; font-weight: 600; white-space: nowrap; }
 .engine-health-ready { background: color-mix(in srgb, var(--success) 18%, transparent); color: var(--success); }
+.engine-health-busy { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
 .engine-health-offline { background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--danger); }
 .engine-health-models-missing { background: color-mix(in srgb, var(--warning) 18%, transparent); color: var(--warning); }
 .engine-health-unknown { background: var(--surface-2); color: var(--muted); }
@@ -1194,6 +1195,9 @@
 .engine-settings-list { display: grid; gap: 12px; }
 .engine-settings-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; padding: 12px; border: 1px solid var(--line); border-radius: 0px; background: var(--surface); }
 .engine-settings-row .field-help { flex-basis: 100%; margin: 0; }
+.engine-settings-row > .engine-health { align-self: center; margin-bottom: 1px; }
+.engine-settings-heading-state { display: flex; align-items: center; gap: 12px; }
+.engine-settings-default-warning { color: var(--warning); }
 .engine-settings-default { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
 .engine-settings-default label { color: var(--muted); font-size: 12px; font-weight: 600; }
 .engine-settings-default select { min-width: 180px; }
