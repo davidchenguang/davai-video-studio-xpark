@@ -105,7 +105,7 @@ export function SettingsView({ settings, setSettings, info, models, jobs, gpu, h
   const settingsSections = [
     ['display', '显示与操作'],
     ['engine', 'ComfyUI 连接'],
-    ['engines', 'H3 引擎'],
+    ['engines', 'DavAi 引擎'],
     ['performance', '性能'],
     ['benchmark', '注意力基准'],
     ['routing', 'GPU 路由'],
@@ -126,7 +126,7 @@ export function SettingsView({ settings, setSettings, info, models, jobs, gpu, h
   // editing either side writes both in one go.
   const engineEntries: EngineConfig[] = settings.engines?.length
     ? settings.engines
-    : [{ id: 'comfy', label: 'ComfyUI', kind: 'comfy', baseUrl: settings.comfyUrl }, { id: 'mmh3', label: 'mmh3 (本机)', kind: 'mmh3', baseUrl: DEFAULT_MMH3_BASE_URL, fastBaseUrl: DEFAULT_MMH3_FAST_BASE_URL }]
+    : [{ id: 'comfy', label: 'ComfyUI', kind: 'comfy', baseUrl: settings.comfyUrl }, { id: 'mmh3', label: 'DavAi (本机)', kind: 'mmh3', baseUrl: DEFAULT_MMH3_BASE_URL, fastBaseUrl: DEFAULT_MMH3_FAST_BASE_URL }]
   // ComfyUI is the one global connection configured in the section above, so
   // the H3 section lists the mmh3 instances only: a peer list there would say
   // the same engine twice and ask for two different addresses.
@@ -167,7 +167,7 @@ export function SettingsView({ settings, setSettings, info, models, jobs, gpu, h
     })
     setSettings({ ...settings, engines })
   }
-  // Custom mmh3 engines: the presets (comfy / mmh3 本机) cannot be added twice
+  // Custom DavAi engines: the presets (comfy / DavAi 本机) cannot be added twice
   // or deleted; only user-added instances go away, and never while they are the
   // active default.
   const [newEngineName, setNewEngineName] = useState('')
@@ -335,7 +335,7 @@ export function SettingsView({ settings, setSettings, info, models, jobs, gpu, h
     <div className="settings-layout"><aside className="settings-sidebar" aria-label="设置分区"><span>设置分区</span>{settingsSections.map(([id, label]) => <button key={id} type="button" className={activeSettingsSection === id ? 'active' : ''} onClick={() => openSettingsSection(id)}>{label}</button>)}</aside><div className="settings-content">
     <section className="settings-section settings-display-section" id="settings-display"><div className="settings-heading"><div><SlidersHorizontal size={19} /><span><strong>显示与操作</strong><small>让工作区在你的屏幕分辨率与文字大小下都舒适易用。</small></span></div><output>{settings.uiScale}%</output></div><div className="ui-scale-control"><div><label htmlFor="ui-scale">界面缩放</label><small>立即改变整个应用。该选择会保存在本地设置中。</small></div><div><input id="ui-scale" type="range" min="75" max="150" step="5" value={settings.uiScale} onChange={(event) => { const uiScale = Number(event.target.value); setSettings({ ...settings, uiScale }); void window.minimax.setUiScale(uiScale / 100) }} /><div><button type="button" className="secondary-button" onClick={() => { setSettings({ ...settings, uiScale: 100 }); void window.minimax.setUiScale(1) }}>重置为 100%</button><strong>{settings.uiScale}%</strong></div></div></div><SelectField label="界面主题" value={settings.theme} onChange={(theme) => setSettings({ ...settings, theme: theme as AppSettings['theme'] })} options={THEME_LABELS.map(([value, text]) => [value, text] as [string, string])} /><div className="connection-row"><div className="field-group grow"><strong>开发者工具</strong><small>在视频渲染期间检查渲染进程的错误与性能。</small></div><button type="button" className="secondary-button" onClick={() => { setDevToolsError(''); void window.minimax.openDevTools().catch((cause) => setDevToolsError(cause instanceof Error ? cause.message : String(cause))) }}><ExternalLink size={15} />打开开发者工具</button></div>{devToolsError && <p className="settings-warning" role="alert"><AlertCircle size={15} />{devToolsError}</p>}</section>
     <section className="settings-section" id="settings-engine"><div className="settings-heading"><div><Activity size={19} /><span><strong>ComfyUI 连接</strong><small>所有工作区都通过这个地址与 ComfyUI 通信。</small></span></div><span className={`health-pill ${status.connected ? 'online' : ''}`}>{status.connected ? '已连接' : '离线'}</span></div><div className="connection-row"><div className="field-group grow"><label htmlFor="comfy-url">服务器地址</label><input id="comfy-url" value={comfyAddress} placeholder="http://127.0.0.1:8188" onChange={(event) => setComfyConnection(event.target.value, comfyToken)} /></div><div className="field-group"><label htmlFor="comfy-token">访问令牌</label><input id="comfy-token" type="password" value={comfyToken} placeholder="网关未启用令牌则留空" onChange={(event) => setComfyConnection(comfyAddress, event.target.value.trim())} /></div><button className="secondary-button test-button" onClick={onCheck} disabled={checking}>{checking ? <LoaderCircle size={16} className="spin" /> : <RefreshCw size={16} />}测试连接</button></div>{status.connected && status.stats?.devices?.[0] && <div className="device-strip"><Gauge size={17} /><span><strong>{status.stats.devices[0].name ?? '计算设备'}</strong><small>{status.stats.devices[0].vram_total ? `${formatBytes(status.stats.devices[0].vram_total)} 显存 · 空闲 ${formatBytes(status.stats.devices[0].vram_free ?? 0)}` : '已检测到 ComfyUI 设备'}</small></span></div>}{outputDirectoryMismatch && <div className="settings-warning" role="alert"><AlertCircle size={15} /><span><strong>输出文件夹与正在运行的 ComfyUI 不一致</strong><small>ComfyUI 正在保存到 <code>{detectedOutputDirectory}</code>，而 DavAi 在 <code>{settings.outputDirectory}</code> 中查找，已完成的渲染可能会显示为丢失。</small></span><button type="button" className="secondary-button" onClick={() => setSettings({ ...settings, outputDirectory: detectedOutputDirectory!, clipMasterOutputDirectory: `${detectedOutputDirectory}\\video` })}>使用检测到的文件夹</button></div>}</section>
-    <section className="settings-section" id="settings-engines"><div className="settings-heading"><div><SlidersHorizontal size={19} /><span><strong>H3 引擎</strong><small>H3 视频与 H3 生图在这些 mmh3 实例之间选择；其余工作区始终使用 ComfyUI。</small></span></div><div className="engine-settings-heading-state"><span className={`health-pill ${enginesOverall === 'ready' ? 'online' : ''}`}>{ENGINES_OVERALL_LABELS[enginesOverall]}</span><button className="secondary-button test-button" onClick={() => void settingsEngines.checkAll()} disabled={settingsEngines.checking}>{settingsEngines.checking ? <LoaderCircle size={16} className="spin" /> : <RefreshCw size={16} />}测试 H3 引擎</button></div></div>
+    <section className="settings-section" id="settings-engines"><div className="settings-heading"><div><SlidersHorizontal size={19} /><span><strong>DavAi 引擎</strong><small>H3 视频与 H3 生图在这些 DavAi 实例之间选择；其余工作区始终使用 ComfyUI。</small></span></div><div className="engine-settings-heading-state"><span className={`health-pill ${enginesOverall === 'ready' ? 'online' : ''}`}>{ENGINES_OVERALL_LABELS[enginesOverall]}</span><button className="secondary-button test-button" onClick={() => void settingsEngines.checkAll()} disabled={settingsEngines.checking}>{settingsEngines.checking ? <LoaderCircle size={16} className="spin" /> : <RefreshCw size={16} />}测试 DavAi 引擎</button></div></div>
       <div className="engine-settings-list">{h3EngineEntries.map((engine) => {
         const badge = engineRowBadge(settingsEngines.health[engine.id])
         const builtIn = engine.id === 'mmh3'
@@ -350,13 +350,13 @@ export function SettingsView({ settings, setSettings, info, models, jobs, gpu, h
       </div>})}</div>
       <div className="engine-settings-default"><label htmlFor="active-engine">默认引擎</label><select id="active-engine" value={settings.activeEngineId ?? 'comfy'} onChange={(event) => setSettings({ ...settings, activeEngineId: event.target.value })}>{defaultEngineOptions.map((engine) => <option key={engine.id} value={engine.id}>{engine.label}</option>)}</select><small className="field-help">H3 视频与 H3 生图各自记住上次选择的引擎；这里决定新工作区的起点。</small>{defaultWarning && <small className="field-help engine-settings-default-warning" role="status" aria-live="polite">{defaultWarning}</small>}</div>
       <div className="engine-settings-add">
-        <div className="field-group"><label htmlFor="new-engine-name">新引擎名称</label><input id="new-engine-name" value={newEngineName} placeholder="如 mmh3 (工作站)" onChange={(event) => setNewEngineName(event.target.value)} /></div>
+        <div className="field-group"><label htmlFor="new-engine-name">新引擎名称</label><input id="new-engine-name" value={newEngineName} placeholder="如 DavAi (工作站)" onChange={(event) => setNewEngineName(event.target.value)} /></div>
         <div className="field-group grow"><label htmlFor="new-engine-url">主实例地址</label><input id="new-engine-url" value={newEngineUrl} placeholder={DEFAULT_MMH3_BASE_URL} onChange={(event) => setNewEngineUrl(event.target.value)} /></div>
         <div className="field-group grow"><label htmlFor="new-engine-fast-url">极速实例地址（可选）</label><input id="new-engine-fast-url" value={newEngineFastUrl} placeholder={DEFAULT_MMH3_FAST_BASE_URL} onChange={(event) => setNewEngineFastUrl(event.target.value)} /></div>
         <button className="secondary-button" onClick={addCustomEngine} disabled={!/^https?:\/\/.+/.test(newEngineUrl.trim())}>添加引擎</button>
-        <small className="field-help">内置的 mmh3 (本机) 不可删除；自定义引擎在上面的列表里用「删除」移除。</small>
+        <small className="field-help">内置的 DavAi (本机) 不可删除；自定义引擎在上面的列表里用「删除」移除。</small>
       </div>
-      <p className="settings-note">ComfyUI 的地址与令牌在「ComfyUI 连接」一栏设置；这一栏只列 H3 可选的 mmh3 实例，两者不重叠。</p>
+      <p className="settings-note">ComfyUI 的地址与令牌在「ComfyUI 连接」一栏设置；这一栏只列 DavAi 引擎实例，两者不重叠。</p>
     </section>
     <section className="settings-section gpu-routing-section" id="settings-routing"><div className="settings-heading"><div><Gauge size={19} /><span><strong>GPU 路由</strong><small>把完整的模型组件放到独立设备上；VAE 永远不会被拆分。</small></span></div><span className={`health-pill ${gpuRoutingPlan.warnings.length ? '' : 'online'}`}>{gpuRoutingPlan.warnings.length ? '回退已生效' : '就绪'}</span></div>
       <div className="gpu-routing-presets"><SelectField label="路由预设" value={settings.gpuRouting.preset} onChange={(preset) => updateGpuRouting({ preset: preset as AppSettings['gpuRouting']['preset'] })} options={[["automatic", '自动'], ["single", '单 GPU'], ["split", '扩散模型 GPU 0 / VAE GPU 1'], ["custom", '自定义']]} /><SelectField label="驻留策略" value={gpuRoutingPlan.workflow.strategy} onChange={(strategy) => updateGpuRouting({ strategy: strategy as AppSettings['gpuRouting']['strategy'], ...(strategy !== 'resident' ? { preloadDiffusionDuringTextEncoding: false } : {}) })} options={[["resident", '保持常驻'], ["sequential", '顺序卸载'], ["cpu-fallback", 'CPU 回退']]} /></div>

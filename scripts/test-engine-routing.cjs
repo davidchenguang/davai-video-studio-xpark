@@ -541,7 +541,7 @@ gate('G6', 'The engine settings have one write channel', () => {
   assert.match(comfy.error, /ComfyUI 队列/, 'An interrupted ComfyUI render still says what to do')
   const [mmh3] = readSavedJobs(JSON.stringify([{ id: 'b', prompt: 'p', createdAt: 1, status: 'running', mode: 'text', progress: 1, width: 1, height: 1, duration: 1, engineId: 'mmh3' }]))
   assert.equal(mmh3.engineId, 'mmh3', 'An mmh3 record keeps its engine')
-  assert.match(mmh3.error, /mmh3/, 'An interrupted mmh3 render says that the task id is gone')
+  assert.match(mmh3.error, /DavAi/, 'An interrupted DavAi render says that the task id is gone')
 })
 
 gate('G7', 'The mmh3 channels only grow', () => {

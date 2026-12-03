@@ -67,8 +67,23 @@ export function sanitizeEngines(value: unknown): EngineConfig[] {
 export function presetEngines(comfyUrl: string): EngineConfig[] {
   return [
     { id: COMFY_ENGINE_ID, label: 'ComfyUI', kind: 'comfy', baseUrl: comfyUrl },
-    { id: MMH3_ENGINE_ID, label: 'mmh3 (本机)', kind: 'mmh3', baseUrl: DEFAULT_MMH3_BASE_URL, fastBaseUrl: DEFAULT_MMH3_FAST_BASE_URL },
+    { id: MMH3_ENGINE_ID, label: 'DavAi (本机)', kind: 'mmh3', baseUrl: DEFAULT_MMH3_BASE_URL, fastBaseUrl: DEFAULT_MMH3_FAST_BASE_URL },
   ]
+}
+
+/**
+ * What the built-in engine is called on screen. The engine used to be shown as
+ * "mmh3" — before it grew the picture models beyond H3 and the app settled on
+ * one display name. A stored label that is still the old default is the
+ * default renamed, not a user's wording, so it moves to the new name; anything
+ * else the user typed stays theirs.
+ */
+const LEGACY_MMH3_LABEL = 'mmh3 (本机)'
+export const MMH3_ENGINE_LABEL = 'DavAi (本机)'
+
+export function engineDisplayLabel(stored: string | undefined, fallback: string): string {
+  if (!stored) return fallback
+  return stored === LEGACY_MMH3_LABEL ? MMH3_ENGINE_LABEL : stored
 }
 
 /**
@@ -93,7 +108,7 @@ export function normalizeEngineSettings(input: EngineSettingsInput): NormalizedE
     },
     {
       id: MMH3_ENGINE_ID,
-      label: storedMmh3?.label || 'mmh3 (本机)',
+      label: engineDisplayLabel(storedMmh3?.label, MMH3_ENGINE_LABEL),
       kind: 'mmh3',
       baseUrl: storedMmh3?.baseUrl || DEFAULT_MMH3_BASE_URL,
       fastBaseUrl: storedMmh3?.fastBaseUrl || DEFAULT_MMH3_FAST_BASE_URL,

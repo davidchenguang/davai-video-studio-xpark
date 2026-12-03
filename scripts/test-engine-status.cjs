@@ -21,7 +21,7 @@ const { mmh3EngineHealth, engineHealthAnnouncement, engineHealthStamp, ENGINE_HE
 const { mmh3TierNotice, mmh3CanvasTierWarning, mmh3UnknownImageModelNotice } = loadModule('src/lib/engine/mmh3Notice.ts')
 const { mmh3TierForCanvas } = loadModule('src/lib/engine/mmh3Recipe.ts')
 
-const engine = { id: 'mmh3', kind: 'mmh3', label: 'mmh3 (本机)', baseUrl: 'http://127.0.0.1:8888' }
+const engine = { id: 'mmh3', kind: 'mmh3', label: 'DavAi (本机)', baseUrl: 'http://127.0.0.1:8888' }
 
 const status = (over = {}) => ({
   reachable: true,
@@ -329,7 +329,7 @@ gate('S10 the settings engines section surfaces per-engine health', () => {
   // own storage key so it never writes over a workspace's remembered choice.
   assert.ok(settings.includes("useEngineSelection('davai_settings_engines'"), 'the settings page mounts its own engine-selection health')
   // One button asks every H3 engine at once.
-  assert.ok(settings.includes('测试 H3 引擎'), 'the section header carries the test-all button')
+  assert.ok(settings.includes('测试 DavAi 引擎'), 'the section header carries the test-all button')
   assert.ok(settings.includes('测试连接'), 'the ComfyUI section keeps its own connection test')
   // Each mmh3 row shows its own badge and one-line detail under the fields.
   assert.ok(settings.includes('engineRowBadge('), 'rows render their badge through the shared helper')
@@ -352,7 +352,7 @@ gate('S10 the settings engines section surfaces per-engine health', () => {
   assert.equal(offline.className, 'engine-health engine-health-offline', 'the badge class names the state')
   assert.ok(offline.detail.includes('连接被拒绝'), 'the detail line says what is wrong')
   assert.ok(!offline.detail.includes('离线'), 'the detail line does not repeat the badge word')
-  const ready = engineRowBadge({ engineId: 'mmh3', kind: 'mmh3', state: 'ready', detail: 'mmh3 服务可达。', missing: [], checkedAt: 0 })
+  const ready = engineRowBadge({ engineId: 'mmh3', kind: 'mmh3', state: 'ready', detail: 'DavAi 服务可达。', missing: [], checkedAt: 0 })
   assert.equal(ready.className, 'engine-health engine-health-ready', 'a ready engine reads as ready')
 
   // The section pill takes the worst news any engine has; an engine that has
@@ -399,15 +399,15 @@ gate('S11 the settings engine sections have one job each', () => {
   // tests the mmh3 instances. The H3 button no longer re-runs the ComfyUI
   // check the section above already owns.
   assert.ok(comfySection.includes('测试连接'), 'the ComfyUI section keeps its own test button')
-  assert.ok(h3Section.includes('测试 H3 引擎'), 'the H3 section tests the H3 engines')
-  const h3Button = h3Section.slice(h3Section.indexOf('测试 H3 引擎'), h3Section.indexOf('测试 H3 引擎') + 300)
+  assert.ok(h3Section.includes('测试 DavAi 引擎'), 'the H3 section tests the H3 engines')
+  const h3Button = h3Section.slice(h3Section.indexOf('测试 DavAi 引擎'), h3Section.indexOf('测试 DavAi 引擎') + 300)
   assert.ok(!h3Button.includes('onCheck()'), 'the H3 test button no longer re-runs the ComfyUI check')
 
   // The state is said once. The detail line is the sentence; the badge above
   // it is the label — the line must not open by repeating the label.
   const { mmh3EngineHealth } = loadModule('src/lib/engine/engineHealth.ts')
   const { engineRowBadge } = loadModule('src/components/settingsEngineHealth.ts')
-  const engine = { id: 'mmh3', kind: 'mmh3', label: 'mmh3 (本机)', baseUrl: 'http://127.0.0.1:8888' }
+  const engine = { id: 'mmh3', kind: 'mmh3', label: 'DavAi (本机)', baseUrl: 'http://127.0.0.1:8888' }
   const health = mmh3EngineHealth(engine, { reachable: false, generating: null, cancelling: null, queued: 0, models: null, weights: null, memory: null, error: '连接被拒绝' })
   const offline = engineRowBadge(health)
   assert.ok(!offline.detail.includes('离线 ·'), 'the detail line does not repeat the badge label')
@@ -420,10 +420,10 @@ gate('S11 the settings engine sections have one job each', () => {
 // sentence must not open by saying the state the badge already says.
 gate('S11b an engine reason is not doubled into two full stops', () => {
   const { mmh3EngineHealth } = loadModule('src/lib/engine/engineHealth.ts')
-  const engine = { id: 'mmh3', kind: 'mmh3', label: 'mmh3 (本机)', baseUrl: 'http://127.0.0.1:8888' }
-  const withStop = mmh3EngineHealth(engine, { reachable: false, generating: null, cancelling: null, queued: 0, models: null, weights: null, memory: null, error: '浏览器预览无法访问本机 mmh3 服务。' })
+  const engine = { id: 'mmh3', kind: 'mmh3', label: 'DavAi (本机)', baseUrl: 'http://127.0.0.1:8888' }
+  const withStop = mmh3EngineHealth(engine, { reachable: false, generating: null, cancelling: null, queued: 0, models: null, weights: null, memory: null, error: '浏览器预览无法访问本机 DavAi 服务。' })
   assert.ok(!withStop.detail.includes('。。'), `the detail has one full stop: ${withStop.detail}`)
-  assert.ok(withStop.detail.includes('浏览器预览无法访问本机 mmh3 服务。'), 'the original reason survives')
+  assert.ok(withStop.detail.includes('浏览器预览无法访问本机 DavAi 服务。'), 'the original reason survives')
   assert.ok(!withStop.detail.includes('离线'), 'the detail does not repeat the badge word')
   const withoutStop = mmh3EngineHealth(engine, { reachable: false, generating: null, cancelling: null, queued: 0, models: null, weights: null, memory: null, error: '连接被拒绝' })
   assert.ok(!withoutStop.detail.includes('。。'), `the detail has one full stop: ${withoutStop.detail}`)
@@ -452,6 +452,43 @@ gate('S12 the address and the token are two fields', () => {
   // shows is what the URL keeps once the token is put back.
   assert.equal(engineAddressOf(engineUrlWithToken('http://127.0.0.1:8188', 'abc')), 'http://127.0.0.1:8188', 'the address survives the round trip')
   assert.equal(engineTokenOf(engineUrlWithToken('http://127.0.0.1:8188', 'abc')), 'abc', 'the token survives the round trip')
+})
+
+// S13: the engine's display name is DavAi everywhere the user reads it, but
+// nothing technical moves. The id, the kind, the API names and the systemd
+// units stay "mmh3" — they name the service on disk, not the engine on screen —
+// and a stored label that is still the old default moves to the new name while
+// a label the user typed stays theirs.
+gate('S13 the engine is called DavAi on screen and mmh3 under it', () => {
+  const settings = read('src/components/SettingsView.tsx')
+  assert.ok(settings.includes("['engines', 'DavAi 引擎']"), 'the sidebar names the section DavAi 引擎')
+  assert.ok(settings.includes('<strong>DavAi 引擎</strong>'), 'the section heading agrees with the sidebar')
+  assert.ok(settings.includes('测试 DavAi 引擎'), 'the test button carries the same name')
+  assert.ok(settings.includes("'DavAi (本机)'"), 'the built-in instance is DavAi (本机)')
+  // The technical identity is untouched: renaming the display must never
+  // reach the id, the kind or the API surface.
+  assert.ok(settings.includes("id: 'mmh3', label: 'DavAi (本机)', kind: 'mmh3'"), 'the engine id and kind stay mmh3')
+  const app = read('src/App.tsx')
+  assert.ok(!app.includes('mmh3 引擎离线'), 'the offline blocker names DavAi')
+  assert.ok(app.includes('DavAi 引擎离线：请检查 mmh3.service 与 mmh3-fast.service 是否在运行。'), 'the blocker still points at the real systemd units')
+
+  const { presetEngines, normalizeEngineSettings, MMH3_ENGINE_ID } = loadModule('src/lib/engine/engines.ts')
+  const preset = presetEngines('http://127.0.0.1:8188').find((engine) => engine.id === MMH3_ENGINE_ID)
+  assert.equal(preset?.label, 'DavAi (本机)', 'a fresh install meets DavAi (本机)')
+  // A stored label that is exactly the old default is the default renamed.
+  const legacy = normalizeEngineSettings({ comfyUrl: 'http://127.0.0.1:8188', engines: [
+    { id: 'comfy', label: 'ComfyUI', kind: 'comfy', baseUrl: 'http://127.0.0.1:8188' },
+    { id: 'mmh3', label: 'mmh3 (本机)', kind: 'mmh3', baseUrl: 'http://127.0.0.1:8888' },
+  ] })
+  const legacyEngine = legacy.engines.find((engine) => engine.id === MMH3_ENGINE_ID)
+  assert.equal(legacyEngine?.label, 'DavAi (本机)', 'the old default label moves to the new name')
+  assert.equal(legacyEngine?.kind, 'mmh3', 'the kind never moves')
+  // A label the user typed is theirs.
+  const custom = normalizeEngineSettings({ comfyUrl: 'http://127.0.0.1:8188', engines: [
+    { id: 'comfy', label: 'ComfyUI', kind: 'comfy', baseUrl: 'http://127.0.0.1:8188' },
+    { id: 'mmh3', label: '工作站引擎', kind: 'mmh3', baseUrl: 'http://127.0.0.1:8888' },
+  ] })
+  assert.equal(custom.engines.find((engine) => engine.id === MMH3_ENGINE_ID)?.label, '工作站引擎', 'a custom label is kept')
 })
 
 console.log('engine status tests passed')

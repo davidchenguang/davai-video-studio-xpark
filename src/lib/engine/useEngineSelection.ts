@@ -42,9 +42,9 @@ export type EngineSelectionState = {
 
 /** The stages a submit runs through, in order, for the status line. */
 export const MMH3_SUBMIT_STAGES = {
-  health: '正在检查 mmh3 引擎状态…',
+  health: '正在检查 DavAi 引擎状态…',
   handover: '正在让 ComfyUI 释放显存…',
-  reach: '正在确认 mmh3 服务可达…',
+  reach: '正在确认 DavAi 服务可达…',
 } as const
 
 /** The last /v1/models error said out loud, so the quiet recheck does not
@@ -139,7 +139,7 @@ export function useEngineSelection(storageKey: string, settings: EngineSettingsL
     const models = await window.minimax.mmh3Models(engine.baseUrl).catch(() => null)
     if (models?.error && models.error !== lastMmh3ModelsError) {
       lastMmh3ModelsError = models.error
-      console.info('[mmh3 Models] /v1/models 未应答，图片模型按本地镜像显示。', models.error)
+      console.info('[DavAi Models] /v1/models 未应答，图片模型按本地镜像显示。', models.error)
     }
     // The fast tier runs on a second instance with its own weights; asking it
     // too is what tells the two apart in the status line.
@@ -227,16 +227,16 @@ export function useEngineSelection(storageKey: string, settings: EngineSettingsL
     const release = await window.minimax.mmh3ReleaseComfy(settings?.comfyUrl ?? '')
     if (release.busy) {
       handedOff.current = ''
-      throw new Error('等待 ComfyUI 队列清空后重试。ComfyUI 仍在生成，mmh3 需要先拿到显存。')
+      throw new Error('等待 ComfyUI 队列清空后重试。ComfyUI 仍在生成，DavAi 需要先拿到显存。')
     }
     onStage?.(MMH3_SUBMIT_STAGES.reach)
     const status = await window.minimax.mmh3Status(target.baseUrl).catch(() => null)
     if (!status?.reachable) {
       handedOff.current = ''
-      throw new Error(`mmh3 不可达：${status?.error?.trim() || '请检查 mmh3.service 与 mmh3-fast.service 是否在运行。'}`)
+      throw new Error(`DavAi 不可达：${status?.error?.trim() || '请检查 mmh3.service 与 mmh3-fast.service 是否在运行。'}`)
     }
     if (!release.released) {
-      return `ComfyUI 显存未释放${release.error ? `（${release.error}）` : ''}，mmh3 可能加载失败。若失败，请等待 ComfyUI 释放显存后重试。`
+      return `ComfyUI 显存未释放${release.error ? `（${release.error}）` : ''}，DavAi 可能加载失败。若失败，请等待 ComfyUI 释放显存后重试。`
     }
     return null
   }, [checkEngine, engineId, engines, health, resolvedId, settings?.comfyUrl])

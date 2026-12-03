@@ -174,10 +174,10 @@ export function mmh3EngineHealth(
     kind: 'mmh3',
     state: busy ? 'busy' : 'ready',
     detail: busy
-      ? `mmh3 正在生成${status.cancelling ? '（已受理停止，跑完当前步即停）' : ''}（队列 ${status.queued} 个）。${fastNote}`
+      ? `DavAi 正在生成${status.cancelling ? '（已受理停止，跑完当前步即停）' : ''}（队列 ${status.queued} 个）。${fastNote}`
       : status.queued > 0
-        ? `mmh3 服务可达，队列中还有 ${status.queued} 个任务。${residentNote}${fastNote}`
-        : `mmh3 服务可达，${residentNote}${fastNote}`,
+        ? `DavAi 服务可达，队列中还有 ${status.queued} 个任务。${residentNote}${fastNote}`
+        : `DavAi 服务可达，${residentNote}${fastNote}`,
     missing: [],
     ...(models?.length ? { imageModels: imageModelHealth(models) } : {}),
     weights: status.weights,
@@ -203,7 +203,7 @@ export function withMissingModel(health: EngineHealth, file: string): EngineHeal
     ...health,
     state: 'models-missing',
     missing,
-    detail: `mmh3 缺少模型文件：${missing.join('、')}。请确认 mmh3 实例的模型目录里有这些文件。`,
+    detail: `DavAi 缺少模型文件：${missing.join('、')}。请确认 DavAi 实例的模型目录里有这些文件。`,
   }
 }
 

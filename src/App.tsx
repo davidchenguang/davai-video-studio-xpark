@@ -640,9 +640,9 @@ function App() {
     [mmh3RecipeState.recipes],
   )
   const mmh3Blocker = !mmh3Active ? '' : h3Engine.engineHealth?.state === 'offline'
-    ? 'mmh3 引擎离线：请检查 mmh3.service 与 mmh3-fast.service 是否在运行。'
+    ? 'DavAi 引擎离线：请检查 mmh3.service 与 mmh3-fast.service 是否在运行。'
     : h3Engine.engineHealth?.state === 'models-missing'
-      ? `mmh3 缺少模型文件：${h3Engine.engineHealth.missing.join('、') || '未知文件'}。请补齐后重试。`
+      ? `DavAi 缺少模型文件：${h3Engine.engineHealth.missing.join('、') || '未知文件'}。请补齐后重试。`
       : ''
   // Switching engines resets what only the other engine understands: the mmh3
   // recipe choice belongs to mmh3, the refine/upscale chain belongs to
@@ -659,12 +659,12 @@ function App() {
         setKeyframes([])
         if (upscaleMode !== 'off') {
           setUpscaleMode('off')
-          setEngineSwitchReset('已切换到 mmh3：配方跟随默认，关键帧锚点已清空，精修/放大已关闭（依赖 ComfyUI 管线）。')
+          setEngineSwitchReset('已切换到 DavAi：配方跟随默认，关键帧锚点已清空，精修/放大已关闭（依赖 ComfyUI 管线）。')
         } else {
-          setEngineSwitchReset('已切换到 mmh3：配方跟随默认，关键帧锚点已清空。')
+          setEngineSwitchReset('已切换到 DavAi：配方跟随默认，关键帧锚点已清空。')
         }
       } else {
-        setEngineSwitchReset('已切换引擎：mmh3 配方选择已重置为跟随画质预设。')
+        setEngineSwitchReset('已切换引擎：DavAi 配方选择已重置为跟随画质预设。')
       }
     } else {
       setEngineSwitchReset('')
@@ -1801,8 +1801,8 @@ function App() {
       }
       // mmh3 cannot interrupt a generation that is already running. The card
       // turns cancelled, and the artifact is dropped when the server is done.
-      setJobs((current) => current.map((item) => item.id === job.id ? { ...item, status: 'cancelled', error: undefined, progressLabel: 'mmh3 无法中断，仍在占用 GPU' } : item))
-      setNotice({ tone: 'neutral', text: 'mmh3 无法中断运行中的生成，仍在占用 GPU；产物会被丢弃，不会入库。' })
+      setJobs((current) => current.map((item) => item.id === job.id ? { ...item, status: 'cancelled', error: undefined, progressLabel: 'DavAi 无法中断，仍在占用 GPU' } : item))
+      setNotice({ tone: 'neutral', text: 'DavAi 无法中断运行中的生成，仍在占用 GPU；产物会被丢弃，不会入库。' })
       setCancellingIds((current) => { const next = new Set(current); next.delete(job.id); return next })
       return
     }
@@ -2003,7 +2003,7 @@ function App() {
         referenceImages: references.map((file) => file.path),
         characterProjectId: project.id,
       })
-      return jobId ? null : 'mmh3 身份巡检未能启动。'
+      return jobId ? null : 'DavAi 身份巡检未能启动。'
     }
 
     if (!status.connected) {
@@ -2518,7 +2518,7 @@ function App() {
         createdAt: Date.now(),
         status: 'queued',
         progress: 2,
-        progressLabel: '正在向 mmh3 提交任务',
+        progressLabel: '正在向 DavAi 提交任务',
         width: options.width,
         height: options.height,
         duration: options.duration,
@@ -2527,10 +2527,10 @@ function App() {
         steps: Number(request.fields.steps ?? options.steps),
         characterProjectId: options.characterProjectId,
         execution: {
-          sampler: String(request.fields.sampler ?? 'mmh3 默认'),
-          scheduler: String(request.fields.schedule ?? 'mmh3 默认'),
+          sampler: String(request.fields.sampler ?? 'DavAi 默认'),
+          scheduler: String(request.fields.schedule ?? 'DavAi 默认'),
           adapters: [MMH3_RECIPE_LABELS[request.recipe.id], request.recipe.badge].filter(Boolean) as string[],
-          preview: '不可用 · mmh3 只回报步进进度',
+          preview: '不可用 · DavAi 只回报步进进度',
           upscale: '不可用 · 依赖 ComfyUI 渲染管线',
           referenceCount: (options.referenceImages?.length ?? 0) + (options.referenceVideos?.length ?? 0) + (options.referenceAudios?.length ?? 0) + (options.keyframes?.length ?? 0) || undefined,
         },
@@ -2540,13 +2540,13 @@ function App() {
       const submitted = options.target === 'image'
         ? await window.minimax.mmh3SubmitImage(request.baseUrl, request.fields, request.files)
         : await window.minimax.mmh3Submit(request.baseUrl, request.fields, request.files, request.repeats)
-      if (!submitted.id) throw new Error('mmh3 没有返回任务 ID。')
-      setJobs((current) => current.map((item) => item.id === localId ? { ...item, mmh3JobId: submitted.id, mmh3BaseUrl: request.baseUrl, status: 'running', progress: 4, progressLabel: 'mmh3 已接收任务' } : item))
-      setNotice({ tone: 'success', text: `已提交到 mmh3（${request.recipe.label}）。` })
+      if (!submitted.id) throw new Error('DavAi 没有返回任务 ID。')
+      setJobs((current) => current.map((item) => item.id === localId ? { ...item, mmh3JobId: submitted.id, mmh3BaseUrl: request.baseUrl, status: 'running', progress: 4, progressLabel: 'DavAi 已接收任务' } : item))
+      setNotice({ tone: 'success', text: `已提交到 DavAi（${request.recipe.label}）。` })
       let discard = cancellationRequests.current.has(localId)
       if (discard) {
-        setJobs((current) => current.map((item) => item.id === localId ? { ...item, status: 'cancelled', error: undefined, progressLabel: 'mmh3 无法中断，仍在占用 GPU' } : item))
-        setNotice({ tone: 'neutral', text: 'mmh3 无法中断运行中的生成，仍在占用 GPU；产物会被丢弃，不会入库。' })
+        setJobs((current) => current.map((item) => item.id === localId ? { ...item, status: 'cancelled', error: undefined, progressLabel: 'DavAi 无法中断，仍在占用 GPU' } : item))
+        setNotice({ tone: 'neutral', text: 'DavAi 无法中断运行中的生成，仍在占用 GPU；产物会被丢弃，不会入库。' })
       }
       // Whether the engine ever started the job: a task cancelled before it
       // ran never occupied the GPU and never produced anything.
@@ -2571,16 +2571,16 @@ function App() {
               : update.state === 'cancelling'
                 ? `正在停止（当前步跑完后生效） · 第 ${update.step ?? 0} / ${update.steps ?? '?'} 步`
                 : update.state === 'running'
-                  ? `mmh3 渲染中 · 第 ${update.step ?? 0} / ${update.steps ?? '?'} 步${eta !== null ? ` · 剩余约 ${eta >= 60 ? `${Math.floor(eta / 60)} 分 ${eta % 60} 秒` : `${eta} 秒`}` : ''}`
+                  ? `DavAi 渲染中 · 第 ${update.step ?? 0} / ${update.steps ?? '?'} 步${eta !== null ? ` · 剩余约 ${eta >= 60 ? `${Math.floor(eta / 60)} 分 ${eta % 60} 秒` : `${eta} 秒`}` : ''}`
                   : item.progressLabel,
-          error: update.state === 'failed' ? (update.error ?? 'mmh3 生成失败。') : item.error,
+          error: update.state === 'failed' ? (update.error ?? 'DavAi 生成失败。') : item.error,
         } : item))
       })
       if (finished.state === 'failed') {
-        const message = finished.error?.trim() || 'mmh3 生成失败。'
+        const message = finished.error?.trim() || 'DavAi 生成失败。'
         h3Engine.noteFailure(engine.id, message)
-        setJobs((current) => current.map((item) => item.id === localId ? { ...item, status: 'failed', error: message, progressLabel: 'mmh3 生成失败' } : item))
-        setNotice({ tone: 'error', text: `mmh3 生成失败：${message}` })
+        setJobs((current) => current.map((item) => item.id === localId ? { ...item, status: 'failed', error: message, progressLabel: 'DavAi 生成失败' } : item))
+        setNotice({ tone: 'error', text: `DavAi 生成失败：${message}` })
         return undefined
       }
       if (finished.state === 'cancelled') {
@@ -2589,7 +2589,7 @@ function App() {
         cancellationRequests.current.delete(localId)
         const label = startedRunning ? '已停止：引擎在当前步后中断，未产生产物。' : '未开始执行，已取消，未产生产物。'
         setJobs((current) => current.map((item) => item.id === localId ? { ...item, status: 'cancelled', error: undefined, progressLabel: label } : item))
-        setNotice({ tone: 'success', text: startedRunning ? 'mmh3 任务已停止，未产生产物。' : 'mmh3 任务在开始前已取消，没有占用 GPU。' })
+        setNotice({ tone: 'success', text: startedRunning ? 'DavAi 任务已停止，未产生产物。' : 'DavAi 任务在开始前已取消，没有占用 GPU。' })
         return undefined
       }
       // The engine accepted the stop but the run still landed on done: the
@@ -2598,8 +2598,8 @@ function App() {
       if (discard && !cancelTooLate) {
         // The server keeps what it wrote until it is told otherwise.
         await window.minimax.mmh3Delete(request.baseUrl, submitted.id).catch(() => undefined)
-        setJobs((current) => current.map((item) => item.id === localId ? { ...item, status: 'cancelled', error: undefined, progressLabel: 'mmh3 无法中断，仍在占用 GPU' } : item))
-        setNotice({ tone: 'neutral', text: 'mmh3 任务已结束，产物已丢弃，没有入库。' })
+        setJobs((current) => current.map((item) => item.id === localId ? { ...item, status: 'cancelled', error: undefined, progressLabel: 'DavAi 无法中断，仍在占用 GPU' } : item))
+        setNotice({ tone: 'neutral', text: 'DavAi 任务已结束，产物已丢弃，没有入库。' })
         return undefined
       }
       const downloaded = await window.minimax.mmh3Download(request.baseUrl, submitted.id, kind, settings?.outputDirectory ?? '', mmh3OutputName(kind, options.prompt))
@@ -2609,19 +2609,19 @@ function App() {
         // The download had already begun: the file goes away with the job.
         await window.minimax.deleteMedia({ files: [downloaded.path] }).catch(() => undefined)
         await window.minimax.mmh3Delete(request.baseUrl, submitted.id).catch(() => undefined)
-        setJobs((current) => current.map((item) => item.id === localId ? { ...item, status: 'cancelled', error: undefined, progressLabel: 'mmh3 无法中断，仍在占用 GPU' } : item))
+        setJobs((current) => current.map((item) => item.id === localId ? { ...item, status: 'cancelled', error: undefined, progressLabel: 'DavAi 无法中断，仍在占用 GPU' } : item))
         return undefined
       }
       const outputUrl = await window.minimax.mediaUrl(downloaded.path)
       setJobs((current) => current.map((item) => item.id === localId ? { ...item, status: 'completed', progress: 100, progressLabel: cancelTooLate ? '已完成（取消来得太晚：引擎在最后一步后完成）' : '已完成', outputUrl, localOutputPath: downloaded.path, queuePosition: undefined } : item))
       await window.minimax.mmh3Delete(request.baseUrl, submitted.id).catch(() => undefined)
-      setNotice({ tone: 'success', text: cancelTooLate ? '引擎在最后一步后完成了这次生成，产物已保存到输出文件夹。' : 'mmh3 产物已保存到输出文件夹。' })
+      setNotice({ tone: 'success', text: cancelTooLate ? '引擎在最后一步后完成了这次生成，产物已保存到输出文件夹。' : 'DavAi 产物已保存到输出文件夹。' })
       return localId
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
       h3Engine.noteFailure(engine.id, message)
       // A submit that already created its card must not leave it queued forever.
-      if (localId) setJobs((current) => current.map((item) => item.id === localId && item.status !== 'completed' && item.status !== 'cancelled' && item.status !== 'failed' ? { ...item, status: 'failed', error: message, progressLabel: 'mmh3 提交失败' } : item))
+      if (localId) setJobs((current) => current.map((item) => item.id === localId && item.status !== 'completed' && item.status !== 'cancelled' && item.status !== 'failed' ? { ...item, status: 'failed', error: message, progressLabel: 'DavAi 提交失败' } : item))
       setNotice({ tone: 'error', text: message })
       return undefined
     } finally {
@@ -2732,7 +2732,7 @@ function App() {
       // The mmh3 engine runs its own recipes: the ComfyUI graph, the preview
       // nodes, and the upscale chain do not exist on that side.
       setTargetSubmitting(true)
-      setNotice({ tone: 'neutral', text: '正在准备 mmh3 提交…' })
+      setNotice({ tone: 'neutral', text: '正在准备 DavAi 提交…' })
       return runMmh3Job({
         target,
         prompt: effectivePrompt,
@@ -2952,18 +2952,18 @@ function App() {
     if (!settings) { setNotice({ tone: 'error', text: '请先打开设置并配置输出文件夹。' }); return }
     const comfyEngine = h3Engine.engines.find((engine) => engine.kind === 'comfy')
     const mmh3Engine = h3Engine.engines.find((engine) => engine.kind === 'mmh3')
-    if (!comfyEngine || !mmh3Engine) { setNotice({ tone: 'error', text: '双引擎对比需要 ComfyUI 与 mmh3 两个引擎。' }); return }
+    if (!comfyEngine || !mmh3Engine) { setNotice({ tone: 'error', text: '双引擎对比需要 ComfyUI 与 DavAi 两个引擎。' }); return }
     setEngineComparison({ running: true, phase: `ComfyUI（${comfyEngine.label}）正在渲染当前草稿…`, runs: [{ engineId: comfyEngine.id, engineLabel: comfyEngine.label }, { engineId: mmh3Engine.id, engineLabel: mmh3Engine.label }] })
     try {
       const firstStarted = Date.now()
       const firstJobId = await generateRef.current?.('video', false, { engineId: comfyEngine.id })
       const firstElapsed = Date.now() - firstStarted
       if (!firstJobId) { setEngineComparison(null); setNotice({ tone: 'error', text: '对比已停止：ComfyUI 那一路没有完成。' }); return }
-      setEngineComparison({ running: true, phase: `ComfyUI 完成，mmh3（${mmh3Engine.label}）正在渲染同一草稿…`, runs: [{ engineId: comfyEngine.id, engineLabel: comfyEngine.label, jobId: firstJobId, elapsedMs: firstElapsed }, { engineId: mmh3Engine.id, engineLabel: mmh3Engine.label }] })
+      setEngineComparison({ running: true, phase: `ComfyUI 完成，DavAi（${mmh3Engine.label}）正在渲染同一草稿…`, runs: [{ engineId: comfyEngine.id, engineLabel: comfyEngine.label, jobId: firstJobId, elapsedMs: firstElapsed }, { engineId: mmh3Engine.id, engineLabel: mmh3Engine.label }] })
       const secondStarted = Date.now()
       const secondJobId = await generateRef.current?.('video', false, { engineId: mmh3Engine.id })
       const secondElapsed = Date.now() - secondStarted
-      if (!secondJobId) { setEngineComparison(null); setNotice({ tone: 'error', text: '对比已停止：mmh3 那一路没有完成。' }); return }
+      if (!secondJobId) { setEngineComparison(null); setNotice({ tone: 'error', text: '对比已停止：DavAi 那一路没有完成。' }); return }
       setEngineComparison({ running: false, phase: '', runs: [{ engineId: comfyEngine.id, engineLabel: comfyEngine.label, jobId: firstJobId, elapsedMs: firstElapsed }, { engineId: mmh3Engine.id, engineLabel: mmh3Engine.label, jobId: secondJobId, elapsedMs: secondElapsed }] })
     } catch (error) {
       setEngineComparison(null)
@@ -4085,18 +4085,18 @@ function KeyframeStrip({ props }: { props: VideoShellProps }) {
   const updateIndex = (index: number, value: number) => props.setKeyframes(anchors.map((anchor, i) => i === index ? { ...anchor, frameIndex: Math.max(0, Math.min(frames - 1, Math.round(Number(value) || 0))) } : anchor))
   const duplicate = (index: number, value: number) => anchors.some((anchor, i) => i !== index && anchor.frameIndex === value)
   return <section className="video-input-strip video-keyframe-strip">
-    <header><strong>mmh3 关键帧锚点</strong><span>{anchors.length ? `${anchors.length} 个锚点` : '可选'}</span></header>
+    <header><strong>DavAi 关键帧锚点</strong><span>{anchors.length ? `${anchors.length} 个锚点` : '可选'}</span></header>
     {anchors.length > 0 && <div className="video-reference-items">{anchors.map((anchor, index) => <div className="video-keyframe-item" key={`${anchor.file.path}:${index}`}>
       {anchor.file.preview && <img src={anchor.file.preview} alt="" />}
       <label className="video-keyframe-index"><small>第</small><input type="number" min={0} max={frames - 1} value={anchor.frameIndex} aria-label={`锚点 ${index + 1} 帧序号`} onChange={event => updateIndex(index, Number(event.target.value))} /><small>帧 / 共 {frames} 帧 · 约 {Math.round(anchor.frameIndex / 24 * 10) / 10} 秒</small></label>
       <button type="button" className="video-slot-remove" title={`移除锚点 ${index + 1}`} aria-label={`移除锚点 ${index + 1}`} onClick={() => props.setKeyframes(anchors.filter((_, i) => i !== index))}><X size={15} /></button>
-      {duplicate(index, anchor.frameIndex) && <small className="video-keyframe-conflict" role="alert">帧序号与其他锚点重复，mmh3 会拒绝。</small>}
+      {duplicate(index, anchor.frameIndex) && <small className="video-keyframe-conflict" role="alert">帧序号与其他锚点重复，DavAi 会拒绝。</small>}
     </div>)}</div>}
     <div className="video-keyframe-actions">
       <button type="button" onClick={addAnchor} disabled={disabled || anchors.length >= 9} title={disabled ? '先清空首帧 / 尾帧再使用关键帧锚点' : undefined}><Plus size={14} />添加锚点</button>
       <small className="field-help" role="status" aria-live="polite">{disabled
         ? '关键帧锚点与首帧 / 尾帧互斥：移除首帧或尾帧后才能添加。'
-        : '每张图片锚定一个帧序号；第一张锚点同时决定输出画布。提示词按 <Picture 1..n> 的顺序引用锚图，并写明各自秒数（帧号 ÷ 24）。仅 mmh3 引擎支持，ComfyUI 渲染会忽略它们。'}</small>
+        : '每张图片锚定一个帧序号；第一张锚点同时决定输出画布。提示词按 <Picture 1..n> 的顺序引用锚图，并写明各自秒数（帧号 ÷ 24）。仅 DavAi 引擎支持，ComfyUI 渲染会忽略它们。'}</small>
     </div>
   </section>
 }
@@ -4205,8 +4205,8 @@ function Inspector({ props, boundScene, selection, selectedFile, selectedReferen
       {selectedReference && props.mode === 'reference' && <button type="button" className="video-inline-action video-remove-action" onClick={() => { const index = (selectedFile.kind === 'image' ? props.referenceImages : selectedFile.kind === 'video' ? props.referenceVideos : props.referenceAudios).findIndex(item => item.path === selectedFile.path); if (index >= 0) props.removeReference(selectedFile.kind, index); onClearSelection() }}><Trash2 size={15} />从场景移除</button>}
     </div> : <>
       <div className={`video-preview-health ${h3PreviewReady && props.liveEnabled && props.livePreviewMode !== 'standard' ? 'ready' : ''}`} role="status"><span className="video-preview-health-dot" /><span>{previewStatus}</span></div>
-      <details className="video-inspector-section video-engine-section" open><summary><span>渲染引擎<small>{props.engineSelection.engine.label}</small></span><ChevronDown size={15} /></summary><div className="video-inspector-fields"><EngineSelector engines={props.engineSelection.engines} engineId={props.engineSelection.engineId} health={props.engineSelection.health} checking={props.engineSelection.checking} onChange={props.engineSelection.setEngineId} />{props.engineSwitchReset && <small className="field-help" role="status" aria-live="polite">{props.engineSwitchReset}</small>}{props.engineSelection.engine.kind === 'mmh3' && <small className="field-help" role="status" aria-live="polite">mmh3 用自己的配方渲染，与 ComfyUI 的输出不等价。实时预览帧、放大与续接依赖 ComfyUI 管线，在 mmh3 上不可用。</small>}
-        {props.engineSelection.engines.some((engine) => engine.kind === 'comfy') && props.engineSelection.engines.some((engine) => engine.kind === 'mmh3') && <div className="engine-compare-row"><button type="button" className="secondary-button" disabled={props.engineComparison?.running || props.submitting || props.stillSubmitting} onClick={props.onCompareEngines}>{props.engineComparison?.running ? '双引擎对比运行中…' : '双引擎对比'}</button><small className="field-help">用当前草稿在两台引擎各渲染一次（先 ComfyUI 后 mmh3），并排展示产物与耗时。两个任务都会进入队列。</small></div>}
+      <details className="video-inspector-section video-engine-section" open><summary><span>渲染引擎<small>{props.engineSelection.engine.label}</small></span><ChevronDown size={15} /></summary><div className="video-inspector-fields"><EngineSelector engines={props.engineSelection.engines} engineId={props.engineSelection.engineId} health={props.engineSelection.health} checking={props.engineSelection.checking} onChange={props.engineSelection.setEngineId} />{props.engineSwitchReset && <small className="field-help" role="status" aria-live="polite">{props.engineSwitchReset}</small>}{props.engineSelection.engine.kind === 'mmh3' && <small className="field-help" role="status" aria-live="polite">DavAi 用自己的配方渲染，与 ComfyUI 的输出不等价。实时预览帧、放大与续接依赖 ComfyUI 管线，在 DavAi 上不可用。</small>}
+        {props.engineSelection.engines.some((engine) => engine.kind === 'comfy') && props.engineSelection.engines.some((engine) => engine.kind === 'mmh3') && <div className="engine-compare-row"><button type="button" className="secondary-button" disabled={props.engineComparison?.running || props.submitting || props.stillSubmitting} onClick={props.onCompareEngines}>{props.engineComparison?.running ? '双引擎对比运行中…' : '双引擎对比'}</button><small className="field-help">用当前草稿在两台引擎各渲染一次（先 ComfyUI 后 DavAi），并排展示产物与耗时。两个任务都会进入队列。</small></div>}
         {props.engineComparison && <div className="engine-comparison" role="status" aria-live="polite">
           <div className="engine-comparison-head"><strong>双引擎对比</strong>{props.engineComparison.running && <span className="engine-comparison-phase">{props.engineComparison.phase}</span>}<button type="button" className="icon-button" aria-label="关闭对比结果" onClick={props.onCloseEngineComparison}><X size={14} /></button></div>
           <div className="engine-comparison-grid">{props.engineComparison.runs.map((run) => {
@@ -4220,13 +4220,13 @@ function Inspector({ props, boundScene, selection, selectedFile, selectedReferen
         </div>}
       </div></details>
       <details className="video-inspector-section video-output-section" open><summary><span>输出<small>尺寸、时长与可复现性</small></span><ChevronDown size={15} /></summary><div className="video-inspector-fields video-output-fields"><label className="video-resolution-label">分辨率<select value={props.resolution} onChange={event => props.setResolution(event.target.value)}>{!MINIMAX_VIDEO_RESOLUTIONS.includes(props.resolution) && <option value={props.resolution}>{videoResolutionLabel(props.resolution)}</option>}{(['square', 'landscape', 'portrait', 'ultrawide'] as const).map(orientation => <optgroup key={orientation} label={orientation === 'square' ? '方形' : orientation === 'landscape' ? '横屏' : orientation === 'portrait' ? '竖屏' : '超宽'}>{MINIMAX_VIDEO_RESOLUTION_GROUPS[orientation].map(size => <option value={size} key={size}>{videoResolutionLabel(size)}</option>)}</optgroup>)}</select></label><label>时长<select value={props.duration} onChange={event => props.setDuration(Number(event.target.value))}>{Array.from({ length: 27 }, (_, i) => i * .5 + 2).map(value => <option key={value} value={value}>{value} 秒</option>)}</select></label><label className="video-seed-label">种子<div className="video-seed-field"><input type="number" value={props.seed} min={0} max={999999999999} disabled={props.submitting || props.stillSubmitting} onChange={event => props.setSeed(Math.max(0, Math.floor(Number(event.target.value) || 0)))} aria-label="种子" /><button type="button" onClick={() => { props.setSeedLocked(true); props.setSeed(randomH3Seed(props.seed)) }} title="随机种子" aria-label="随机种子"><Dices size={15} /></button></div></label><label className="video-checkbox video-seed-lock"><input type="checkbox" checked={props.seedLocked} onChange={event => props.setSeedLocked(event.target.checked)} />锁定此种子以获得可复现的结果</label></div></details>
-      <details className="video-inspector-section video-quality-section" open><summary><span>画质与采样<small>{effectiveSteps} 步 · {fixedSteps ? '固定配方' : qualityValue === 'custom' ? '自定义' : '预设管理'}</small></span><ChevronDown size={15} /></summary><div className="video-inspector-fields"><label>画质预设<select value={qualityValue} onChange={event => onPreset(event.target.value as 'off' | '8' | '4' | 'fast' | 'custom')}><option value="off">画质 · 原生</option><option value="8">Turbo 8 · 均衡</option><option value="4" disabled={!props.turbo4Available}>Turbo 4 · 实验</option>{props.mode === 'text' && <option value="fast">极速 · 仅文生视频</option>}<option value="custom">自定义…</option></select></label>{props.mmh3Active && <><label>mmh3 配方<select value={props.mmh3RecipeChoice} onChange={event => props.setMmh3RecipeChoice(event.target.value as Mmh3RecipeChoice)}>{MMH3_RECIPE_CHOICES.map(id => { const availability = props.mmh3TierAvailability[id]; const canvas = id === 'auto' ? null : mmh3TierCanvas(id); const canvasMismatch = Boolean(canvas && (canvas.width !== canvasSize[0] || canvas.height !== canvasSize[1])); const missing = availability?.available === false; return <option value={id} key={id} disabled={(id === 'fast' && props.mode !== 'text') || missing || canvasMismatch}>{id === 'auto' ? '跟随画质预设' : `${MMH3_RECIPE_LABELS[id]}${missing ? ' · 模型缺失' : canvasMismatch ? ` · 仅 ${canvas!.width}×${canvas!.height}` : canvas ? ` · ${canvas.width}×${canvas.height}` : ''}`}</option> })}</select></label><small className="field-help" role="status" aria-live="polite">{!props.mmh3RecipesConnected ? '未连接引擎，按本地配方显示。' : [selectedTierMissing, selectedTierCanvasNote, missingTiersNote].filter(Boolean).join('') || 'mmh3 按配方渲染：画质预设映射为对应配方（原生→引擎标准配方、Turbo 4→FastH3 patch、Turbo 8→lightx2v 8 步、极速→第二实例）。PDMD 2 步与 pi-H3 2 步（VAE/DWD）是 mmh3 专属配方，只能在此选择；pi-H3 的 DWD 变体把末步特征直接出 RGB，带参考图或首尾帧时自动落到 VAE 变体。引擎可达时配方专属参数（lora/patch/attention 等）由引擎配方决定；标准配方没有自带步数，按「采样步数」里选的值运行，Turbo 8 等固定配方仍按自身步数。'}</small>{presetCanvasWarning && <small className="field-help error" role="status" aria-live="polite">{presetCanvasWarning}</small>}</>}<div className="video-step-control"><span><strong>采样步数</strong><small>{fixedSteps ? stepsLockedByRecipe && selectedTier ? `${MMH3_RECIPE_LABELS[selectedTier]} 固定 ${selectedTierSteps} 步（步数属于配方权重）。` : `${props.turbo === '4' ? 'Turbo 4' : '极速'}使用固定的 ${props.turbo === '4' ? 4 : 8} 步配方。选择「自定义」可调整步数。` : qualityValue === 'custom' ? '自定义数值决定渲染时间与精修程度。' : '修改此项会切换到自定义采样。'}</small></span><div><button type="button" aria-label="减少采样步数" disabled={fixedSteps || props.steps <= minSteps} onClick={() => setSteps(props.steps - 1)}>−</button><input type="number" aria-label="采样步数" min={stepMin} max={stepMax} disabled={fixedSteps} value={fixedSteps ? effectiveSteps : stepsDraft} onChange={event => setStepsDraft(event.target.value)} onBlur={commitStepsDraft} onKeyDown={event => { if (event.key === 'Enter') event.currentTarget.blur() }} /><button type="button" aria-label="增加采样步数" disabled={fixedSteps || props.steps >= maxSteps} onClick={() => setSteps(props.steps + 1)}>+</button></div><input className="video-step-slider" type="range" aria-label="采样步数滑块" min={stepMin} max={stepMax} disabled={fixedSteps} value={fixedSteps ? effectiveSteps : props.steps} onChange={event => setSteps(Number(event.target.value))} /></div><div className={`video-quality-note ${qualityValue === 'custom' ? 'custom' : ''}`}><strong>{fixedSteps ? '固定步数配方' : qualityValue === 'custom' ? '自定义采样已启用' : qualityValue === 'off' ? '最高细节' : '加速配方'}</strong><span>{fixedSteps ? stepsLockedByRecipe && selectedTier ? `${MMH3_RECIPE_LABELS[selectedTier]} 的步数属于它的权重，「画质预设」与步数输入都改不动它。` : '选择「自定义」获得可调的 Turbo 8 采样，或选择「原生」获得全画质采样。' : qualityValue === 'custom' ? '所选基础配方支持的自定义范围是 ' + minSteps + '–' + maxSteps + ' 步。' : qualityValue === 'off' ? '原生画质优先细节与一致性，而非速度。' : '官方 Turbo 设置更利于快速迭代。'}</span></div></div></details>
+      <details className="video-inspector-section video-quality-section" open><summary><span>画质与采样<small>{effectiveSteps} 步 · {fixedSteps ? '固定配方' : qualityValue === 'custom' ? '自定义' : '预设管理'}</small></span><ChevronDown size={15} /></summary><div className="video-inspector-fields"><label>画质预设<select value={qualityValue} onChange={event => onPreset(event.target.value as 'off' | '8' | '4' | 'fast' | 'custom')}><option value="off">画质 · 原生</option><option value="8">Turbo 8 · 均衡</option><option value="4" disabled={!props.turbo4Available}>Turbo 4 · 实验</option>{props.mode === 'text' && <option value="fast">极速 · 仅文生视频</option>}<option value="custom">自定义…</option></select></label>{props.mmh3Active && <><label>DavAi 配方<select value={props.mmh3RecipeChoice} onChange={event => props.setMmh3RecipeChoice(event.target.value as Mmh3RecipeChoice)}>{MMH3_RECIPE_CHOICES.map(id => { const availability = props.mmh3TierAvailability[id]; const canvas = id === 'auto' ? null : mmh3TierCanvas(id); const canvasMismatch = Boolean(canvas && (canvas.width !== canvasSize[0] || canvas.height !== canvasSize[1])); const missing = availability?.available === false; return <option value={id} key={id} disabled={(id === 'fast' && props.mode !== 'text') || missing || canvasMismatch}>{id === 'auto' ? '跟随画质预设' : `${MMH3_RECIPE_LABELS[id]}${missing ? ' · 模型缺失' : canvasMismatch ? ` · 仅 ${canvas!.width}×${canvas!.height}` : canvas ? ` · ${canvas.width}×${canvas.height}` : ''}`}</option> })}</select></label><small className="field-help" role="status" aria-live="polite">{!props.mmh3RecipesConnected ? '未连接引擎，按本地配方显示。' : [selectedTierMissing, selectedTierCanvasNote, missingTiersNote].filter(Boolean).join('') || 'DavAi 按配方渲染：画质预设映射为对应配方（原生→引擎标准配方、Turbo 4→FastH3 patch、Turbo 8→lightx2v 8 步、极速→第二实例）。PDMD 2 步与 pi-H3 2 步（VAE/DWD）是 DavAi 专属配方，只能在此选择；pi-H3 的 DWD 变体把末步特征直接出 RGB，带参考图或首尾帧时自动落到 VAE 变体。引擎可达时配方专属参数（lora/patch/attention 等）由引擎配方决定；标准配方没有自带步数，按「采样步数」里选的值运行，Turbo 8 等固定配方仍按自身步数。'}</small>{presetCanvasWarning && <small className="field-help error" role="status" aria-live="polite">{presetCanvasWarning}</small>}</>}<div className="video-step-control"><span><strong>采样步数</strong><small>{fixedSteps ? stepsLockedByRecipe && selectedTier ? `${MMH3_RECIPE_LABELS[selectedTier]} 固定 ${selectedTierSteps} 步（步数属于配方权重）。` : `${props.turbo === '4' ? 'Turbo 4' : '极速'}使用固定的 ${props.turbo === '4' ? 4 : 8} 步配方。选择「自定义」可调整步数。` : qualityValue === 'custom' ? '自定义数值决定渲染时间与精修程度。' : '修改此项会切换到自定义采样。'}</small></span><div><button type="button" aria-label="减少采样步数" disabled={fixedSteps || props.steps <= minSteps} onClick={() => setSteps(props.steps - 1)}>−</button><input type="number" aria-label="采样步数" min={stepMin} max={stepMax} disabled={fixedSteps} value={fixedSteps ? effectiveSteps : stepsDraft} onChange={event => setStepsDraft(event.target.value)} onBlur={commitStepsDraft} onKeyDown={event => { if (event.key === 'Enter') event.currentTarget.blur() }} /><button type="button" aria-label="增加采样步数" disabled={fixedSteps || props.steps >= maxSteps} onClick={() => setSteps(props.steps + 1)}>+</button></div><input className="video-step-slider" type="range" aria-label="采样步数滑块" min={stepMin} max={stepMax} disabled={fixedSteps} value={fixedSteps ? effectiveSteps : props.steps} onChange={event => setSteps(Number(event.target.value))} /></div><div className={`video-quality-note ${qualityValue === 'custom' ? 'custom' : ''}`}><strong>{fixedSteps ? '固定步数配方' : qualityValue === 'custom' ? '自定义采样已启用' : qualityValue === 'off' ? '最高细节' : '加速配方'}</strong><span>{fixedSteps ? stepsLockedByRecipe && selectedTier ? `${MMH3_RECIPE_LABELS[selectedTier]} 的步数属于它的权重，「画质预设」与步数输入都改不动它。` : '选择「自定义」获得可调的 Turbo 8 采样，或选择「原生」获得全画质采样。' : qualityValue === 'custom' ? '所选基础配方支持的自定义范围是 ' + minSteps + '–' + maxSteps + ' 步。' : qualityValue === 'off' ? '原生画质优先细节与一致性，而非速度。' : '官方 Turbo 设置更利于快速迭代。'}</span></div></div></details>
       <details className="video-inspector-section video-preview-section" open><summary><span>实时预览<small>{props.liveEnabled ? '渲染时的中间帧' : '关闭 · 进度仍然可见'}</small></span><ChevronDown size={15} /></summary><div className="video-inspector-fields"><label className="video-checkbox"><input type="checkbox" checked={props.liveEnabled} onChange={event => props.setLiveEnabled(event.target.checked)} />生成时显示实时预览</label><small className="field-help">关闭后，新渲染会跳过预览节点。进度与已保存的输出不受影响。</small>{props.liveEnabled && <label>预览来源<select value={props.livePreviewMode} onChange={event => props.setLivePreviewMode(event.target.value as typeof props.livePreviewMode)}><option value="auto">自动 · H3 就绪后使用动态预览</option><option value="standard">标准首帧</option><option value="h3-override">必须使用 H3 动态预览</option></select></label>}</div></details>
       <details className="video-inspector-section video-advanced-section" open={advancedOpen} onToggle={event => { setAdvancedOpen(event.currentTarget.open); props.setAdvanced(event.currentTarget.open) }}><summary>高级<ChevronDown size={15} /></summary><div className="video-inspector-fields">
         <button type="button" className="video-inline-action" onClick={onSceneEditor}><SlidersHorizontal size={15} />编辑场景结构与连贯性</button>
         {props.mode === 'reference' && <><button type="button" className="video-inline-action" onClick={() => setDialogueOpen(true)}><MessageSquareText size={15} />角色对白</button><button type="button" className="video-inline-action" disabled={props.stillSubmitting} onClick={props.onGenerateStill}><ImagePlus size={15} />生成参考静帧</button><label>参考图保真度<select value={props.refImageSize} onChange={event => props.setRefImageSize(event.target.value as 'match' | 'max')}><option value="match">均衡</option><option value="max">最大身份保留</option></select></label><label>服装行为<select value={props.clothingPolicy} onChange={event => props.setClothingPolicy(event.target.value as typeof props.clothingPolicy)}><option value="wardrobe">指定服装</option><option value="underwear">内衣</option><option value="unrestricted">不受限</option></select></label></>}
         <label className="video-checkbox"><input type="checkbox" checked={props.noDialogue} onChange={event => props.setNoDialogue(event.target.checked)} />无对白</label><label className="video-checkbox"><input type="checkbox" checked={props.naturalMovement} onChange={event => props.setNaturalMovement(event.target.checked)} />自然运动</label>
-        <label>精修与放大<select value={props.upscaleMode} disabled={props.mmh3Active} title={props.mmh3Active ? '精修与放大依赖 ComfyUI 渲染管线，mmh3 引擎下不可用。' : undefined} onChange={event => props.setUpscaleMode(event.target.value as UpscaleMode)}><option value="off">关闭</option><option value="refine">精修 · 原分辨率</option><option value="h3" disabled={!props.h3LearnedUpscaleAvailable}>精修 + 放大 · H3 2×</option><option value="ltx" disabled={!props.ltxAvailable}>LTX 2.5 · 2×</option><option value="rtx" disabled={!props.rtxModels.length}>RTX 逐帧 · 2×</option></select></label>{props.mmh3Active && props.upscaleMode !== 'off' && <small className="field-help" role="status">已选择的精修/放大依赖 ComfyUI 渲染管线，mmh3 渲染不会执行它。切回 ComfyUI 引擎即可恢复。</small>}{props.upscaleMode === 'rtx' && <label>RTX 模型<select value={props.rtxModel} onChange={event => props.setRtxModel(event.target.value)}>{props.rtxModels.map(name => <option key={name}>{name}</option>)}</select></label>}{props.upscaleMode === 'refine' && <><label>精修步数<input type="number" min={1} max={30} value={props.h3RefineSteps} onChange={event => props.setH3RefineSteps(Math.max(1, Math.min(30, Math.round(Number(event.target.value)) || 1)))} /></label><label>精修强度<input type="number" min={0.01} max={1} step={0.05} value={props.h3RefineDenoise} onChange={event => props.setH3RefineDenoise(Math.max(0.01, Math.min(1, Number(event.target.value) || 0.01)))} /></label></>}{props.upscaleMode === 'h3' && <><label>精修步数<input type="number" min={1} max={30} value={props.h3ProRefineSteps} onChange={event => props.setH3ProRefineSteps(Number(event.target.value))} /></label><label className="video-checkbox"><input type="checkbox" checked={props.h3ProReview} onChange={event => props.setH3ProReview(event.target.checked)} />先审阅第一遍</label></>}
+        <label>精修与放大<select value={props.upscaleMode} disabled={props.mmh3Active} title={props.mmh3Active ? '精修与放大依赖 ComfyUI 渲染管线，DavAi 引擎下不可用。' : undefined} onChange={event => props.setUpscaleMode(event.target.value as UpscaleMode)}><option value="off">关闭</option><option value="refine">精修 · 原分辨率</option><option value="h3" disabled={!props.h3LearnedUpscaleAvailable}>精修 + 放大 · H3 2×</option><option value="ltx" disabled={!props.ltxAvailable}>LTX 2.5 · 2×</option><option value="rtx" disabled={!props.rtxModels.length}>RTX 逐帧 · 2×</option></select></label>{props.mmh3Active && props.upscaleMode !== 'off' && <small className="field-help" role="status">已选择的精修/放大依赖 ComfyUI 渲染管线，DavAi 渲染不会执行它。切回 ComfyUI 引擎即可恢复。</small>}{props.upscaleMode === 'rtx' && <label>RTX 模型<select value={props.rtxModel} onChange={event => props.setRtxModel(event.target.value)}>{props.rtxModels.map(name => <option key={name}>{name}</option>)}</select></label>}{props.upscaleMode === 'refine' && <><label>精修步数<input type="number" min={1} max={30} value={props.h3RefineSteps} onChange={event => props.setH3RefineSteps(Math.max(1, Math.min(30, Math.round(Number(event.target.value)) || 1)))} /></label><label>精修强度<input type="number" min={0.01} max={1} step={0.05} value={props.h3RefineDenoise} onChange={event => props.setH3RefineDenoise(Math.max(0.01, Math.min(1, Number(event.target.value) || 0.01)))} /></label></>}{props.upscaleMode === 'h3' && <><label>精修步数<input type="number" min={1} max={30} value={props.h3ProRefineSteps} onChange={event => props.setH3ProRefineSteps(Number(event.target.value))} /></label><label className="video-checkbox"><input type="checkbox" checked={props.h3ProReview} onChange={event => props.setH3ProReview(event.target.checked)} />先审阅第一遍</label></>}
         <div className="video-advanced-divider">自定义采样</div><label className="video-checkbox"><input type="checkbox" checked={qualityValue === 'custom'} onChange={event => onPreset(event.target.checked ? 'custom' : props.turbo)} />启用自定义数值</label>
         {qualityValue === 'custom' && <><label>基础配方<select value={props.turbo} onChange={event => props.setTurbo(event.target.value as typeof props.turbo)}><option value="off">原生</option><option value="8">Turbo 8</option><option value="4" disabled={!props.turbo4Available}>Turbo 4</option>{props.mode === 'text' && <option value="fast">极速文生视频</option>}</select></label>{props.turbo === '8' && <label>Turbo 配置<select value={props.turbo8Profile} onChange={event => props.setTurbo8Profile(event.target.value as Turbo8Profile)}><option value="stable">稳定</option><option value="balanced">均衡</option><option value="motion">运动</option><option value="euler-beta">Euler + Beta · 受控测试</option></select></label>}<label>采样器<select value={props.sampler} onChange={event => { props.setSampler(event.target.value); props.setExperimentalSampling(true) }}>{[...new Set([props.sampler, 'res_multistep', 'euler', ...choices(props.info, 'KSamplerSelect', 'sampler_name')])].map(value => <option key={value}>{value}</option>)}</select></label><label>调度器<select value={props.scheduler} onChange={event => { props.setScheduler(event.target.value); props.setExperimentalSampling(true) }}>{[...new Set([props.scheduler, 'simple', 'beta', ...choices(props.info, 'BasicScheduler', 'scheduler')])].map(value => <option key={value}>{value}</option>)}</select></label><label>文本编码器<select value={props.textEncoderPreference} onChange={event => props.setTextEncoderPreference(event.target.value as typeof props.textEncoderPreference)}><option value="fast">极速</option><option value="quality">画质</option></select></label><label>官方 Turbo LoRA 强度<input type="number" min={0} max={2} step={.05} value={props.loraStrength} onChange={event => props.setLoraStrength(Number(event.target.value))} /></label><label>Sigma 偏移<select value={props.sigmaShiftMode} onChange={event => props.setSigmaShiftMode(event.target.value as typeof props.sigmaShiftMode)}><option value="model">模型默认</option><option value="custom">自定义</option></select></label>{props.sigmaShiftMode === 'custom' && <><label>视频偏移<input type="number" min={.01} max={100} step={.01} value={props.shiftVideo} onChange={event => props.setShiftVideo(Number(event.target.value))} /></label><label>音频偏移<input type="number" min={.01} max={100} step={.01} value={props.shiftAudio} onChange={event => props.setShiftAudio(Number(event.target.value))} /></label></>}{props.userLoras.map((slot, index) => <div className="video-lora-row" key={index}><label>LoRA {index + 1}<select value={slot.name} onChange={event => props.setUserLoras(props.userLoras.map((item, i) => i === index ? { ...item, name: event.target.value } : item))}><option value="">无</option>{props.userLoraChoices.map(name => <option key={name}>{name}</option>)}</select></label><input aria-label={`LoRA ${index + 1} 强度`} type="number" min={0} max={2} step={.05} disabled={!slot.name} value={slot.strength} onChange={event => props.setUserLoras(props.userLoras.map((item, i) => i === index ? { ...item, strength: Number(event.target.value) } : item))} /></div>)}</>}
       </div></details>

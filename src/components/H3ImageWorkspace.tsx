@@ -331,11 +331,11 @@ export function H3ImageWorkspace({
           setMessage(update.state === 'queued'
             ? `排队中（前面还有 ${update.ahead} 个）`
             : update.state === 'running'
-              ? `mmh3 正在渲染 · 第 ${update.step ?? 0} / ${update.steps ?? '?'} 步`
+              ? `DavAi 正在渲染 · 第 ${update.step ?? 0} / ${update.steps ?? '?'} 步`
               : '')
         }, controller.signal)
         if (disposed) return
-        if (finished.state === 'failed') throw new Error(finished.error?.trim() || 'mmh3 图片生成失败。')
+        if (finished.state === 'failed') throw new Error(finished.error?.trim() || 'DavAi 图片生成失败。')
         const downloaded = await window.minimax.mmh3Download(mmh3Job.baseUrl, mmh3Job.id, 'image', outputDirectory, mmh3OutputName('image', mmh3Job.prompt))
         const outputUrl = await window.minimax.mediaUrl(downloaded.path)
         setResult({ file: { path: downloaded.path, name: downloaded.name, preview: outputUrl, kind: 'image' }, resolution: mmh3Job.resolution, tier: mmh3Job.tier })
@@ -356,7 +356,7 @@ export function H3ImageWorkspace({
     if (mmh3.engine.kind === 'mmh3') {
       if (!prompt.trim()) return
       setBusy(true); setResult(null); setError(false); liveProgressRef.current = null; setLiveProgress(null)
-      setMessage('正在向 mmh3 提交图片任务…')
+      setMessage('正在向 DavAi 提交图片任务…')
       try {
         const warning = await mmh3.prepareSubmit()
         if (warning) setMessage(warning)
@@ -366,9 +366,9 @@ export function H3ImageWorkspace({
         // lets the server settle the per-model steps.
         const request = mmh3ImageRequest({ engine: mmh3.engine, prompt: prompt.trim(), width, height, steps: chosenModelDefaults?.steps, seed, ...(chosenMmh3Model ? { model: chosenMmh3Model } : {}) })
         const submitted = await window.minimax.mmh3SubmitImage(request.baseUrl, request.fields, request.files)
-        if (!submitted.id) throw new Error('mmh3 没有返回任务 ID。')
+        if (!submitted.id) throw new Error('DavAi 没有返回任务 ID。')
         setMmh3Job({ id: submitted.id, baseUrl: request.baseUrl, engineId: mmh3.engine.id, tier, prompt: prompt.trim(), resolution, width, height })
-        setMessage('mmh3 已接收任务，正在渲染…')
+        setMessage('DavAi 已接收任务，正在渲染…')
       } catch (caught) {
         const message = caught instanceof Error ? caught.message : String(caught)
         noteMmh3Failure(mmh3.engine.id, message)
@@ -410,7 +410,7 @@ export function H3ImageWorkspace({
       mmh3Abort.current = null
       setMmh3Job(null)
       setBusy(false); setError(false)
-      setMessage('mmh3 无法中断运行中的生成，仍在占用 GPU；产物会被丢弃，不会入库。')
+      setMessage('DavAi 无法中断运行中的生成，仍在占用 GPU；产物会被丢弃，不会入库。')
       return
     }
     if (!job) return
@@ -453,7 +453,7 @@ export function H3ImageWorkspace({
     : !chosenMmh3Model
       ? '不指定时运行引擎 --image-model 的默认模型，步数按该模型默认。'
       : chosenModelHealth?.available === false
-        ? `mmh3 缺少 ${chosenModelHealth.missing.join('、')}，请先补齐模型文件。${canvasNotice ?? ''}`
+        ? `DavAi 缺少 ${chosenModelHealth.missing.join('、')}，请先补齐模型文件。${canvasNotice ?? ''}`
         : chosenModelHealth
           ? `${chosenModelHealth.name} 默认 ${chosenModelHealth.steps} 步 · ${chosenModelHealth.width}×${chosenModelHealth.height}${chosenModelHealth.edit ? ' · 可编辑参考图' : ''}。${canvasNotice ?? ''}`
           : mmh3UnknownImageModelNotice(chosenMmh3Model, engineListedModels)
@@ -461,12 +461,12 @@ export function H3ImageWorkspace({
   return <div className="standard-page h3image-workspace">
     <div className="page-heading">
       <div><h1>H3 图片</h1><p>生成可直接发往 H3 与 LTX 视频的静帧；推荐使用 MiniMax 官方 H3-Image 模型。</p><p className="h3image-attribution">{result ? h3ImageTierAttribution(result.tier) : h3ImageTierAttribution(tier)}</p></div>
-      <div className="heading-state"><span className={onMmh3 ? (engineReady ? 'ok' : 'warn') : (connected ? (available ? 'ok' : 'warn') : 'warn')}>{onMmh3 ? engineReady ? <Check size={15} /> : <AlertCircle size={15} /> : connected ? available ? <Check size={15} /> : <AlertCircle size={15} /> : <AlertCircle size={15} />}{onMmh3 ? (engineReady ? 'mmh3 就绪' : 'mmh3 不可用') : connected ? available ? '模型就绪' : !tierReady ? '需要模型或 0.45' : '需要选择模型' : '引擎离线'}</span></div>
+      <div className="heading-state"><span className={onMmh3 ? (engineReady ? 'ok' : 'warn') : (connected ? (available ? 'ok' : 'warn') : 'warn')}>{onMmh3 ? engineReady ? <Check size={15} /> : <AlertCircle size={15} /> : connected ? available ? <Check size={15} /> : <AlertCircle size={15} /> : <AlertCircle size={15} />}{onMmh3 ? (engineReady ? 'DavAi 就绪' : 'DavAi 不可用') : connected ? available ? '模型就绪' : !tierReady ? '需要模型或 0.45' : '需要选择模型' : '引擎离线'}</span></div>
     </div>
 
     <div className="zimage-workspace-grid">
       <section className="zimage-composer">
-        <div className="field-group h3image-engine-status"><span className="field-label"><label>渲染引擎</label></span><EngineSelector engines={mmh3.engines} engineId={mmh3.engineId} health={mmh3.health} checking={mmh3.checking} onChange={mmh3.setEngineId} />{onMmh3 && <small className="field-help" role="status" aria-live="polite">mmh3 用自己的生图配方渲染，与 ComfyUI 的输出不等价；实时预览帧在 mmh3 上不可用。</small>}</div>
+        <div className="field-group h3image-engine-status"><span className="field-label"><label>渲染引擎</label></span><EngineSelector engines={mmh3.engines} engineId={mmh3.engineId} health={mmh3.health} checking={mmh3.checking} onChange={mmh3.setEngineId} />{onMmh3 && <small className="field-help" role="status" aria-live="polite">DavAi 用自己的生图配方渲染，与 ComfyUI 的输出不等价；实时预览帧在 DavAi 上不可用。</small>}</div>
         {onMmh3 && <div className="field-group"><div className="field-label"><label htmlFor="h3image-mmh3-model">图片模型</label></div><select id="h3image-mmh3-model" value={mmh3Model} disabled={busy} onChange={(event) => setMmh3Model(event.target.value)}><optgroup label="H3-Image · 官方推荐"><option value="">引擎默认（--image-model）</option>{recommendedPictureModels.map(pictureModelOption)}</optgroup>{(otherPictureModels.length > 0 || unknownMmh3Model) && <optgroup label="其他图像模型">{otherPictureModels.map(pictureModelOption)}{unknownMmh3Model && <option value={mmh3Model}>{`${mmh3Model} · 未知模型`}</option>}</optgroup>}</select><small className="field-help" role="status" aria-live="polite">{mmh3ModelNote}</small></div>}
         <div className="field-group h3image-engine-status"><span className="field-label"><label>模型来源</label></span><p className="field-help">{statusLine}</p>{(!tierOverride || available) && <button className="text-button" onClick={() => {
           setAdvancedOpen(true)

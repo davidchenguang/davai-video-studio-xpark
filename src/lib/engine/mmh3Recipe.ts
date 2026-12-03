@@ -42,7 +42,7 @@ export const MMH3_RECIPE_LABELS: Record<Mmh3RecipeId, string> = {
   'pih3-4step': 'pi-H3 4 步（VAE）',
   'pih3dwd4': 'pi-H3 4 步 · DWD',
   fast: '极速 8 步（fastvideo DiT）',
-  pdmd: 'PDMD 2 步（mmh3 专属）',
+  pdmd: 'PDMD 2 步（DavAi 专属）',
 }
 
 export const MMH3_FASTH3_PATCH = 'minimax_h3_fasth3_vsa_datafree_patch_rank64.safetensors'
@@ -266,7 +266,7 @@ export function mmh3VideoRecipe(id: Mmh3RecipeId, options: Mmh3RecipeOptions = {
       return {
         id,
         label: MMH3_RECIPE_LABELS[id],
-        badge: 'mmh3 专属',
+        badge: 'DavAi 专属',
         target: 'main',
         fields: {
           lora: MMH3_PDMD_LORA,
