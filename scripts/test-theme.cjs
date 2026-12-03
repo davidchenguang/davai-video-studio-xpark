@@ -1806,4 +1806,30 @@ const RADIUS_ROLE = {
   assert.deepEqual(tileBad, [], `the tile family stays on the 4px product scale: ${tileBad.join(' | ')}`)
 }
 
+// ---- Status consolidation (2026-12-03: 侧栏状态卡退役，顶栏 chip 是唯一状态点) ----
+{
+  const cssFiles = [...fs.readdirSync('src').filter(f => f.endsWith('.css')).map(f => `src/${f}`),
+                    ...fs.readdirSync('src/styles').filter(f => f.endsWith('.css')).map(f => `src/styles/${f}`),
+                    ...fs.readdirSync('src/components').filter(f => f.endsWith('.css')).map(f => `src/components/${f}`),
+                    'src/components/ui/ui.css']
+  const stripComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '')
+  // ① 侧栏不再承载状态卡：WorkspaceSidebar 只留导航与设置按钮（状态归顶栏 chip）。
+  const sidebar = readSource('src/components/WorkspaceSidebar.tsx')
+  assert.ok(!/sidebar-status-current|sidebar-status-dot|model-health|HardDrive/.test(sidebar), 'WorkspaceSidebar must not resurrect the retired status cards (they live in the titlebar chip now)')
+  const iface = sidebar.match(/interface WorkspaceSidebarProps \{([^}]*)\}/)?.[1] ?? ''
+  assert.ok(!/connected|modelReady|modelCount|workspaceName|projectName/.test(iface), 'sidebar props stay navigation-only — status moved to the titlebar chip')
+  // ② 任何 CSS 层不得再给退役类着样式（无引用即死类，出现选择器就是静默复活）。
+  const resurrect = cssFiles.filter(file => /\.model-health\b|\.sidebar-status-current|\.sidebar-status-dot/.test(stripComments(readSource(file))))
+  assert.deepEqual(resurrect, [], `retired sidebar status classes must not come back in CSS: ${resurrect.join(' | ')}`)
+  // ③ chip 是唯一引擎状态点：任何断点不得整颗隐藏（旧 ≤950px display:none 随卡片一起退役）。
+  const system = stripComments(readSource('src/studio-system.css'))
+  assert.ok(!/video-pipeline-state[^{}]*\{[^}]*display:\s*none/.test(system), 'the pipeline-state chip is the single status point — it must never be display:none (old ≤950px rule is retired)')
+  // ④ 计数段先于 chip 降级：≤1180px 收起计数、保住连接词。
+  const video = readSource('src/video-workspace.css')
+  assert.ok(/@media \(max-width: 1180px\)\s*\{[^@]*?\.video-pipeline-state-count\s*\{\s*display:\s*none/.test(video), 'the chip count segment hides at ≤1180px so the connection word survives narrow widths')
+  // ⑤ 计数段只在线且栈齐/已连接时随行（离线与「配置模型」行动优先，不带计数）。
+  const app = readSource('src/App.tsx')
+  assert.ok(/connected && modelReady !== false && modelCount !== undefined && <span className="video-pipeline-state-count">/.test(app), 'the count segment renders only in the connected+ready states (offline/配置模型 stay action-first)')
+}
+
 

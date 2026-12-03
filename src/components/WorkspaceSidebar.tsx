@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { Film, HardDrive, Menu, PanelLeftClose, Settings } from 'lucide-react'
+import { Film, Menu, PanelLeftClose, Settings } from 'lucide-react'
 import type { View } from '../types'
 import { workspaceGroups, type MusicEngine } from '../lib/workspaceCatalog'
 import { workspaceIcon } from './workspaceIcons'
@@ -8,12 +8,7 @@ interface WorkspaceSidebarProps {
   view: View
   musicEngine: MusicEngine
   open: boolean
-  connected: boolean
-  modelReady: boolean
-  modelCount: number
   pendingCount: number
-  projectName: string
-  workspaceName: string
   onToggle(): void
   onClose(): void
   onBrowse(): void
@@ -56,9 +51,10 @@ export function WorkspaceSidebar(props: WorkspaceSidebarProps) {
         </div>)}
       </div>)}</nav>
       <div className="sidebar-spacer" />
+      {/* 引擎连接与模型状态统一收敛在顶栏右侧的 video-pipeline-state 单点上
+          （2026-12-03 状态收敛：侧栏状态卡与顶栏 chip 曾双处重复，「当前工作区」
+          副标题与侧栏高亮行、顶栏标签三重冗余）。这里只留导航。 */}
       <div className="sidebar-status">
-        {props.connected ? <div className="sidebar-status-current connected"><span className="sidebar-status-dot" aria-hidden="true" /><div><strong>引擎已连接</strong><small>{props.workspaceName} · {props.projectName}</small></div></div> : <button className="sidebar-status-current offline" type="button" onClick={() => props.onNavigate('settings')} title="离线 · 前往设置完成连接"><span className="sidebar-status-dot" aria-hidden="true" /><div><strong>离线 · 去设置</strong><small>{props.workspaceName} · {props.projectName}</small></div></button>}
-        <div className={`model-health ${props.modelReady ? 'healthy' : ''}`}><HardDrive size={17} /><div><strong>{props.modelReady ? '模型就绪' : '模型不完整'}</strong><span>已索引 {props.modelCount} 个本地文件</span></div></div>
         <button type="button" className={`nav-button ${props.view === 'settings' ? 'active' : ''}`} title="设置" aria-current={props.view === 'settings' ? 'page' : undefined} onClick={() => props.onNavigate('settings')}><Settings size={18} /><span>设置</span></button>
       </div>
     </aside>

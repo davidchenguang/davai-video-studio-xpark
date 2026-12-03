@@ -47,8 +47,6 @@
 }
 .app-shell .nav-button.active svg { color: var(--nav-active-svg, var(--accent)) !important; }
 .app-shell .nav-section-label { color: var(--muted-2) !important; }
-.app-shell .sidebar-status-current,
-.app-shell .model-health { background: var(--surface-2); border-color: var(--line); }
 
 .app-shell .main-area,
 .video-workspace-shell {

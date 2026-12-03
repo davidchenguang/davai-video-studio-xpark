@@ -101,8 +101,8 @@
   .app-shell .sidebar .nav-button { justify-content: center; padding: 0; }
   /* The rail is 64px wide here. The video shell already folds its labels
      away; the studio shell used to keep them and spill out of the rail. */
-  .app-shell.studio-shell-active .sidebar :is(.sidebar-brand-text, .sidebar-browse span, .sidebar-browse kbd, .sidebar-status-current div, .model-health div) { display: none; }
-  .app-shell.studio-shell-active .sidebar :is(.sidebar-brand, .sidebar-browse, .sidebar-status-current) { justify-content: center; }
+  .app-shell.studio-shell-active .sidebar :is(.sidebar-brand-text, .sidebar-browse span, .sidebar-browse kbd) { display: none; }
+  .app-shell.studio-shell-active .sidebar :is(.sidebar-brand, .sidebar-browse) { justify-content: center; }
 }
 
 @media (max-width: 680px) {
@@ -113,7 +113,7 @@
      back — including the ones the video shell hides, which used to leave the
      drawer showing icons without names. */
   .app-shell .sidebar :is(.nav-button span, .nav-button em, .sidebar-browse span, .sidebar-browse kbd) { display: block; }
-  .app-shell .sidebar :is(.sidebar-brand-text, .sidebar-status-current div, .model-health div) { display: grid; }
+  .app-shell .sidebar :is(.sidebar-brand-text) { display: grid; }
   /* In the drawer the whole sidebar scrolls, so the navigation keeps its own
      height instead of being squeezed under the status cards. */
   .app-shell .sidebar .sidebar-nav { flex: 0 0 auto; overflow: visible; }

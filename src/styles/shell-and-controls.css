@@ -373,15 +373,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .nav-button[data-item-type="location"] svg { color: var(--asset-teal, var(--info-accent)); }
 .nav-button[data-item-type].active { color: var(--text); }
 .sidebar-spacer { flex: 1; }
-.model-health { display: flex; align-items: center; gap: 8px; margin: 0 4px 10px; padding: 10px 10px 10px 30px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); color: var(--warning); white-space: nowrap; overflow: hidden; }
-.model-health.healthy { color: var(--accent); }
-.model-health div { display: grid; min-width: 0; }
-.model-health strong { font-size: 12px; font-weight: 600; }
-.model-health span { color: var(--muted-2); font-size: 12px; }
-.sidebar-collapsed .nav-button span, .sidebar-collapsed .nav-button em, .sidebar-collapsed .model-health div, .sidebar-collapsed .nav-section-label { display: none; }
+/* 引擎/模型状态卡（.sidebar-status-current / .model-health）已退役：状态统一收敛在顶栏
+   video-pipeline-state 单点（2026-12-03）。侧栏底部只留设置按钮，导航获得约 136px 高度。 */
+.sidebar-collapsed .nav-button span, .sidebar-collapsed .nav-button em, .sidebar-collapsed .nav-section-label { display: none; }
 .sidebar-collapsed .nav-group + .nav-group { margin-top: 6px; padding-top: 6px; }
 .sidebar-collapsed .nav-button { justify-content: center; padding: 0; }
-.sidebar-collapsed .model-health { justify-content: center; margin-inline: 0; padding-inline: 0; }
 .sidebar-brand { display: flex; align-items: center; gap: 6px; margin: 2px 4px 12px; min-width: 0; flex-shrink: 0; }
 .sidebar-brand .brand-mark { display: grid; place-items: center; width: 32px; height: 32px; flex: 0 0 auto; border-radius: 0px; background: var(--accent); color: var(--accent-ink); }
 .sidebar-brand .sidebar-toggle { width: 32px; height: 32px; flex: 0 0 auto; margin-left: auto; }
@@ -396,35 +392,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .sidebar-nav { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 .sidebar-spacer { flex: 0 0 auto; }
 .sidebar-status { display: grid; gap: 8px; flex-shrink: 0; }
-.sidebar-status .model-health { margin: 0; }
-.sidebar-status-current { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 10px 10px 30px; border: 1px solid var(--line); border-radius: 2px; background: var(--surface-2); color: var(--muted); white-space: nowrap; overflow: hidden; font: inherit; text-align: left; cursor: default; }
-.sidebar-status-current.offline { cursor: pointer; border-color: rgb(250 220 108 / .28); }
-.sidebar-status-current.offline:hover { background: var(--surface-3); color: var(--text); }
-.sidebar-status-dot { flex: 0 0 auto; width: 9px; height: 9px; margin: 4px; border-radius: 50%; background: var(--muted-2); }
-.sidebar-status-current.connected .sidebar-status-dot { background: var(--status-ok); box-shadow: 0 0 8px color-mix(in srgb, var(--status-ok) 45%, transparent); }
-.sidebar-status-current.offline .sidebar-status-dot { background: var(--warning); }
-.sidebar-status-current div { display: grid; min-width: 0; line-height: 1.5715; }
-.sidebar-status-current strong { font-size: 12px; font-weight: 600; }
-.sidebar-status-current small { color: var(--muted-2); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sidebar-collapsed .sidebar-brand { flex-wrap: wrap; justify-content: center; margin: 2px 0 10px; }
 .sidebar-collapsed .sidebar-brand .sidebar-toggle { margin-left: 0; }
 .sidebar-collapsed .sidebar-brand-text { display: none; }
 .sidebar-collapsed .sidebar-browse { justify-content: center; padding: 8px 0; margin: 0 0 6px; }
 .sidebar-collapsed .sidebar-browse span, .sidebar-collapsed .sidebar-browse kbd { display: none; }
-.sidebar-collapsed .sidebar-status-current { justify-content: center; padding: 8px 0; margin-inline: 0; }
-.sidebar-collapsed .sidebar-status-current div { display: none; }
-.sidebar-collapsed .sidebar-status .model-health { margin: 0; }
-
-/* The status block and the navigation above it share one icon column (30px).
-   The dot, the drive icon and the gear used to sit at 30px, 12px and 8px, so
-   the bottom of the rail read as a different layout from the list above it.
-   The narrow video shell is an icon-only rail — there the column collapses. */
-@media (max-width: 900px) {
-  .app-shell.studio-shell-active .sidebar-status-current,
-  .app-shell.video-shell-active .sidebar-status-current,
-  .app-shell.studio-shell-active .model-health,
-  .app-shell.video-shell-active .model-health { padding-inline: 0; gap: 0; }
-}
 
 .main-area { position: relative; min-width: 0; min-height: 0; overflow: auto; background: radial-gradient(circle at 85% -10%, rgb(126 225 139 / .035), transparent 25%), var(--bg); }
 /* The page frame. One definition for every workspace: the content column is

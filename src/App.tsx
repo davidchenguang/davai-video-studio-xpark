@@ -3516,7 +3516,7 @@ function App() {
   return (
     <div className={`app-shell ${sidebarOpen ? '' : 'sidebar-collapsed'} ${view === 'create' ? 'video-shell-active' : `studio-shell-active studio-view-${view}`}`}>
       <header className="titlebar" aria-label="应用标题栏">
-        <StudioTopBar view={view} musicEngine={musicEngine} projectName={workspaceProjects.find(project => project.id === activeWorkspaceProjectId && project.scope === workspaceProjectScope(view, musicEngine))?.name ?? '当前工作区'} connected={status.connected} modelReady={view === 'create' ? modelReady : undefined} onReset={view === 'create' ? () => { if (window.confirm('清空 H3 提示词与已附加的素材吗？渲染设置、已保存的项目、媒体文件与队列历史都会保留。')) resetCurrentWorkspace() } : undefined} onOpenProjects={() => setProjectManagerOpen(true)} onFindSettings={openWorkspaceSearch} onOpenSettings={() => setView('settings')} onOpenCompare={() => setCompareOpen(true)} compareOpen={compareOpen} />
+        <StudioTopBar view={view} musicEngine={musicEngine} projectName={workspaceProjects.find(project => project.id === activeWorkspaceProjectId && project.scope === workspaceProjectScope(view, musicEngine))?.name ?? '当前工作区'} connected={status.connected} modelReady={view === 'create' ? modelReady : undefined} modelCount={models.length} onReset={view === 'create' ? () => { if (window.confirm('清空 H3 提示词与已附加的素材吗？渲染设置、已保存的项目、媒体文件与队列历史都会保留。')) resetCurrentWorkspace() } : undefined} onOpenProjects={() => setProjectManagerOpen(true)} onFindSettings={openWorkspaceSearch} onOpenSettings={() => setView('settings')} onOpenCompare={() => setCompareOpen(true)} compareOpen={compareOpen} />
         <button className="titlebar-mobile-menu" onClick={() => setSidebarOpen(true)} aria-label="打开工作区菜单"><Menu size={18} /></button>
         <div className="titlebar-brand"><span className="brand-mark"><Film size={18} /></span><span><strong>DavAi Video Studio</strong><small>创作&nbsp;&nbsp;•&nbsp;&nbsp;可视化&nbsp;&nbsp;•&nbsp;&nbsp;讲故事</small></span></div>
         <button className="titlebar-search" type="button" onClick={openWorkspaceSearch} title={`在${workspaceNameIn(workspaceTipsFor(view, musicEngine).title)}中搜索设置`} aria-haspopup="dialog" aria-expanded={workspaceSearchOpen} aria-keyshortcuts="Control+F Meta+F"><Search size={15} /><span>在{workspaceNameIn(workspaceTipsFor(view, musicEngine).title)}中查找设置…</span><kbd>Ctrl+F</kbd></button>
@@ -3553,7 +3553,7 @@ function App() {
       {compareOpen && <VideoCompare onClose={closeVideoCompare} />}
       {projectManagerOpen && <WorkspaceProjectManager activeScope={workspaceProjectScope(view, musicEngine)} projects={workspaceProjects} onClose={() => setProjectManagerOpen(false)} onSave={saveWorkspaceProject} onLoad={loadWorkspaceProject} onRename={renameWorkspaceProject} onDelete={deleteWorkspaceProject} feedback={notice} />}
 
-      <WorkspaceSidebar view={view} musicEngine={musicEngine} open={sidebarOpen} connected={status.connected} modelReady={modelReady} modelCount={models.length} pendingCount={pendingJobs.length} workspaceName={workspaceLabel(view, musicEngine)} projectName={workspaceProjects.find(project => project.id === activeWorkspaceProjectId && project.scope === workspaceProjectScope(view, musicEngine))?.name ?? '当前工作区'} onToggle={() => setSidebarOpen(value => !value)} onClose={() => setSidebarOpen(false)} onBrowse={() => setNavigatorOpen(true)} onNavigate={(next, engine) => { if (engine) setMusicEngine(engine); setView(next) }} onVideo={() => { setCharacterHandoff(null); setView('create') }} />
+      <WorkspaceSidebar view={view} musicEngine={musicEngine} open={sidebarOpen} pendingCount={pendingJobs.length} onToggle={() => setSidebarOpen(value => !value)} onClose={() => setSidebarOpen(false)} onBrowse={() => setNavigatorOpen(true)} onNavigate={(next, engine) => { if (engine) setMusicEngine(engine); setView(next) }} onVideo={() => { setCharacterHandoff(null); setView('create') }} />
 
       <main className="main-area" ref={mainAreaRef} aria-label={workspaceLabel(view, musicEngine)}>
         {!legacyMigrationDismissed && legacyMigration && (legacyMigration.available || legacyMigration.migrated) && <section className="legacy-migration-banner" aria-label="之前的 Studio 数据迁移"><div><strong>{legacyMigration.needsBrowserStorageRepair ? '恢复你之前的 Studio 项目与角色' : legacyMigration.migrated ? '之前的 Studio 数据已在 DavAi 中就绪' : '把你之前的 Studio 数据带入 DavAi'}</strong><span>{legacyMigration.needsBrowserStorageRepair ? '设置已导入，但本地角色、项目与工作区状态需要一次修复导入。请打开设置恢复它们。' : legacyMigration.migrated ? '你之前的本地档案已安全复制。如果需要恢复之后新增的文件，可以在设置中重新运行导入。' : '在不替换 DavAi 文件的前提下导入设置、已保存的意图、本地项目、局域网配对与下载的工具。'}</span></div><div className="legacy-migration-banner-actions"><button type="button" className="secondary-button" onClick={() => setView('settings')}>打开设置</button><button type="button" className="icon-button" onClick={dismissLegacyMigrationBanner} aria-label="忽略之前 Studio 迁移提醒" title="忽略"><X size={16} /></button></div></section>}
@@ -4010,8 +4010,8 @@ function WindowControls() {
   </div>
 }
 
-function StudioTopBar({ view, musicEngine, projectName, connected, modelReady, onReset, onOpenProjects, onFindSettings, onOpenSettings, onOpenCompare, compareOpen }: {
-  view: View; musicEngine: 'acestep' | 'music3'; projectName: string; connected: boolean; modelReady?: boolean
+function StudioTopBar({ view, musicEngine, projectName, connected, modelReady, modelCount, onReset, onOpenProjects, onFindSettings, onOpenSettings, onOpenCompare, compareOpen }: {
+  view: View; musicEngine: 'acestep' | 'music3'; projectName: string; connected: boolean; modelReady?: boolean; modelCount?: number
   onReset?(): void; onOpenProjects(): void; onFindSettings(): void; onOpenSettings(): void; onOpenCompare(): void; compareOpen: boolean
 }) {
   return <div className="studio-topbar">
@@ -4021,7 +4021,9 @@ function StudioTopBar({ view, musicEngine, projectName, connected, modelReady, o
     <button type="button" className="studio-topbar-find" onClick={onFindSettings} title={`在${workspaceNameIn(workspaceLabel(view, musicEngine))}中查找设置（Ctrl+F）`} aria-label="查找工作区设置" aria-keyshortcuts="Control+F Meta+F"><Search size={15} /><span>查找设置</span></button>
     {onReset && <button type="button" className="video-mode-reset" title="清空提示词与素材；保留渲染设置" aria-label="清空提示词与素材" onClick={() => { if (window.confirm('清空 H3 提示词与已附加的素材吗？渲染设置、已保存的项目、媒体文件与队列历史都会保留。')) onReset() }}><RotateCcw size={15} /><span>清空提示词与素材</span></button>}
     <button className="compare-titlebar-button" type="button" onClick={onOpenCompare} aria-haspopup="dialog" aria-expanded={compareOpen} title="打开视频对比"><Columns3 size={15} /><span>对比</span></button>
-    <button type="button" className={`video-pipeline-state ${connected && modelReady !== false ? 'ready' : ''}`} onClick={onOpenSettings} title="打开连接设置"><i />{!connected ? '离线 · 去设置' : modelReady === false ? '配置模型' : modelReady ? '引擎就绪' : '引擎已连接'}</button>
+    {/* 全应用唯一引擎状态点（2026-12-03 状态收敛）：连接 + H3 栈 + 索引计数一处说完。
+        离线与「配置模型」不带计数——离线时本地扫描数不可信，缺模型时行动指引优先。 */}
+    <button type="button" className={`video-pipeline-state ${connected && modelReady !== false ? 'ready' : ''}`} onClick={onOpenSettings} title="打开连接设置"><i />{!connected ? '离线 · 去设置' : modelReady === false ? '配置模型' : modelReady ? '引擎就绪' : '引擎已连接'}{connected && modelReady !== false && modelCount !== undefined && <span className="video-pipeline-state-count"> · {modelCount} 个模型</span>}</button>
     <span className="video-window-gutter"><WindowControls /></span>
   </div>
 }

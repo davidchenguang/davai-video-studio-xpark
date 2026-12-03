@@ -177,7 +177,8 @@
 @media (max-width: 950px) {
   .studio-topbar .video-brand { flex-basis: 132px; padding-left: 12px; }
   .studio-topbar nav button { min-width: 59px; padding-inline: 6px; font-size: 12px; }
-  .studio-topbar .video-pipeline-state { display: none; }
+  /* chip 是全应用唯一引擎状态点（2026-12-03 状态收敛，侧栏状态卡已退役），
+     旧「950px 以下整颗隐藏」撤销；计数段由 video-workspace.css ≤1180px 收起。 */
   .studio-shell-active :is(.zimage-workspace-grid, .workspace-grid.ace-generator-grid, .ltx-workspace .workspace-grid) { grid-template-columns: minmax(300px, 360px) minmax(0, 1fr); }
   .studio-shell-active .movie-editor-workspace { grid-template-columns: 170px minmax(0, 1fr) 220px; }
 }
