@@ -95,9 +95,12 @@ function weightLine(status: Mmh3Status): string | null {
 /** What /v1/models said about the picture models, in the health's own words:
  *  each model with its defaults and whether every checkpoint of it is in the
  *  models directory. A server without a models directory vouches for nothing,
- *  and that silence stays null instead of becoming a guess. */
+ *  and that silence stays null instead of becoming a guess. The registry is
+ *  multi-kind — the engine lists its music models (`t2music`) beside the
+ *  picture ones — so only `t2i` entries are picture models; anything else the
+ *  registry grows later stays out of the picture picker the same way. */
 function imageModelHealth(models: Mmh3ImageModel[]): Mmh3ImageModelHealth[] {
-  return models.map((model) => {
+  return models.filter((model) => model.kind === 't2i').map((model) => {
     const present = model.filesPresent
     const missing = present
       ? (Object.entries(present) as Array<[keyof Mmh3ImageModel['files'], boolean]>)
