@@ -18,7 +18,7 @@ import { buildMiniMaxWorkflow } from '../lib/workflow'
 import { buildLtx25Workflow } from '../lib/ltx25Workflow'
 import { buildZImage } from '../lib/zimage'
 import { parseSolRuntimeDiagnostics, solRuntimeLabel } from '../lib/solDiagnostics'
-import { DEFAULT_MMH3_BASE_URL, DEFAULT_MMH3_FAST_BASE_URL, type EngineConfig } from '../lib/engine/engines'
+import { DEFAULT_MMH3_BASE_URL, DEFAULT_MMH3_FAST_BASE_URL, engineAddressOf, engineTokenOf, engineUrlWithToken, type EngineConfig } from '../lib/engine/engines'
 import { useEngineSelection } from '../lib/engine/useEngineSelection'
 import { engineHealthStamp } from '../lib/engine/engineHealth'
 import { defaultEngineHealthWarning, ENGINES_OVERALL_LABELS, engineRowBadge, enginesOverallState } from './settingsEngineHealth'
@@ -104,13 +104,13 @@ export function SettingsView({ settings, setSettings, info, models, jobs, gpu, h
   const settingsEngines = useEngineSelection('davai_settings_engines', settings, { comfyConnected: status.connected })
   const settingsSections = [
     ['display', '显示与操作'],
-    ['engine', 'ComfyUI 引擎'],
-    ['engines', '渲染引擎'],
+    ['engine', 'ComfyUI 连接'],
+    ['engines', 'H3 引擎'],
     ['performance', '性能'],
     ['benchmark', '注意力基准'],
     ['routing', 'GPU 路由'],
     ['workflows', '工作流导出'],
-    ['h3', 'H3 引擎栈'],
+    ['h3', 'H3 模型栈'],
     ['h3-image', '图片模型 · H3-Image'],
     ['defaults', '生成默认值'],
     ['assistant', '本地 AI'],
@@ -127,34 +127,45 @@ export function SettingsView({ settings, setSettings, info, models, jobs, gpu, h
   const engineEntries: EngineConfig[] = settings.engines?.length
     ? settings.engines
     : [{ id: 'comfy', label: 'ComfyUI', kind: 'comfy', baseUrl: settings.comfyUrl }, { id: 'mmh3', label: 'mmh3 (本机)', kind: 'mmh3', baseUrl: DEFAULT_MMH3_BASE_URL, fastBaseUrl: DEFAULT_MMH3_FAST_BASE_URL }]
-  // The section pill summarizes every engine: one not-ready state is enough to
-  // demote it, ready wins only when nothing else says otherwise.
-  const enginesOverall = enginesOverallState(engineEntries.map((engine) => settingsEngines.health[engine.id]?.state))
-  const defaultEngine = engineEntries.find((engine) => engine.id === (settings.activeEngineId ?? 'comfy'))
+  // ComfyUI is the one global connection configured in the section above, so
+  // the H3 section lists the mmh3 instances only: a peer list there would say
+  // the same engine twice and ask for two different addresses.
+  const h3EngineEntries = engineEntries.filter((engine) => engine.kind === 'mmh3')
+  const comfyEngine = engineEntries.find((engine) => engine.kind === 'comfy')
+  // The section pill summarizes the mmh3 instances: one not-ready state is
+  // enough to demote it, ready wins only when nothing else says otherwise.
+  const enginesOverall = enginesOverallState(h3EngineEntries.map((engine) => settingsEngines.health[engine.id]?.state))
+  // The default engine is chosen among ComfyUI and the mmh3 instances.
+  const defaultEngineOptions = [...(comfyEngine ? [comfyEngine] : []), ...h3EngineEntries]
+  const defaultEngine = defaultEngineOptions.find((engine) => engine.id === (settings.activeEngineId ?? 'comfy'))
   const defaultWarning = defaultEngineHealthWarning(settingsEngines.health[defaultEngine?.id ?? ''])
+  // ComfyUI is one connection, so its address and its token are edited side by
+  // side. The token travels in the URL query, so the main process reads it
+  // there for the HTTP headers and the WebSocket handshake re-uses it.
+  const comfyAddress = engineAddressOf(settings.comfyUrl ?? '')
+  const comfyToken = engineTokenOf(settings.comfyUrl ?? '')
+  const setComfyConnection = (address: string, token: string) => {
+    const url = engineUrlWithToken(address, token)
+    setSettings({
+      ...settings,
+      comfyUrl: url,
+      ...(settings.engines ? { engines: settings.engines.map((engine) => engine.id === 'comfy' ? { ...engine, baseUrl: url } : engine) } : {}),
+    })
+  }
   const updateEngine = (id: string, patch: Partial<EngineConfig>) => {
-    // The token lives in the base URL query (engineToken=...): the main process
-    // reads it there for HTTP headers and the WebSocket handshake re-uses it,
-    // so one field feeds every path without changing any call signatures.
-    const withUrlToken = (url: string, token?: string) => {
-      const base = url.replace(/\?.*$/, '').replace(/\/+$/, '')
-      return token ? `${base}?engineToken=${encodeURIComponent(token)}` : base
-    }
-    const tokenOf = (url: string) => {
-      const match = url.match(/[?&]engineToken=([^&]+)/)
-      return match ? decodeURIComponent(match[1]) : undefined
-    }
     const engines = engineEntries.map((engine) => {
       if (engine.id !== id) return engine
       const next = { ...engine, ...patch }
-      // An explicit token wins; otherwise the token already in the URL is kept.
-      const token = patch.token !== undefined ? patch.token : tokenOf(patch.baseUrl ?? engine.baseUrl)
-      next.baseUrl = withUrlToken(patch.baseUrl ?? engine.baseUrl, token)
-      if (next.fastBaseUrl) next.fastBaseUrl = withUrlToken(next.fastBaseUrl, token)
+      // An explicit token wins; then a token typed into the address; then the
+      // token the engine already carries — editing an address never drops it.
+      const typed = patch.baseUrl !== undefined ? engineTokenOf(patch.baseUrl) : ''
+      const token = patch.token !== undefined ? patch.token : (typed || engineTokenOf(engine.baseUrl))
+      next.baseUrl = engineUrlWithToken(patch.baseUrl ?? engine.baseUrl, token)
+      if (next.fastBaseUrl) next.fastBaseUrl = engineUrlWithToken(next.fastBaseUrl, token)
       delete next.token
       return next
     })
-    setSettings({ ...settings, engines, ...(id === 'comfy' && patch.baseUrl ? { comfyUrl: withUrlToken(patch.baseUrl, engines.find((engine) => engine.id === id)?.baseUrl.match(/[?&]engineToken=([^&]+)/)?.[1]) } : {}) })
+    setSettings({ ...settings, engines })
   }
   // Custom mmh3 engines: the presets (comfy / mmh3 本机) cannot be added twice
   // or deleted; only user-added instances go away, and never while they are the
@@ -323,35 +334,29 @@ export function SettingsView({ settings, setSettings, info, models, jobs, gpu, h
   return <div className="standard-page settings-page"><div className="page-heading"><div><p className="eyebrow">应用</p><h1>设置</h1><p>整理本地引擎、模型、工作区缩放与输出工具。更改会自动保存；这个按钮还会重新扫描模型并刷新连接。</p></div><button className="primary-button" onClick={onSave}><Save size={17} />保存并刷新</button></div>
     <div className="settings-layout"><aside className="settings-sidebar" aria-label="设置分区"><span>设置分区</span>{settingsSections.map(([id, label]) => <button key={id} type="button" className={activeSettingsSection === id ? 'active' : ''} onClick={() => openSettingsSection(id)}>{label}</button>)}</aside><div className="settings-content">
     <section className="settings-section settings-display-section" id="settings-display"><div className="settings-heading"><div><SlidersHorizontal size={19} /><span><strong>显示与操作</strong><small>让工作区在你的屏幕分辨率与文字大小下都舒适易用。</small></span></div><output>{settings.uiScale}%</output></div><div className="ui-scale-control"><div><label htmlFor="ui-scale">界面缩放</label><small>立即改变整个应用。该选择会保存在本地设置中。</small></div><div><input id="ui-scale" type="range" min="75" max="150" step="5" value={settings.uiScale} onChange={(event) => { const uiScale = Number(event.target.value); setSettings({ ...settings, uiScale }); void window.minimax.setUiScale(uiScale / 100) }} /><div><button type="button" className="secondary-button" onClick={() => { setSettings({ ...settings, uiScale: 100 }); void window.minimax.setUiScale(1) }}>重置为 100%</button><strong>{settings.uiScale}%</strong></div></div></div><SelectField label="界面主题" value={settings.theme} onChange={(theme) => setSettings({ ...settings, theme: theme as AppSettings['theme'] })} options={THEME_LABELS.map(([value, text]) => [value, text] as [string, string])} /><div className="connection-row"><div className="field-group grow"><strong>开发者工具</strong><small>在视频渲染期间检查渲染进程的错误与性能。</small></div><button type="button" className="secondary-button" onClick={() => { setDevToolsError(''); void window.minimax.openDevTools().catch((cause) => setDevToolsError(cause instanceof Error ? cause.message : String(cause))) }}><ExternalLink size={15} />打开开发者工具</button></div>{devToolsError && <p className="settings-warning" role="alert"><AlertCircle size={15} />{devToolsError}</p>}</section>
-    <section className="settings-section" id="settings-engine"><div className="settings-heading"><div><Activity size={19} /><span><strong>ComfyUI 引擎</strong><small>桌面应用只与这个本地地址通信。</small></span></div><span className={`health-pill ${status.connected ? 'online' : ''}`}>{status.connected ? '已连接' : '离线'}</span></div><div className="connection-row"><div className="field-group grow"><label htmlFor="comfy-url">服务器地址</label><input id="comfy-url" value={settings.comfyUrl} onChange={(event) => setSettings({ ...settings, comfyUrl: event.target.value, engines: (settings.engines ?? []).map((engine) => engine.id === 'comfy' ? { ...engine, baseUrl: event.target.value } : engine) })} /></div><button className="secondary-button test-button" onClick={onCheck} disabled={checking}>{checking ? <LoaderCircle size={16} className="spin" /> : <RefreshCw size={16} />}测试连接</button></div>{status.connected && status.stats?.devices?.[0] && <div className="device-strip"><Gauge size={17} /><span><strong>{status.stats.devices[0].name ?? '计算设备'}</strong><small>{status.stats.devices[0].vram_total ? `${formatBytes(status.stats.devices[0].vram_total)} 显存 · 空闲 ${formatBytes(status.stats.devices[0].vram_free ?? 0)}` : '已检测到 ComfyUI 设备'}</small></span></div>}{outputDirectoryMismatch && <div className="settings-warning" role="alert"><AlertCircle size={15} /><span><strong>输出文件夹与正在运行的 ComfyUI 不一致</strong><small>ComfyUI 正在保存到 <code>{detectedOutputDirectory}</code>，而 DavAi 在 <code>{settings.outputDirectory}</code> 中查找，已完成的渲染可能会显示为丢失。</small></span><button type="button" className="secondary-button" onClick={() => setSettings({ ...settings, outputDirectory: detectedOutputDirectory!, clipMasterOutputDirectory: `${detectedOutputDirectory}\\video` })}>使用检测到的文件夹</button></div>}</section>
-    <section className="settings-section" id="settings-engines"><div className="settings-heading"><div><SlidersHorizontal size={19} /><span><strong>渲染引擎</strong><small>H3 视频与 H3 生图在这些引擎之间选择；其余工作区始终使用 ComfyUI。</small></span></div><div className="engine-settings-heading-state"><span className={`health-pill ${enginesOverall === 'ready' ? 'online' : ''}`}>{ENGINES_OVERALL_LABELS[enginesOverall]}</span><button className="secondary-button test-button" onClick={() => { onCheck(); void settingsEngines.checkAll() }} disabled={checking || settingsEngines.checking}>{settingsEngines.checking ? <LoaderCircle size={16} className="spin" /> : <RefreshCw size={16} />}测试引擎</button></div></div>
-      <div className="engine-settings-list">{engineEntries.map((engine) => {
+    <section className="settings-section" id="settings-engine"><div className="settings-heading"><div><Activity size={19} /><span><strong>ComfyUI 连接</strong><small>所有工作区都通过这个地址与 ComfyUI 通信。</small></span></div><span className={`health-pill ${status.connected ? 'online' : ''}`}>{status.connected ? '已连接' : '离线'}</span></div><div className="connection-row"><div className="field-group grow"><label htmlFor="comfy-url">服务器地址</label><input id="comfy-url" value={comfyAddress} placeholder="http://127.0.0.1:8188" onChange={(event) => setComfyConnection(event.target.value, comfyToken)} /></div><div className="field-group"><label htmlFor="comfy-token">访问令牌</label><input id="comfy-token" type="password" value={comfyToken} placeholder="网关未启用令牌则留空" onChange={(event) => setComfyConnection(comfyAddress, event.target.value.trim())} /></div><button className="secondary-button test-button" onClick={onCheck} disabled={checking}>{checking ? <LoaderCircle size={16} className="spin" /> : <RefreshCw size={16} />}测试连接</button></div>{status.connected && status.stats?.devices?.[0] && <div className="device-strip"><Gauge size={17} /><span><strong>{status.stats.devices[0].name ?? '计算设备'}</strong><small>{status.stats.devices[0].vram_total ? `${formatBytes(status.stats.devices[0].vram_total)} 显存 · 空闲 ${formatBytes(status.stats.devices[0].vram_free ?? 0)}` : '已检测到 ComfyUI 设备'}</small></span></div>}{outputDirectoryMismatch && <div className="settings-warning" role="alert"><AlertCircle size={15} /><span><strong>输出文件夹与正在运行的 ComfyUI 不一致</strong><small>ComfyUI 正在保存到 <code>{detectedOutputDirectory}</code>，而 DavAi 在 <code>{settings.outputDirectory}</code> 中查找，已完成的渲染可能会显示为丢失。</small></span><button type="button" className="secondary-button" onClick={() => setSettings({ ...settings, outputDirectory: detectedOutputDirectory!, clipMasterOutputDirectory: `${detectedOutputDirectory}\\video` })}>使用检测到的文件夹</button></div>}</section>
+    <section className="settings-section" id="settings-engines"><div className="settings-heading"><div><SlidersHorizontal size={19} /><span><strong>H3 引擎</strong><small>H3 视频与 H3 生图在这些 mmh3 实例之间选择；其余工作区始终使用 ComfyUI。</small></span></div><div className="engine-settings-heading-state"><span className={`health-pill ${enginesOverall === 'ready' ? 'online' : ''}`}>{ENGINES_OVERALL_LABELS[enginesOverall]}</span><button className="secondary-button test-button" onClick={() => void settingsEngines.checkAll()} disabled={settingsEngines.checking}>{settingsEngines.checking ? <LoaderCircle size={16} className="spin" /> : <RefreshCw size={16} />}测试 H3 引擎</button></div></div>
+      <div className="engine-settings-list">{h3EngineEntries.map((engine) => {
         const badge = engineRowBadge(settingsEngines.health[engine.id])
+        const builtIn = engine.id === 'mmh3'
         return <div className="engine-settings-row" key={engine.id}>
-        <div className="field-group"><label htmlFor={`engine-label-${engine.id}`}>名称</label><input id={`engine-label-${engine.id}`} value={engine.label} onChange={(event) => updateEngine(engine.id, { label: event.target.value })} /></div>
-        <div className="field-group grow"><label htmlFor={`engine-url-${engine.id}`}>{engine.kind === 'mmh3' ? '主实例地址' : '服务器地址'}</label><input id={`engine-url-${engine.id}`} value={engine.baseUrl} onChange={(event) => updateEngine(engine.id, { baseUrl: event.target.value })} /></div>
-        {engine.kind === 'mmh3' && <div className="field-group grow"><label htmlFor={`engine-fast-url-${engine.id}`}>极速实例地址</label><input id={`engine-fast-url-${engine.id}`} value={engine.fastBaseUrl ?? ''} placeholder={DEFAULT_MMH3_FAST_BASE_URL} onChange={(event) => updateEngine(engine.id, { fastBaseUrl: event.target.value })} /></div>}
-        <div className="field-group"><label htmlFor={`engine-token-${engine.id}`}>访问令牌</label><input id={`engine-token-${engine.id}`} type="password" value={engine.baseUrl.match(/[?&]engineToken=([^&]+)/)?.[1] ? decodeURIComponent(engine.baseUrl.match(/[?&]engineToken=([^&]+)/)![1]) : ''} placeholder="网关未启用令牌则留空" onChange={(event) => updateEngine(engine.id, { token: event.target.value.trim() || undefined })} /></div>
+        <div className="field-group"><label htmlFor={`engine-label-${engine.id}`}>名称{settings.activeEngineId === engine.id ? '（当前默认）' : ''}</label><input id={`engine-label-${engine.id}`} value={engine.label} onChange={(event) => updateEngine(engine.id, { label: event.target.value })} /></div>
+        <div className="field-group grow"><label htmlFor={`engine-url-${engine.id}`}>主实例地址</label><input id={`engine-url-${engine.id}`} value={engineAddressOf(engine.baseUrl)} placeholder={DEFAULT_MMH3_BASE_URL} onChange={(event) => updateEngine(engine.id, { baseUrl: event.target.value })} /></div>
+        <div className="field-group grow"><label htmlFor={`engine-fast-url-${engine.id}`}>极速实例地址</label><input id={`engine-fast-url-${engine.id}`} value={engine.fastBaseUrl ? engineAddressOf(engine.fastBaseUrl) : ''} placeholder={DEFAULT_MMH3_FAST_BASE_URL} onChange={(event) => updateEngine(engine.id, { fastBaseUrl: event.target.value })} /></div>
+        <div className="field-group"><label htmlFor={`engine-token-${engine.id}`}>访问令牌</label><input id={`engine-token-${engine.id}`} type="password" value={engineTokenOf(engine.baseUrl)} placeholder="网关未启用令牌则留空" onChange={(event) => updateEngine(engine.id, { token: event.target.value.trim() })} /></div>
         <span className={badge.className}>{badge.label}</span>
-        {engine.kind === 'mmh3' && <small className="field-help engine-settings-health" role="status" aria-live="polite">{badge.detail}<span aria-hidden="true">{engineHealthStamp(settingsEngines.health[engine.id])}</span></small>}
+        {!builtIn && <button className="secondary-button engine-settings-remove" onClick={() => removeCustomEngine(engine)}>删除</button>}
+        <small className="field-help engine-settings-health" role="status" aria-live="polite">{badge.detail}<span aria-hidden="true">{engineHealthStamp(settingsEngines.health[engine.id])}</span></small>
       </div>})}</div>
-      <div className="engine-settings-default"><label htmlFor="active-engine">默认引擎</label><select id="active-engine" value={settings.activeEngineId ?? 'comfy'} onChange={(event) => setSettings({ ...settings, activeEngineId: event.target.value })}>{engineEntries.map((engine) => <option key={engine.id} value={engine.id}>{engine.label}</option>)}</select><small className="field-help">H3 视频与 H3 生图各自记住上次选择的引擎；这里决定新工作区的起点。</small>{defaultWarning && <small className="field-help engine-settings-default-warning" role="status" aria-live="polite">{defaultWarning}</small>}</div>
+      <div className="engine-settings-default"><label htmlFor="active-engine">默认引擎</label><select id="active-engine" value={settings.activeEngineId ?? 'comfy'} onChange={(event) => setSettings({ ...settings, activeEngineId: event.target.value })}>{defaultEngineOptions.map((engine) => <option key={engine.id} value={engine.id}>{engine.label}</option>)}</select><small className="field-help">H3 视频与 H3 生图各自记住上次选择的引擎；这里决定新工作区的起点。</small>{defaultWarning && <small className="field-help engine-settings-default-warning" role="status" aria-live="polite">{defaultWarning}</small>}</div>
       <div className="engine-settings-add">
         <div className="field-group"><label htmlFor="new-engine-name">新引擎名称</label><input id="new-engine-name" value={newEngineName} placeholder="如 mmh3 (工作站)" onChange={(event) => setNewEngineName(event.target.value)} /></div>
         <div className="field-group grow"><label htmlFor="new-engine-url">主实例地址</label><input id="new-engine-url" value={newEngineUrl} placeholder={DEFAULT_MMH3_BASE_URL} onChange={(event) => setNewEngineUrl(event.target.value)} /></div>
         <div className="field-group grow"><label htmlFor="new-engine-fast-url">极速实例地址（可选）</label><input id="new-engine-fast-url" value={newEngineFastUrl} placeholder={DEFAULT_MMH3_FAST_BASE_URL} onChange={(event) => setNewEngineFastUrl(event.target.value)} /></div>
         <button className="secondary-button" onClick={addCustomEngine} disabled={!/^https?:\/\/.+/.test(newEngineUrl.trim())}>添加引擎</button>
-        <small className="field-help">内置的 ComfyUI 与 mmh3 (本机) 不可删除；自定义引擎在列表里单独删除。</small>
+        <small className="field-help">内置的 mmh3 (本机) 不可删除；自定义引擎在上面的列表里用「删除」移除。</small>
       </div>
-      {(engineEntries.some((engine) => engine.id !== 'comfy' && engine.id !== 'mmh3')) && <div className="engine-settings-custom">
-        {engineEntries.filter((engine) => engine.id !== 'comfy' && engine.id !== 'mmh3').map((engine) => (
-          <div className="engine-settings-row" key={`custom-${engine.id}`}>
-            <span><strong>{engine.label}</strong><small>{engine.baseUrl}{engine.fastBaseUrl ? ` · 极速 ${engine.fastBaseUrl}` : ''}{settings.activeEngineId === engine.id ? ' · 当前默认引擎' : ''}</small></span>
-            <button className="secondary-button" onClick={() => removeCustomEngine(engine)}>删除</button>
-          </div>
-        ))}
-      </div>}
-      <p className="settings-note">ComfyUI 的服务器地址以「ComfyUI 引擎」一栏为准，两处保存为同一次原子写入，不会出现不一致的中间状态。</p>
+      <p className="settings-note">ComfyUI 的地址与令牌在「ComfyUI 连接」一栏设置；这一栏只列 H3 可选的 mmh3 实例，两者不重叠。</p>
     </section>
     <section className="settings-section gpu-routing-section" id="settings-routing"><div className="settings-heading"><div><Gauge size={19} /><span><strong>GPU 路由</strong><small>把完整的模型组件放到独立设备上；VAE 永远不会被拆分。</small></span></div><span className={`health-pill ${gpuRoutingPlan.warnings.length ? '' : 'online'}`}>{gpuRoutingPlan.warnings.length ? '回退已生效' : '就绪'}</span></div>
       <div className="gpu-routing-presets"><SelectField label="路由预设" value={settings.gpuRouting.preset} onChange={(preset) => updateGpuRouting({ preset: preset as AppSettings['gpuRouting']['preset'] })} options={[["automatic", '自动'], ["single", '单 GPU'], ["split", '扩散模型 GPU 0 / VAE GPU 1'], ["custom", '自定义']]} /><SelectField label="驻留策略" value={gpuRoutingPlan.workflow.strategy} onChange={(strategy) => updateGpuRouting({ strategy: strategy as AppSettings['gpuRouting']['strategy'], ...(strategy !== 'resident' ? { preloadDiffusionDuringTextEncoding: false } : {}) })} options={[["resident", '保持常驻'], ["sequential", '顺序卸载'], ["cpu-fallback", 'CPU 回退']]} /></div>
@@ -386,7 +391,7 @@ export function SettingsView({ settings, setSettings, info, models, jobs, gpu, h
       {solTestStatus && <p className={`settings-note ${solTestStatus.startsWith('Sol 测试失败') ? 'error' : ''}`} role="status">{solTestStatus}</p>}
     </section>
     <section className="settings-section h3-stack-section" id="settings-h3">
-      <div className="settings-heading"><div><Gauge size={19} /><span><strong>H3 引擎栈</strong><small>把所选文件与已验证的官方 ComfyUI 栈进行对比。</small></span></div><span className={`health-pill ${h3Report.validated ? 'online' : ''}`}>{h3Report.validated ? '已验证' : h3Report.ready ? '自定义' : '未完整'}</span></div>
+      <div className="settings-heading"><div><Gauge size={19} /><span><strong>H3 模型栈</strong><small>把所选文件与已验证的官方 ComfyUI 栈进行对比。</small></span></div><span className={`health-pill ${h3Report.validated ? 'online' : ''}`}>{h3Report.validated ? '已验证' : h3Report.ready ? '自定义' : '未完整'}</span></div>
       <div className="h3-stack-list">{h3Report.rows.map((row) => <div key={row.label} className={row.validated ? 'validated' : row.optional && !row.selected ? 'optional' : 'custom'}><span>{row.validated ? <Check size={14} /> : row.optional && !row.selected ? <Minus size={14} /> : <AlertCircle size={14} />}</span><div><strong>{row.label}</strong><small title={row.selected || row.expected}>{row.selected || `${row.optional ? '可选' : '缺失'} · 期望 ${row.expected}`}</small></div><em>{row.validated ? '推荐' : row.selected ? '非标准' : row.optional ? '可选' : '缺失'}</em></div>)}</div>
       {!h3Report.validated && <p className="settings-warning"><AlertCircle size={15} />部分组件与已验证的 H3 栈不同。生成仍然可用，但输出质量可能有差异。</p>}
       <div className="diagnostic-action"><span><strong>固定画质对比</strong><small>按 1344 × 768、5 秒、种子 12345、无放大排队原生画质与 Turbo 8。</small></span><button className="secondary-button" disabled={!status.connected || diagnosticRunning || !h3Report.ready} onClick={onRunDiagnostics}>{diagnosticRunning ? <LoaderCircle className="spin" size={15} /> : <Activity size={15} />}{diagnosticRunning ? '正在排队测试…' : '运行 H3 画质测试'}</button></div>

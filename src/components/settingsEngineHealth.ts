@@ -1,4 +1,4 @@
-// The settings page's engine health: what the 渲染引擎 section needs from the
+// The settings page's engine health: what the H3 引擎 section needs from the
 // same health the workspaces already compute.
 //
 // Two things meet here that usually do not: the health of an engine and the
@@ -6,10 +6,11 @@
 // break a new workspace's first render (offline, models-missing) and never
 // names a healthy or busy engine — busy still renders, it only queues.
 
-import { ENGINE_HEALTH_LABELS, engineHealthAnnouncement, type EngineHealth } from '../lib/engine/engineHealth'
+import { ENGINE_HEALTH_LABELS, type EngineHealth } from '../lib/engine/engineHealth'
 
 /** What one engine row shows: the badge beside its address, and the one line
- *  under it. An engine nobody asked yet says so instead of pretending. */
+ *  under it. The badge is the label; the line is the sentence that says why —
+ *  it must not open by repeating the label. */
 export type EngineRowBadge = { className: string; label: string; detail: string }
 
 export function engineRowBadge(health: EngineHealth | undefined): EngineRowBadge {
@@ -17,7 +18,7 @@ export function engineRowBadge(health: EngineHealth | undefined): EngineRowBadge
   return {
     className: `engine-health engine-health-${health.state}`,
     label: ENGINE_HEALTH_LABELS[health.state],
-    detail: engineHealthAnnouncement(health),
+    detail: health.detail,
   }
 }
 

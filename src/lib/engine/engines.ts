@@ -127,3 +127,38 @@ export function findEngine(engines: EngineConfig[], engineId: string | undefined
 export function engineBaseUrl(engine: EngineConfig): string {
   return engine.baseUrl.replace(/\/+$/, '')
 }
+
+/** The token rides in the base URL query, so one field feeds every path: the
+ *  main process reads it back for the HTTP headers and the WebSocket handshake
+ *  re-uses it. It lives there rather than in its own settings key because the
+ *  address and the token then travel together wherever the URL goes. */
+export const ENGINE_TOKEN_PARAM = 'engineToken'
+
+/**
+ * The address without the token query — what an address field shows. Every
+ * other query parameter stays: it belongs to the address, the token does not.
+ */
+export function engineAddressOf(baseUrl: string): string {
+  const [head = '', query = ''] = baseUrl.trim().split('?')
+  const kept = query.split('&').filter((part) => part && !part.startsWith(`${ENGINE_TOKEN_PARAM}=`))
+  return kept.length ? `${head}?${kept.join('&')}` : head
+}
+
+/** The token carried in the base URL query, if any. */
+export function engineTokenOf(baseUrl: string): string {
+  const [, query = ''] = baseUrl.trim().split('?')
+  const part = query.split('&').find((item) => item.startsWith(`${ENGINE_TOKEN_PARAM}=`))
+  if (!part) return ''
+  const raw = part.slice(ENGINE_TOKEN_PARAM.length + 1)
+  try { return decodeURIComponent(raw) } catch { return raw }
+}
+
+/** The address with the token in its query — the form every request path
+ *  understands. An empty token drops the parameter instead of leaving it empty. */
+export function engineUrlWithToken(address: string, token: string): string {
+  const base = engineAddressOf(address)
+  const trimmed = token.trim()
+  if (!trimmed) return base
+  const separator = base.includes('?') ? '&' : '?'
+  return `${base}${separator}${ENGINE_TOKEN_PARAM}=${encodeURIComponent(trimmed)}`
+}

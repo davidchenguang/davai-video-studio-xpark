@@ -328,9 +328,9 @@ gate('S10 the settings engines section surfaces per-engine health', () => {
   // The section mounts the same selection hook the workspaces use, with its
   // own storage key so it never writes over a workspace's remembered choice.
   assert.ok(settings.includes("useEngineSelection('davai_settings_engines'"), 'the settings page mounts its own engine-selection health')
-  // One button asks every engine at once, ComfyUI check included.
-  assert.ok(settings.includes('测试引擎'), 'the section header carries the test-all button')
-  assert.ok(settings.includes('onCheck'), 'the test-all button also refreshes the ComfyUI connection')
+  // One button asks every H3 engine at once.
+  assert.ok(settings.includes('测试 H3 引擎'), 'the section header carries the test-all button')
+  assert.ok(settings.includes('测试连接'), 'the ComfyUI section keeps its own connection test')
   // Each mmh3 row shows its own badge and one-line detail under the fields.
   assert.ok(settings.includes('engineRowBadge('), 'rows render their badge through the shared helper')
   assert.ok(settings.includes('role="status"'), 'the detail line is a live region')
@@ -348,9 +348,10 @@ gate('S10 the settings engines section surfaces per-engine health', () => {
   const unchecked = engineRowBadge(undefined)
   assert.equal(unchecked.className, 'engine-health engine-health-unknown', 'an unchecked engine is grey, not green')
   assert.equal(unchecked.label, '尚未检查', 'an unchecked engine says it was not checked')
-  const offline = engineRowBadge({ engineId: 'mmh3', kind: 'mmh3', state: 'offline', detail: 'mmh3 离线：连接被拒绝。', missing: [], checkedAt: 0 })
+  const offline = engineRowBadge({ engineId: 'mmh3', kind: 'mmh3', state: 'offline', detail: '连接被拒绝。请检查 mmh3.service 与 mmh3-fast.service 是否在运行。', missing: [], checkedAt: 0 })
   assert.equal(offline.className, 'engine-health engine-health-offline', 'the badge class names the state')
-  assert.ok(offline.detail.includes('离线'), 'the detail line says what is wrong')
+  assert.ok(offline.detail.includes('连接被拒绝'), 'the detail line says what is wrong')
+  assert.ok(!offline.detail.includes('离线'), 'the detail line does not repeat the badge word')
   const ready = engineRowBadge({ engineId: 'mmh3', kind: 'mmh3', state: 'ready', detail: 'mmh3 服务可达。', missing: [], checkedAt: 0 })
   assert.equal(ready.className, 'engine-health engine-health-ready', 'a ready engine reads as ready')
 
@@ -365,6 +366,92 @@ gate('S10 the settings engines section surfaces per-engine health', () => {
   assert.equal(enginesOverallState(['offline', 'models-missing']), 'offline', 'offline outranks the rest')
   assert.equal(ENGINES_OVERALL_LABELS.ready, '就绪', 'the ready section reads as ready')
   assert.ok(ENGINES_OVERALL_LABELS.offline.includes('离线'), 'the offline section names the offline engine')
+})
+
+// S11: the two settings sections each own one thing. ComfyUI is a single
+// global connection configured in one place; the H3 section lists only the
+// mmh3 instances. Nothing is editable twice, nothing is tested twice, and
+// the summary line says the state once instead of twice.
+gate('S11 the settings engine sections have one job each', () => {
+  const settings = read('src/components/SettingsView.tsx')
+  const comfySection = settings.slice(settings.indexOf('id="settings-engine"'), settings.indexOf('id="settings-engines"'))
+  const h3Section = settings.slice(settings.indexOf('id="settings-engines"'), settings.indexOf('id="settings-routing"'))
+
+  // The ComfyUI connection owns its own address AND its own token: the token
+  // field used to live only in the H3 list, so one engine's settings were
+  // split across two sections.
+  assert.ok(comfySection.includes('id="comfy-url"'), 'the ComfyUI section keeps the address')
+  assert.ok(comfySection.includes('id="comfy-token"'), 'the ComfyUI section owns the token too')
+  assert.ok(!h3Section.includes('id="comfy-token"'), 'the H3 section does not re-edit the ComfyUI token')
+  assert.ok(!h3Section.includes('id="comfy-url"'), 'the H3 section does not re-edit the ComfyUI address')
+
+  // The H3 section lists mmh3 instances only — ComfyUI is not a peer choice
+  // inside it, so the two sections stop saying contradictory things.
+  assert.ok(h3Section.includes('id="settings-engines"'), 'the H3 section is the second one')
+  assert.ok(h3Section.includes('h3EngineEntries.map('), 'the H3 rows are the mmh3 rows')
+  assert.ok(!h3Section.includes('engine.id === \'comfy\''), 'the H3 section never treats ComfyUI as one of its rows')
+  // The mmh3 rows show the address and the token as two fields, the way the
+  // ComfyUI section does, instead of one field carrying both.
+  assert.ok(h3Section.includes('value={engineAddressOf(engine.baseUrl)}'), 'the mmh3 address field shows the address alone')
+  assert.ok(h3Section.includes('value={engineTokenOf(engine.baseUrl)}'), 'the mmh3 token field shows the token alone')
+
+  // One button per job: the ComfyUI section tests ComfyUI, the H3 section
+  // tests the mmh3 instances. The H3 button no longer re-runs the ComfyUI
+  // check the section above already owns.
+  assert.ok(comfySection.includes('测试连接'), 'the ComfyUI section keeps its own test button')
+  assert.ok(h3Section.includes('测试 H3 引擎'), 'the H3 section tests the H3 engines')
+  const h3Button = h3Section.slice(h3Section.indexOf('测试 H3 引擎'), h3Section.indexOf('测试 H3 引擎') + 300)
+  assert.ok(!h3Button.includes('onCheck()'), 'the H3 test button no longer re-runs the ComfyUI check')
+
+  // The state is said once. The detail line is the sentence; the badge above
+  // it is the label — the line must not open by repeating the label.
+  const { mmh3EngineHealth } = loadModule('src/lib/engine/engineHealth.ts')
+  const { engineRowBadge } = loadModule('src/components/settingsEngineHealth.ts')
+  const engine = { id: 'mmh3', kind: 'mmh3', label: 'mmh3 (本机)', baseUrl: 'http://127.0.0.1:8888' }
+  const health = mmh3EngineHealth(engine, { reachable: false, generating: null, cancelling: null, queued: 0, models: null, weights: null, memory: null, error: '连接被拒绝' })
+  const offline = engineRowBadge(health)
+  assert.ok(!offline.detail.includes('离线 ·'), 'the detail line does not repeat the badge label')
+  assert.ok(!offline.detail.includes('离线'), 'the detail line does not repeat the badge word')
+  assert.ok(offline.detail.startsWith('连接被拒绝'), 'the detail line opens with the reason')
+})
+
+// S11b: the engine's own reason must not be doubled into "服务。。" — the
+// reason a failed probe reports usually ends in a full stop already. And the
+// sentence must not open by saying the state the badge already says.
+gate('S11b an engine reason is not doubled into two full stops', () => {
+  const { mmh3EngineHealth } = loadModule('src/lib/engine/engineHealth.ts')
+  const engine = { id: 'mmh3', kind: 'mmh3', label: 'mmh3 (本机)', baseUrl: 'http://127.0.0.1:8888' }
+  const withStop = mmh3EngineHealth(engine, { reachable: false, generating: null, cancelling: null, queued: 0, models: null, weights: null, memory: null, error: '浏览器预览无法访问本机 mmh3 服务。' })
+  assert.ok(!withStop.detail.includes('。。'), `the detail has one full stop: ${withStop.detail}`)
+  assert.ok(withStop.detail.includes('浏览器预览无法访问本机 mmh3 服务。'), 'the original reason survives')
+  assert.ok(!withStop.detail.includes('离线'), 'the detail does not repeat the badge word')
+  const withoutStop = mmh3EngineHealth(engine, { reachable: false, generating: null, cancelling: null, queued: 0, models: null, weights: null, memory: null, error: '连接被拒绝' })
+  assert.ok(!withoutStop.detail.includes('。。'), `the detail has one full stop: ${withoutStop.detail}`)
+  assert.ok(withoutStop.detail.includes('连接被拒绝。'), 'a reason without a stop still gets one')
+  const silent = mmh3EngineHealth(engine, { reachable: false, generating: null, cancelling: null, queued: 0, models: null, weights: null, memory: null })
+  assert.ok(silent.detail.includes('mmh3.service'), 'a failure without a reason still says what to check')
+})
+
+// S12: the address and the token are two fields, so the helpers that split
+// them have to be exact: the token leaves the address, the address keeps
+// every other query parameter, and clearing the token leaves no empty
+// parameter behind.
+gate('S12 the address and the token are two fields', () => {
+  const { engineAddressOf, engineTokenOf, engineUrlWithToken } = loadModule('src/lib/engine/engines.ts')
+  assert.equal(engineAddressOf('http://127.0.0.1:8188'), 'http://127.0.0.1:8188', 'a plain address is its own address')
+  assert.equal(engineAddressOf('http://127.0.0.1:8188?engineToken=abc'), 'http://127.0.0.1:8188', 'the token is not part of the address')
+  assert.equal(engineAddressOf('http://x:8188?foo=1&engineToken=abc'), 'http://x:8188?foo=1', 'the other query parameters stay')
+  assert.equal(engineTokenOf('http://127.0.0.1:8188?engineToken=abc'), 'abc', 'the token comes back out')
+  assert.equal(engineTokenOf('http://127.0.0.1:8188'), '', 'an address without a token has none')
+  assert.equal(engineTokenOf('http://127.0.0.1:8188?engineToken=a%20b'), 'a b', 'an encoded token comes back decoded')
+  assert.equal(engineUrlWithToken('http://127.0.0.1:8188', 'abc'), 'http://127.0.0.1:8188?engineToken=abc', 'the token rides in the query')
+  assert.equal(engineUrlWithToken('http://x:8188?foo=1', 'abc'), 'http://x:8188?foo=1&engineToken=abc', 'an address with a query keeps it')
+  assert.equal(engineUrlWithToken('http://127.0.0.1:8188?engineToken=abc', ''), 'http://127.0.0.1:8188', 'clearing the token leaves no empty parameter')
+  assert.equal(engineUrlWithToken('http://127.0.0.1:8188', ''), 'http://127.0.0.1:8188', 'no token means no query')
+  // The round trip is what the two fields rely on: what the address field
+  // shows is what the URL keeps once the token is put back.
+  assert.equal(engineAddressOf(engineUrlWithToken('http://127.0.0.1:8188', 'abc')), 'http://127.0.0.1:8188', 'the address survives the round trip')
+  assert.equal(engineTokenOf(engineUrlWithToken('http://127.0.0.1:8188', 'abc')), 'abc', 'the token survives the round trip')
 })
 
 console.log('engine status tests passed')
