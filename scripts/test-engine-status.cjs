@@ -225,6 +225,16 @@ gate('S7 per-model readiness rides on the engine health', () => {
       files: { dit: 'diffusion_models/z_image_turbo_int8_convrot.safetensors', text_encoder: 'text_encoders/qwen_3_4b.safetensors', vae: 'vae/ae.safetensors' },
       filesPresent: { dit: false, text_encoder: true, vae: true },
     },
+    // The registry is multi-kind: the engine also lists its music models
+    // (ace-step-turbo, minimax-music3) beside the picture ones, with no
+    // width/height of their own. The health's imageModels are the picture
+    // models only — a t2music entry must never reach the picture picker.
+    {
+      name: 'ace-step-turbo', kind: 't2music', steps: 8, width: 0, height: 0, edit: false,
+      resolutions: { min_area: 0, max_area: 0, multiple: 0 },
+      files: { dit: 'diffusion_models/acestep_v1.5_xl_turbo_bf16.safetensors', text_encoder: 'text_encoders/qwen_0.6b_ace15.safetensors', vae: 'vae/ace_1.5_vae.safetensors' },
+      filesPresent: { dit: true, text_encoder: true, vae: true },
+    },
   ]
   const health = mmh3EngineHealth(engine, status(), Date.now(), null, models)
   // The loader realm hands back objects with a different prototype, so the
