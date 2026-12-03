@@ -375,7 +375,8 @@ gate('S10 the settings engines section surfaces per-engine health', () => {
 gate('S11 the settings engine sections have one job each', () => {
   const settings = read('src/components/SettingsView.tsx')
   const comfySection = settings.slice(settings.indexOf('id="settings-engine"'), settings.indexOf('id="settings-engines"'))
-  const h3Section = settings.slice(settings.indexOf('id="settings-engines"'), settings.indexOf('id="settings-routing"'))
+  const h3Section = settings.slice(settings.indexOf('id="settings-engines"'), settings.indexOf('id="settings-default-engine"'))
+  const defaultSection = settings.slice(settings.indexOf('id="settings-default-engine"'), settings.indexOf('id="settings-routing"'))
 
   // The ComfyUI connection owns its own address AND its own token: the token
   // field used to live only in the H3 list, so one engine's settings were
@@ -394,6 +395,13 @@ gate('S11 the settings engine sections have one job each', () => {
   // ComfyUI section does, instead of one field carrying both.
   assert.ok(h3Section.includes('value={engineAddressOf(engine.baseUrl)}'), 'the mmh3 address field shows the address alone')
   assert.ok(h3Section.includes('value={engineTokenOf(engine.baseUrl)}'), 'the mmh3 token field shows the token alone')
+
+  // The default engine is its own card: it is the one choice that spans both
+  // engine families, so it must not sit inside the DavAi-only card.
+  assert.ok(defaultSection.includes('id="settings-default-engine"'), 'the default engine has its own section')
+  assert.ok(defaultSection.includes('id="active-engine"'), 'the default section owns the select')
+  assert.ok(defaultSection.includes('defaultEngineOptions.map('), 'the default select lists both families')
+  assert.ok(!h3Section.includes('id="active-engine"'), 'the DavAi card no longer hosts the default select')
 
   // One button per job: the ComfyUI section tests ComfyUI, the H3 section
   // tests the mmh3 instances. The H3 button no longer re-runs the ComfyUI

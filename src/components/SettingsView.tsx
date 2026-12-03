@@ -7,7 +7,7 @@ import { formatBenchmarkDuration, h3ImageStackReport, h3StackReport, type H3Benc
 import { MINIMAX_VIDEO_RESOLUTIONS } from "../lib/videoResolutions"
 import { THEME_LABELS } from "../lib/theme"
 import type { AppSettings, ComfyStatus, GenerationJob, GpuTelemetry, ModelFile, ModelKind, OllamaModel, LocalLlmStatus, LegacyMigrationStatus, RenderSettingsPreset } from "../types"
-import { Activity, AlertCircle, Aperture, Check, ChevronDown, Clock3, Download, ExternalLink, Folder, FolderOpen, Gauge, HardDrive, Image as ImageIcon, LoaderCircle, Minus, Pencil, Plus, RefreshCw, RotateCcw, Save, SlidersHorizontal, Sparkles, Trash2, X } from 'lucide-react'
+import { Activity, AlertCircle, Aperture, Check, ChevronDown, Clock3, Download, ExternalLink, Flag, Folder, FolderOpen, Gauge, HardDrive, Image as ImageIcon, LoaderCircle, Minus, Pencil, Plus, RefreshCw, RotateCcw, Save, SlidersHorizontal, Sparkles, Trash2, X } from 'lucide-react'
 import { choices, type ObjectInfo } from '../lib/comfyInfo'
 import { findH3ParallelAttentionNode, findH3PreviewOverrideNode, findSolAttentionNode, findSolCompatibleCacheNode } from '../lib/h3NodeDetection'
 import { attentionBackendLabel, resolveAttentionBackend } from '../lib/attentionBackend'
@@ -106,6 +106,7 @@ export function SettingsView({ settings, setSettings, info, models, jobs, gpu, h
     ['display', '显示与操作'],
     ['engine', 'ComfyUI 连接'],
     ['engines', 'DavAi 引擎'],
+    ['default-engine', '默认引擎'],
     ['performance', '性能'],
     ['benchmark', '注意力基准'],
     ['routing', 'GPU 路由'],
@@ -348,7 +349,6 @@ export function SettingsView({ settings, setSettings, info, models, jobs, gpu, h
         {!builtIn && <button className="secondary-button engine-settings-remove" onClick={() => removeCustomEngine(engine)}>删除</button>}
         <small className="field-help engine-settings-health" role="status" aria-live="polite">{badge.detail}<span aria-hidden="true">{engineHealthStamp(settingsEngines.health[engine.id])}</span></small>
       </div>})}</div>
-      <div className="engine-settings-default"><label htmlFor="active-engine">默认引擎</label><select id="active-engine" value={settings.activeEngineId ?? 'comfy'} onChange={(event) => setSettings({ ...settings, activeEngineId: event.target.value })}>{defaultEngineOptions.map((engine) => <option key={engine.id} value={engine.id}>{engine.label}</option>)}</select><small className="field-help">H3 视频与 H3 生图各自记住上次选择的引擎；这里决定新工作区的起点。</small>{defaultWarning && <small className="field-help engine-settings-default-warning" role="status" aria-live="polite">{defaultWarning}</small>}</div>
       <div className="engine-settings-add">
         <div className="field-group"><label htmlFor="new-engine-name">新引擎名称</label><input id="new-engine-name" value={newEngineName} placeholder="如 DavAi (工作站)" onChange={(event) => setNewEngineName(event.target.value)} /></div>
         <div className="field-group grow"><label htmlFor="new-engine-url">主实例地址</label><input id="new-engine-url" value={newEngineUrl} placeholder={DEFAULT_MMH3_BASE_URL} onChange={(event) => setNewEngineUrl(event.target.value)} /></div>
@@ -357,6 +357,9 @@ export function SettingsView({ settings, setSettings, info, models, jobs, gpu, h
         <small className="field-help">内置的 DavAi (本机) 不可删除；自定义引擎在上面的列表里用「删除」移除。</small>
       </div>
       <p className="settings-note">ComfyUI 的地址与令牌在「ComfyUI 连接」一栏设置；这一栏只列 DavAi 引擎实例，两者不重叠。</p>
+    </section>
+    <section className="settings-section" id="settings-default-engine"><div className="settings-heading"><div><Flag size={19} /><span><strong>默认引擎</strong><small>决定新工作区从哪个引擎起步。</small></span></div></div>
+      <div className="engine-settings-default"><label htmlFor="active-engine">新工作区起点</label><select id="active-engine" value={settings.activeEngineId ?? 'comfy'} onChange={(event) => setSettings({ ...settings, activeEngineId: event.target.value })}>{defaultEngineOptions.map((engine) => <option key={engine.id} value={engine.id}>{engine.label}</option>)}</select><small className="field-help">可选 ComfyUI 或任一 DavAi 实例。H3 视频与 H3 生图各自记住上次用的引擎，之后在工作区里改选择不会受这里影响。</small>{defaultWarning && <small className="field-help engine-settings-default-warning" role="status" aria-live="polite">{defaultWarning}</small>}</div>
     </section>
     <section className="settings-section gpu-routing-section" id="settings-routing"><div className="settings-heading"><div><Gauge size={19} /><span><strong>GPU 路由</strong><small>把完整的模型组件放到独立设备上；VAE 永远不会被拆分。</small></span></div><span className={`health-pill ${gpuRoutingPlan.warnings.length ? '' : 'online'}`}>{gpuRoutingPlan.warnings.length ? '回退已生效' : '就绪'}</span></div>
       <div className="gpu-routing-presets"><SelectField label="路由预设" value={settings.gpuRouting.preset} onChange={(preset) => updateGpuRouting({ preset: preset as AppSettings['gpuRouting']['preset'] })} options={[["automatic", '自动'], ["single", '单 GPU'], ["split", '扩散模型 GPU 0 / VAE GPU 1'], ["custom", '自定义']]} /><SelectField label="驻留策略" value={gpuRoutingPlan.workflow.strategy} onChange={(strategy) => updateGpuRouting({ strategy: strategy as AppSettings['gpuRouting']['strategy'], ...(strategy !== 'resident' ? { preloadDiffusionDuringTextEncoding: false } : {}) })} options={[["resident", '保持常驻'], ["sequential", '顺序卸载'], ["cpu-fallback", 'CPU 回退']]} /></div>

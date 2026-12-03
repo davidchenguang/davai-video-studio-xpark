@@ -1198,7 +1198,8 @@
 .engine-settings-row > .engine-health { align-self: center; margin-bottom: 1px; }
 .engine-settings-heading-state { display: flex; align-items: center; gap: 12px; }
 .engine-settings-default-warning { color: var(--warning); }
-.engine-settings-default { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+/* Alone in its own card now, so the card-wide margin is not needed. */
+.engine-settings-default { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .engine-settings-default label { color: var(--muted); font-size: 12px; font-weight: 600; }
 .engine-settings-default select { min-width: 180px; }
 .engine-settings-default .field-help { flex-basis: 100%; margin: 0; }
