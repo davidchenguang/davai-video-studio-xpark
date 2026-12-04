@@ -161,9 +161,9 @@ export type Mmh3TaskUpdate = {
 
 function delay(ms: number, signal?: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
-    if (signal?.aborted) { reject(new Error('mmh3 任务已中断。')); return }
+    if (signal?.aborted) { reject(new Error('DavAi 任务已中断。')); return }
     const timer = setTimeout(() => { signal?.removeEventListener('abort', onAbort); resolve() }, ms)
-    const onAbort = () => { clearTimeout(timer); reject(new Error('mmh3 任务已中断。')) }
+    const onAbort = () => { clearTimeout(timer); reject(new Error('DavAi 任务已中断。')) }
     signal?.addEventListener('abort', onAbort, { once: true })
   })
 }
@@ -178,7 +178,7 @@ function delay(ms: number, signal?: AbortSignal): Promise<void> {
  */
 export async function waitForMmh3Task(baseUrl: string, id: string, onUpdate: (update: Mmh3TaskUpdate) => void, signal?: AbortSignal): Promise<Mmh3Job> {
   for (;;) {
-    if (signal?.aborted) throw new Error('mmh3 任务已中断。')
+    if (signal?.aborted) throw new Error('DavAi 任务已中断。')
     const job = await window.minimax.mmh3Job(baseUrl, id)
     const ahead = job.state === 'queued' ? await mmh3QueueAhead(baseUrl, id) : 0
     onUpdate({ state: job.state, step: job.step, steps: job.steps, stepSeconds: job.stepSeconds, ahead, error: job.error })

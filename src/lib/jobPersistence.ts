@@ -43,7 +43,7 @@ export function readSavedJobs(raw: string | null): GenerationJob[] {
       comfyActivity: Array.isArray(job.comfyActivity) ? job.comfyActivity.filter((entry) => entry && typeof entry.message === 'string' && Number.isFinite(entry.at) && Number.isFinite(new Date(entry.at).getTime())) : undefined,
       ...(interrupted ? {
         error: engineId === 'mmh3'
-          ? '应用重启中断了这次 mmh3 渲染。mmh3 的任务 ID 在服务重启后失效，请重新提交；你的素材与提示词都已保留。'
+          ? '应用重启中断了这次 DavAi 渲染。DavAi 的任务 ID 在服务重启后失效，请重新提交；你的素材与提示词都已保留。'
           : '应用在收到提示词 ID 之前丢失了这次渲染。请先检查 ComfyUI 队列或历史记录再重试，以避免重复渲染；你的素材和脚本都已保留。',
         progressLabel: '提交已中断',
       } : {}),

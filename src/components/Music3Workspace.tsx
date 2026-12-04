@@ -150,7 +150,7 @@ export function Music3Workspace({ settings, models, connected, pipelineReady, mi
   const applyPreset = (preset: MusicPreset) => setDraft((current) => ({ ...current, genre: preset.genre, bpm: preset.bpm, key: preset.key, progression: preset.progression, metadata: preset.metadata, vocals: preset.vocals, arrangement: preset.arrangement }))
 
   return <div className="create-page ace-workspace music3-page">
-    <div className="page-heading"><div><p className="eyebrow">创作 · MINIMAX MUSIC 3</p><h1>长篇音乐</h1><p>用原生 ComfyUI 创作最长五分钟的精细音轨。</p></div><div className="heading-state"><span className={ready ? 'ok' : 'warn'}>{ready ? <Check size={15} /> : <AlertCircle size={15} />}{ready ? 'Music 3 管线就绪' : '需要准备 Music 3 环境'}</span></div></div>
+    <div className="page-heading"><div><h1>Music 3</h1><p>用原生 ComfyUI 创作最长五分钟的精细音轨。</p></div><div className="heading-state"><span className={ready ? 'ok' : 'warn'}>{ready ? <Check size={15} /> : <AlertCircle size={15} />}{ready ? 'Music 3 管线就绪' : '需要准备 Music 3 环境'}</span></div></div>
     <div className="workspace-grid ace-workspace-grid music3-layout">
       <section className="composer-panel music3-editor" onSelectCapture={event => {
         if (!(event.target instanceof HTMLTextAreaElement)) return

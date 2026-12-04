@@ -4,3 +4,9 @@
 @import './styles/visual-system.css';
 @import './styles/workstation.css';
 @import './styles/feature-workspaces.css';
+
+/* UA 归一化（登记册 §3：字重只用 400/500/600、字号下限 12px）。
+   <strong> 的 UA 默认值是 bolder —— 嵌在 600 父级里会算成 900；
+   <small> 的 UA 默认值是 smaller —— 14px 父级里会算成 10px，低于下限。 */
+strong, b { font-weight: 600; }
+small { font-size: 12px; }

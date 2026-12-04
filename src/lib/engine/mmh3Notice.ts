@@ -51,7 +51,7 @@ export function mmh3CanvasTierWarning(tier: Mmh3RecipeId, width: number, height:
   if (tier !== 'turbo8' && tier !== 'turbo8-544p') return null
   const canvas = tier === 'turbo8' ? { width: 1344, height: 768 } : { width: 960, height: 544 }
   if (width === canvas.width && height === canvas.height) return null
-  return `${MMH3_RECIPE_LABELS[tier]} 只在 ${canvas.width}×${canvas.height} 画布上提供；当前画布 ${width}×${height} 会回退到标准配方（没有 turbo8 的 8 步 LoRA，${stepsPhrase(steps)}）。改画幅可用 turbo8，或在「mmh3 配方」里另选一档。`
+  return `${MMH3_RECIPE_LABELS[tier]} 只在 ${canvas.width}×${canvas.height} 画布上提供；当前画布 ${width}×${height} 会回退到标准配方（没有 turbo8 的 8 步 LoRA，${stepsPhrase(steps)}）。改画幅可用 turbo8，或在「DavAi 配方」里另选一档。`
 }
 
 /** How the step count reads in the wording: the number the picker shows. */

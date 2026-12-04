@@ -1,7 +1,8 @@
 import { useRef, useState, type KeyboardEvent } from 'react'
-import { ArrowRight, Check, FolderOpen, HelpCircle, Search, RotateCcw } from 'lucide-react'
+import { Check, FolderOpen, HelpCircle, Search, RotateCcw } from 'lucide-react'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from './ui'
-import { findWorkspaces, workspaceLabel, type MusicEngine } from '../lib/workspaceNavigation'
+import { findWorkspaces, workspaceLabel, workspaceGroupLabel, type MusicEngine } from '../lib/workspaceNavigation'
+import { workspaceIcon } from './workspaceIcons'
 import type { View } from '../types'
 import './workspace-navigator.css'
 
@@ -34,9 +35,10 @@ export function WorkspaceNavigator({ open, onOpenChange, view, engine, onNavigat
       <header><DialogTitle>工作区</DialogTitle><DialogDescription>为下一步选择一个工具。当前位于「{workspaceLabel(view, engine)}」。</DialogDescription></header>
       <label className="workspace-navigator-search"><Search size={18} /><input ref={input} type="search" value={query} onChange={event => setQuery(event.target.value)} onKeyDown={event => { moveFocus(event); if (event.key === 'Enter' && results[0]) { event.preventDefault(); run(() => onNavigate(results[0].view, results[0].engine)) } }} placeholder="查找工具或描述任务…" aria-label="搜索工作区" /></label>
       <div className="workspace-navigator-results" ref={content} onKeyDown={moveFocus}>
-        {groups.map(group => <section key={group} aria-label={group}><h2>{group}</h2><div>{results.filter(item => item.group === group).map(item => {
+        {groups.map(group => <section key={group} aria-label={workspaceGroupLabel(group)}><h2>{workspaceGroupLabel(group)}</h2><div>{results.filter(item => item.group === group).map(item => {
           const active = item.view === view && (!item.engine || item.engine === engine)
-          return <button type="button" key={`${item.view}-${item.engine ?? ''}`} data-workspace-result aria-current={active ? 'page' : undefined} onClick={() => run(() => onNavigate(item.view, item.engine))}><span><strong>{item.label}</strong><small>{item.description}</small></span>{active ? <Check size={17} aria-label="当前工作区" /> : <ArrowRight size={17} aria-hidden="true" />}</button>
+          const Icon = workspaceIcon(item.icon)
+          return <button type="button" key={item.id} data-workspace-result aria-current={active ? 'page' : undefined} onClick={() => run(() => onNavigate(item.view, item.engine))}><span className="navigator-result"><span className="navigator-result-icon"><Icon size={17} /></span><span className="navigator-result-text"><span className="navigator-result-title"><strong>{item.label}</strong>{item.engineLabel ? <span className="navigator-result-engine">{item.engineLabel}</span> : null}</span><small>{item.description}</small></span>{active ? <Check size={17} aria-label="当前工作区" /> : null}</span></button>
         })}</div></section>)}
         {!results.length && <p role="status">没有匹配的工作区。试试「视频」「音乐」「修剪」或「设置」。 <button type="button" onClick={() => { setQuery(''); input.current?.focus() }}>清除搜索</button></p>}
       </div>

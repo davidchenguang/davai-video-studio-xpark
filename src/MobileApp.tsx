@@ -150,11 +150,9 @@ export default function MobileApp() {
   // The phone page follows the studio theme (D14): fetch once at load; a refresh picks up changes.
   useEffect(() => {
     // The phone page follows the studio theme (D14): fetch once at load; a refresh picks up changes.
-    const themeColors: Record<string, string> = { green: '#0c100e', blue: '#0e1419', comfy: '#211927', light: '#e6e7e3' }
+    // applyTheme owns both data-theme and the theme-color meta (single owner in lib/theme.ts).
     lanFetch<{ theme: string }>('/api/lan/appearance').then(({ theme }) => {
-      const normalized = normalizeTheme(theme)
-      applyTheme(document.documentElement, normalized)
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColors[normalized])
+      applyTheme(document.documentElement, normalizeTheme(theme))
     }).catch(() => undefined)
   }, [])
   useEffect(() => {

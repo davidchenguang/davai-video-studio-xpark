@@ -4,7 +4,6 @@ import { WorkspaceProjectManager } from './components/WorkspaceProjectManager'
 import { WorkspaceTips } from './components/WorkspaceTips'
 import { VideoPlayer } from './components/VideoPlayer'
 import { LibraryView } from './components/LibraryView'
-import { NumberField, SelectField } from './components/FormFields'
 import { SettingsView } from './components/SettingsView'
 import { ComfyActivityConsole, JobExecutionChips, JobsView, StatusBadge } from './components/JobsView'
 import { WorkspaceNavigator } from './components/WorkspaceNavigator'
@@ -21,14 +20,13 @@ import { thumbnailCachePath } from './lib/libraryReferences'
 import { H3_BENCHMARK_CONFIG_STORAGE_KEY, H3_BENCHMARK_STORAGE_KEY, benchmarkResultPatch, formatBenchmarkDuration, h3BenchmarkBackends, h3ImageStackReport, h3StackReport, loadH3BenchmarkConfig, loadH3BenchmarkResults, type H3BenchmarkConfig, type H3BenchmarkResult } from './lib/h3Diagnostics'
 import { findH3ParallelAttentionNode, findH3PreviewOverrideNode, findSolAttentionNode, findSolCompatibleCacheNode } from './lib/h3NodeDetection'
 import { engineModelFiles, mergeModelFiles } from './lib/modelInventory'
-import { workspaceTips } from './lib/workspaceTips'
+import { workspaceTipsFor } from './lib/workspaceTips'
 import { useLocalPersistence } from './lib/useLocalPersistence'
-import { workspaceLabel, workspaceProjectScope, workspaceProjectLabel, workspaceStorageKey, type WorkspaceProjectScope } from './lib/workspaceNavigation'
-import { PreviewPanel } from './components/Workspace'
+import { workspaceLabel, workspaceNameIn, workspaceProjectScope, workspaceProjectLabel, workspaceStorageKey, type WorkspaceProjectScope } from './lib/workspaceNavigation'
 import { importSceneDraft } from './lib/sceneLegacyAdapter'
 import { analyzeSceneReference } from './lib/referenceAnalysis'
 import { SceneComposer, type SceneInspectorSelection } from './components/SceneComposer'
-import { SceneContextPanels, SceneSelectionInspector } from './components/SceneContextPanels'
+import { SceneSelectionInspector } from './components/SceneContextPanels'
 import { CreatePromptPanel } from './components/CreatePromptPanel'
 import { VideoCompare } from './components/VideoCompare'
 import { VideoExportButtons } from './components/VideoExportButtons'
@@ -36,11 +34,11 @@ import { ContinueWorkspace, type ContinueBeat, type ContinueMethod, type Continu
 import { continuationReferenceReplaced, continuationSourceState, continuationBeatSignature, continuationOutputName, continuationPreviousAction, continuationTiming, nextContinuationOpenRequest, type ContinuationOpenRequest } from './lib/continuation'
 import { buildCharacterDialogueRequest } from './lib/dialogPolicy'
 import { compileScene } from './lib/h3SceneCompiler'
-import { bindSceneReferences, createSceneState, defaultPreservedAttributes, resizeScene, setFrameZeroGuide, value, type ScenePromptState, type SceneReference } from './lib/scenePromptState'
+import { bindSceneReferences, createSceneState, defaultPreservedAttributes, resizeScene, value, type ScenePromptState, type SceneReference } from './lib/scenePromptState'
 import { MOVIE_HANDOFF_KEY, parseMovieHandoff, type MovieFrameTarget } from './lib/movieHandoff'
 import { MovieEditor } from './components/MovieEditor'
 import { MovieMediaThumbnail } from './components/MovieMediaThumbnail'
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { createPortal, flushSync } from 'react-dom'
 import QRCode from 'qrcode'
 import { createId } from './lib/createId'
@@ -58,6 +56,7 @@ import {
   ChevronDown,
   CircleStop,
   Columns3,
+  Copy,
   Clock3,
   Dices,
   ExternalLink,
@@ -67,31 +66,26 @@ import {
   HelpCircle,
   Image as ImageIcon,
   ImagePlus,
-  LockKeyhole,
   LoaderCircle,
   MapPin,
   Menu,
   MessageSquareText,
+  Minus,
   PanelLeftClose,
   PanelTopOpen,
   Play,
   Plus,
   QrCode,
   RotateCcw,
-  Save,
   Search,
   Scissors,
-  Settings,
   Shirt,
-  SkipForward,
   SlidersHorizontal,
   Sparkles,
-  Upload,
+  Square,
   Trash2,
   Users,
-  Volume2,
   WandSparkles,
-  Watch,
   X,
 } from 'lucide-react'
 import { buildMiniMaxReferenceStillWorkflow, buildMiniMaxWorkflow, continuationSourceCandidates, extractOutputFile, extractOutputUrl, frameCount, h3SamplingSteps, outputFileFromUrl } from './lib/workflow'
@@ -109,7 +103,7 @@ import { MUSIC3_REQUIRED_NODES, buildMusic3Workflow, inferMusic3Selection, type 
 import { fitWholeCharacter, prepareImage } from './lib/imageCrop'
 import { hasTurbo4Lora, inferLtx25Selections, inferSelections } from './lib/modelSelection'
 import { choices, type ObjectInfo } from './lib/comfyInfo'
-import { estimatedComponentBytes, resolveGpuRouting, routingGpus, type RoutingComponent } from './lib/gpuRouting'
+import { estimatedComponentBytes, resolveGpuRouting, routingGpus, type GpuRoutingItem, type RoutingComponent } from './lib/gpuRouting'
 import { MINIMAX_VIDEO_RESOLUTIONS, MINIMAX_VIDEO_RESOLUTION_GROUPS, snapResolutionString, videoResolutionLabel } from './lib/videoResolutions'
 import { benchmarkFromJob, estimateRenderMs, renderHardware, type RenderBenchmark } from './lib/renderBenchmarks'
 import { useLivePreview, type LivePreview, type LiveProgress } from './lib/useLivePreview'
@@ -128,9 +122,7 @@ type ContinuationGenerationControl = {
   assembly: { sourcePath: string; trimFrames: number; blendFrames: number; useMotionTrim: boolean; hardCut?: boolean }
   motion?: { latentPath: string; contextFrames: number; blendFrames: number; carryAudio: boolean; suppressAudio: boolean }
 }
-import { RenderSize } from './components/RenderSize'
 import { ImageCrop } from './components/ImageCrop'
-import { ReferenceHandoffInspector } from './components/ReferenceHandoffInspector'
 import { ZImageWorkspace } from './components/ZImageWorkspace'
 import { H3ImageWorkspace } from './components/H3ImageWorkspace'
 import { EngineSelector } from './components/EngineSelector'
@@ -156,7 +148,6 @@ import { RenderConstruction } from './components/RenderConstruction'
 import { CHARACTER_LIBRARY_EVENT, characterIdentityReferences, characterReferences, loadCharacterProjects, updateCharacterProject } from './lib/characterLibrary'
 import { loadWardrobeProjects, wardrobeReferences, WARDROBE_LIBRARY_EVENT } from './lib/wardrobeLibrary'
 import { loadLocationProjects, locationReferences, updateLocationProject, LOCATION_LIBRARY_EVENT } from './lib/locationLibrary'
-import { loadHairStyleProjects } from './lib/hairLibrary'
 import { ACCESSORY_LIBRARY_EVENT, loadAccessoryProjects } from './lib/accessoryLibrary'
 import { allocateWorkspaceReferences, buildPromptAssistantRequest, composeReferenceInstructions, h3PromptDirectionSchema } from './lib/promptComposer'
 import { COPILOT_DECISION_EVENT, offerCopilotSuggestion } from './lib/copilot'
@@ -649,9 +640,9 @@ function App() {
     [mmh3RecipeState.recipes],
   )
   const mmh3Blocker = !mmh3Active ? '' : h3Engine.engineHealth?.state === 'offline'
-    ? 'mmh3 引擎离线：请检查 mmh3.service 与 mmh3-fast.service 是否在运行。'
+    ? 'DavAi 引擎离线：请检查 mmh3.service 与 mmh3-fast.service 是否在运行。'
     : h3Engine.engineHealth?.state === 'models-missing'
-      ? `mmh3 缺少模型文件：${h3Engine.engineHealth.missing.join('、') || '未知文件'}。请补齐后重试。`
+      ? `DavAi 缺少模型文件：${h3Engine.engineHealth.missing.join('、') || '未知文件'}。请补齐后重试。`
       : ''
   // Switching engines resets what only the other engine understands: the mmh3
   // recipe choice belongs to mmh3, the refine/upscale chain belongs to
@@ -668,12 +659,12 @@ function App() {
         setKeyframes([])
         if (upscaleMode !== 'off') {
           setUpscaleMode('off')
-          setEngineSwitchReset('已切换到 mmh3：配方跟随默认，关键帧锚点已清空，精修/放大已关闭（依赖 ComfyUI 管线）。')
+          setEngineSwitchReset('已切换到 DavAi：配方跟随默认，关键帧锚点已清空，精修/放大已关闭（依赖 ComfyUI 管线）。')
         } else {
-          setEngineSwitchReset('已切换到 mmh3：配方跟随默认，关键帧锚点已清空。')
+          setEngineSwitchReset('已切换到 DavAi：配方跟随默认，关键帧锚点已清空。')
         }
       } else {
-        setEngineSwitchReset('已切换引擎：mmh3 配方选择已重置为跟随画质预设。')
+        setEngineSwitchReset('已切换引擎：DavAi 配方选择已重置为跟随画质预设。')
       }
     } else {
       setEngineSwitchReset('')
@@ -939,8 +930,8 @@ function App() {
     }
     const desktopUrl = lanStatus.desktopUrl ?? lanStatus.url.replace('?mobile=1', '?desktop=1')
     void Promise.all([
-      QRCode.toDataURL(lanStatus.url, { width: 300, margin: 2, color: { dark: '#07111f', light: '#ffffff' } }),
-      QRCode.toDataURL(desktopUrl, { width: 300, margin: 2, color: { dark: '#07111f', light: '#ffffff' } }),
+      QRCode.toDataURL(lanStatus.url, { width: 300, margin: 2, color: { dark: '#17171a', light: '#ffffff' } }),
+      QRCode.toDataURL(desktopUrl, { width: 300, margin: 2, color: { dark: '#17171a', light: '#ffffff' } }),
     ]).then(([mobile, desktop]) => setLanQr({ mobile, desktop })).catch(() => setLanQr({ mobile: '', desktop: '' }))
   }, [lanOpen, lanStatus.url, lanStatus.desktopUrl])
 
@@ -1810,8 +1801,8 @@ function App() {
       }
       // mmh3 cannot interrupt a generation that is already running. The card
       // turns cancelled, and the artifact is dropped when the server is done.
-      setJobs((current) => current.map((item) => item.id === job.id ? { ...item, status: 'cancelled', error: undefined, progressLabel: 'mmh3 无法中断，仍在占用 GPU' } : item))
-      setNotice({ tone: 'neutral', text: 'mmh3 无法中断运行中的生成，仍在占用 GPU；产物会被丢弃，不会入库。' })
+      setJobs((current) => current.map((item) => item.id === job.id ? { ...item, status: 'cancelled', error: undefined, progressLabel: 'DavAi 无法中断，仍在占用 GPU' } : item))
+      setNotice({ tone: 'neutral', text: 'DavAi 无法中断运行中的生成，仍在占用 GPU；产物会被丢弃，不会入库。' })
       setCancellingIds((current) => { const next = new Set(current); next.delete(job.id); return next })
       return
     }
@@ -2012,7 +2003,7 @@ function App() {
         referenceImages: references.map((file) => file.path),
         characterProjectId: project.id,
       })
-      return jobId ? null : 'mmh3 身份巡检未能启动。'
+      return jobId ? null : 'DavAi 身份巡检未能启动。'
     }
 
     if (!status.connected) {
@@ -2527,7 +2518,7 @@ function App() {
         createdAt: Date.now(),
         status: 'queued',
         progress: 2,
-        progressLabel: '正在向 mmh3 提交任务',
+        progressLabel: '正在向 DavAi 提交任务',
         width: options.width,
         height: options.height,
         duration: options.duration,
@@ -2536,10 +2527,10 @@ function App() {
         steps: Number(request.fields.steps ?? options.steps),
         characterProjectId: options.characterProjectId,
         execution: {
-          sampler: String(request.fields.sampler ?? 'mmh3 默认'),
-          scheduler: String(request.fields.schedule ?? 'mmh3 默认'),
+          sampler: String(request.fields.sampler ?? 'DavAi 默认'),
+          scheduler: String(request.fields.schedule ?? 'DavAi 默认'),
           adapters: [MMH3_RECIPE_LABELS[request.recipe.id], request.recipe.badge].filter(Boolean) as string[],
-          preview: '不可用 · mmh3 只回报步进进度',
+          preview: '不可用 · DavAi 只回报步进进度',
           upscale: '不可用 · 依赖 ComfyUI 渲染管线',
           referenceCount: (options.referenceImages?.length ?? 0) + (options.referenceVideos?.length ?? 0) + (options.referenceAudios?.length ?? 0) + (options.keyframes?.length ?? 0) || undefined,
         },
@@ -2549,13 +2540,13 @@ function App() {
       const submitted = options.target === 'image'
         ? await window.minimax.mmh3SubmitImage(request.baseUrl, request.fields, request.files)
         : await window.minimax.mmh3Submit(request.baseUrl, request.fields, request.files, request.repeats)
-      if (!submitted.id) throw new Error('mmh3 没有返回任务 ID。')
-      setJobs((current) => current.map((item) => item.id === localId ? { ...item, mmh3JobId: submitted.id, mmh3BaseUrl: request.baseUrl, status: 'running', progress: 4, progressLabel: 'mmh3 已接收任务' } : item))
-      setNotice({ tone: 'success', text: `已提交到 mmh3（${request.recipe.label}）。` })
+      if (!submitted.id) throw new Error('DavAi 没有返回任务 ID。')
+      setJobs((current) => current.map((item) => item.id === localId ? { ...item, mmh3JobId: submitted.id, mmh3BaseUrl: request.baseUrl, status: 'running', progress: 4, progressLabel: 'DavAi 已接收任务' } : item))
+      setNotice({ tone: 'success', text: `已提交到 DavAi（${request.recipe.label}）。` })
       let discard = cancellationRequests.current.has(localId)
       if (discard) {
-        setJobs((current) => current.map((item) => item.id === localId ? { ...item, status: 'cancelled', error: undefined, progressLabel: 'mmh3 无法中断，仍在占用 GPU' } : item))
-        setNotice({ tone: 'neutral', text: 'mmh3 无法中断运行中的生成，仍在占用 GPU；产物会被丢弃，不会入库。' })
+        setJobs((current) => current.map((item) => item.id === localId ? { ...item, status: 'cancelled', error: undefined, progressLabel: 'DavAi 无法中断，仍在占用 GPU' } : item))
+        setNotice({ tone: 'neutral', text: 'DavAi 无法中断运行中的生成，仍在占用 GPU；产物会被丢弃，不会入库。' })
       }
       // Whether the engine ever started the job: a task cancelled before it
       // ran never occupied the GPU and never produced anything.
@@ -2580,16 +2571,16 @@ function App() {
               : update.state === 'cancelling'
                 ? `正在停止（当前步跑完后生效） · 第 ${update.step ?? 0} / ${update.steps ?? '?'} 步`
                 : update.state === 'running'
-                  ? `mmh3 渲染中 · 第 ${update.step ?? 0} / ${update.steps ?? '?'} 步${eta !== null ? ` · 剩余约 ${eta >= 60 ? `${Math.floor(eta / 60)} 分 ${eta % 60} 秒` : `${eta} 秒`}` : ''}`
+                  ? `DavAi 渲染中 · 第 ${update.step ?? 0} / ${update.steps ?? '?'} 步${eta !== null ? ` · 剩余约 ${eta >= 60 ? `${Math.floor(eta / 60)} 分 ${eta % 60} 秒` : `${eta} 秒`}` : ''}`
                   : item.progressLabel,
-          error: update.state === 'failed' ? (update.error ?? 'mmh3 生成失败。') : item.error,
+          error: update.state === 'failed' ? (update.error ?? 'DavAi 生成失败。') : item.error,
         } : item))
       })
       if (finished.state === 'failed') {
-        const message = finished.error?.trim() || 'mmh3 生成失败。'
+        const message = finished.error?.trim() || 'DavAi 生成失败。'
         h3Engine.noteFailure(engine.id, message)
-        setJobs((current) => current.map((item) => item.id === localId ? { ...item, status: 'failed', error: message, progressLabel: 'mmh3 生成失败' } : item))
-        setNotice({ tone: 'error', text: `mmh3 生成失败：${message}` })
+        setJobs((current) => current.map((item) => item.id === localId ? { ...item, status: 'failed', error: message, progressLabel: 'DavAi 生成失败' } : item))
+        setNotice({ tone: 'error', text: `DavAi 生成失败：${message}` })
         return undefined
       }
       if (finished.state === 'cancelled') {
@@ -2598,7 +2589,7 @@ function App() {
         cancellationRequests.current.delete(localId)
         const label = startedRunning ? '已停止：引擎在当前步后中断，未产生产物。' : '未开始执行，已取消，未产生产物。'
         setJobs((current) => current.map((item) => item.id === localId ? { ...item, status: 'cancelled', error: undefined, progressLabel: label } : item))
-        setNotice({ tone: 'success', text: startedRunning ? 'mmh3 任务已停止，未产生产物。' : 'mmh3 任务在开始前已取消，没有占用 GPU。' })
+        setNotice({ tone: 'success', text: startedRunning ? 'DavAi 任务已停止，未产生产物。' : 'DavAi 任务在开始前已取消，没有占用 GPU。' })
         return undefined
       }
       // The engine accepted the stop but the run still landed on done: the
@@ -2607,8 +2598,8 @@ function App() {
       if (discard && !cancelTooLate) {
         // The server keeps what it wrote until it is told otherwise.
         await window.minimax.mmh3Delete(request.baseUrl, submitted.id).catch(() => undefined)
-        setJobs((current) => current.map((item) => item.id === localId ? { ...item, status: 'cancelled', error: undefined, progressLabel: 'mmh3 无法中断，仍在占用 GPU' } : item))
-        setNotice({ tone: 'neutral', text: 'mmh3 任务已结束，产物已丢弃，没有入库。' })
+        setJobs((current) => current.map((item) => item.id === localId ? { ...item, status: 'cancelled', error: undefined, progressLabel: 'DavAi 无法中断，仍在占用 GPU' } : item))
+        setNotice({ tone: 'neutral', text: 'DavAi 任务已结束，产物已丢弃，没有入库。' })
         return undefined
       }
       const downloaded = await window.minimax.mmh3Download(request.baseUrl, submitted.id, kind, settings?.outputDirectory ?? '', mmh3OutputName(kind, options.prompt))
@@ -2618,19 +2609,19 @@ function App() {
         // The download had already begun: the file goes away with the job.
         await window.minimax.deleteMedia({ files: [downloaded.path] }).catch(() => undefined)
         await window.minimax.mmh3Delete(request.baseUrl, submitted.id).catch(() => undefined)
-        setJobs((current) => current.map((item) => item.id === localId ? { ...item, status: 'cancelled', error: undefined, progressLabel: 'mmh3 无法中断，仍在占用 GPU' } : item))
+        setJobs((current) => current.map((item) => item.id === localId ? { ...item, status: 'cancelled', error: undefined, progressLabel: 'DavAi 无法中断，仍在占用 GPU' } : item))
         return undefined
       }
       const outputUrl = await window.minimax.mediaUrl(downloaded.path)
       setJobs((current) => current.map((item) => item.id === localId ? { ...item, status: 'completed', progress: 100, progressLabel: cancelTooLate ? '已完成（取消来得太晚：引擎在最后一步后完成）' : '已完成', outputUrl, localOutputPath: downloaded.path, queuePosition: undefined } : item))
       await window.minimax.mmh3Delete(request.baseUrl, submitted.id).catch(() => undefined)
-      setNotice({ tone: 'success', text: cancelTooLate ? '引擎在最后一步后完成了这次生成，产物已保存到输出文件夹。' : 'mmh3 产物已保存到输出文件夹。' })
+      setNotice({ tone: 'success', text: cancelTooLate ? '引擎在最后一步后完成了这次生成，产物已保存到输出文件夹。' : 'DavAi 产物已保存到输出文件夹。' })
       return localId
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
       h3Engine.noteFailure(engine.id, message)
       // A submit that already created its card must not leave it queued forever.
-      if (localId) setJobs((current) => current.map((item) => item.id === localId && item.status !== 'completed' && item.status !== 'cancelled' && item.status !== 'failed' ? { ...item, status: 'failed', error: message, progressLabel: 'mmh3 提交失败' } : item))
+      if (localId) setJobs((current) => current.map((item) => item.id === localId && item.status !== 'completed' && item.status !== 'cancelled' && item.status !== 'failed' ? { ...item, status: 'failed', error: message, progressLabel: 'DavAi 提交失败' } : item))
       setNotice({ tone: 'error', text: message })
       return undefined
     } finally {
@@ -2741,7 +2732,7 @@ function App() {
       // The mmh3 engine runs its own recipes: the ComfyUI graph, the preview
       // nodes, and the upscale chain do not exist on that side.
       setTargetSubmitting(true)
-      setNotice({ tone: 'neutral', text: '正在准备 mmh3 提交…' })
+      setNotice({ tone: 'neutral', text: '正在准备 DavAi 提交…' })
       return runMmh3Job({
         target,
         prompt: effectivePrompt,
@@ -2961,18 +2952,18 @@ function App() {
     if (!settings) { setNotice({ tone: 'error', text: '请先打开设置并配置输出文件夹。' }); return }
     const comfyEngine = h3Engine.engines.find((engine) => engine.kind === 'comfy')
     const mmh3Engine = h3Engine.engines.find((engine) => engine.kind === 'mmh3')
-    if (!comfyEngine || !mmh3Engine) { setNotice({ tone: 'error', text: '双引擎对比需要 ComfyUI 与 mmh3 两个引擎。' }); return }
+    if (!comfyEngine || !mmh3Engine) { setNotice({ tone: 'error', text: '双引擎对比需要 ComfyUI 与 DavAi 两个引擎。' }); return }
     setEngineComparison({ running: true, phase: `ComfyUI（${comfyEngine.label}）正在渲染当前草稿…`, runs: [{ engineId: comfyEngine.id, engineLabel: comfyEngine.label }, { engineId: mmh3Engine.id, engineLabel: mmh3Engine.label }] })
     try {
       const firstStarted = Date.now()
       const firstJobId = await generateRef.current?.('video', false, { engineId: comfyEngine.id })
       const firstElapsed = Date.now() - firstStarted
       if (!firstJobId) { setEngineComparison(null); setNotice({ tone: 'error', text: '对比已停止：ComfyUI 那一路没有完成。' }); return }
-      setEngineComparison({ running: true, phase: `ComfyUI 完成，mmh3（${mmh3Engine.label}）正在渲染同一草稿…`, runs: [{ engineId: comfyEngine.id, engineLabel: comfyEngine.label, jobId: firstJobId, elapsedMs: firstElapsed }, { engineId: mmh3Engine.id, engineLabel: mmh3Engine.label }] })
+      setEngineComparison({ running: true, phase: `ComfyUI 完成，DavAi（${mmh3Engine.label}）正在渲染同一草稿…`, runs: [{ engineId: comfyEngine.id, engineLabel: comfyEngine.label, jobId: firstJobId, elapsedMs: firstElapsed }, { engineId: mmh3Engine.id, engineLabel: mmh3Engine.label }] })
       const secondStarted = Date.now()
       const secondJobId = await generateRef.current?.('video', false, { engineId: mmh3Engine.id })
       const secondElapsed = Date.now() - secondStarted
-      if (!secondJobId) { setEngineComparison(null); setNotice({ tone: 'error', text: '对比已停止：mmh3 那一路没有完成。' }); return }
+      if (!secondJobId) { setEngineComparison(null); setNotice({ tone: 'error', text: '对比已停止：DavAi 那一路没有完成。' }); return }
       setEngineComparison({ running: false, phase: '', runs: [{ engineId: comfyEngine.id, engineLabel: comfyEngine.label, jobId: firstJobId, elapsedMs: firstElapsed }, { engineId: mmh3Engine.id, engineLabel: mmh3Engine.label, jobId: secondJobId, elapsedMs: secondElapsed }] })
     } catch (error) {
       setEngineComparison(null)
@@ -3525,10 +3516,10 @@ function App() {
   return (
     <div className={`app-shell ${sidebarOpen ? '' : 'sidebar-collapsed'} ${view === 'create' ? 'video-shell-active' : `studio-shell-active studio-view-${view}`}`}>
       <header className="titlebar" aria-label="应用标题栏">
-        {view !== 'create' && <StudioTopBar view={view} musicEngine={musicEngine} projectName={workspaceProjects.find(project => project.id === activeWorkspaceProjectId && project.scope === workspaceProjectScope(view, musicEngine))?.name ?? '当前工作区'} connected={status.connected} onOpenProjects={() => setProjectManagerOpen(true)} onFindSettings={openWorkspaceSearch} onOpenSettings={() => setView('settings')} onOpenCompare={() => setCompareOpen(true)} compareOpen={compareOpen} />}
+        <StudioTopBar view={view} musicEngine={musicEngine} projectName={workspaceProjects.find(project => project.id === activeWorkspaceProjectId && project.scope === workspaceProjectScope(view, musicEngine))?.name ?? '当前工作区'} connected={status.connected} modelReady={view === 'create' ? modelReady : undefined} modelCount={models.length} onReset={view === 'create' ? () => { if (window.confirm('清空 H3 提示词与已附加的素材吗？渲染设置、已保存的项目、媒体文件与队列历史都会保留。')) resetCurrentWorkspace() } : undefined} onOpenProjects={() => setProjectManagerOpen(true)} onFindSettings={openWorkspaceSearch} onOpenSettings={() => setView('settings')} onOpenCompare={() => setCompareOpen(true)} compareOpen={compareOpen} />
         <button className="titlebar-mobile-menu" onClick={() => setSidebarOpen(true)} aria-label="打开工作区菜单"><Menu size={18} /></button>
         <div className="titlebar-brand"><span className="brand-mark"><Film size={18} /></span><span><strong>DavAi Video Studio</strong><small>创作&nbsp;&nbsp;•&nbsp;&nbsp;可视化&nbsp;&nbsp;•&nbsp;&nbsp;讲故事</small></span></div>
-        <button className="titlebar-search" type="button" onClick={openWorkspaceSearch} title={`在${workspaceTips[view].title}中搜索设置`} aria-haspopup="dialog" aria-expanded={workspaceSearchOpen} aria-keyshortcuts="Control+F Meta+F"><Search size={15} /><span>在{workspaceTips[view].title}中查找设置…</span><kbd>Ctrl+F</kbd></button>
+        <button className="titlebar-search" type="button" onClick={openWorkspaceSearch} title={`在${workspaceNameIn(workspaceTipsFor(view, musicEngine).title)}中搜索设置`} aria-haspopup="dialog" aria-expanded={workspaceSearchOpen} aria-keyshortcuts="Control+F Meta+F"><Search size={15} /><span>在{workspaceNameIn(workspaceTipsFor(view, musicEngine).title)}中查找设置…</span><kbd>Ctrl+F</kbd></button>
         {view === 'create' && <div className="titlebar-mode-widget" role="tablist" aria-label="视频输入模式">{modeInfo.map((item) => <button key={item.id} type="button" role="tab" aria-selected={mode === item.id} className={mode === item.id ? 'selected' : ''} title={`${item.label} · ${item.note}`} onClick={() => setMode(item.id)}><item.icon size={15} /><span>{item.label}</span></button>)}</div>}
         <div className="titlebar-drag" />
         {view === 'create' && <div className="titlebar-generation-actions" aria-label="视频生成操作">
@@ -3547,8 +3538,8 @@ function App() {
       <WorkspaceNavigator open={navigatorOpen} onOpenChange={setNavigatorOpen} view={view} engine={musicEngine} onNavigate={(next, engine) => { if (engine) setMusicEngine(engine); setView(next) }} onProjects={() => setProjectManagerOpen(true)} onTips={() => setHelpOpen(true)} onFind={openWorkspaceSearch} onReset={['create', 'ltx25', 'ltxripple', 'zimage', 'h3image'].includes(view) ? resetCurrentWorkspace : undefined} />
       {workspaceSearchOpen && <div className="workspace-search-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setWorkspaceSearchOpen(false) }}>
         <section className="workspace-search-dialog" role="dialog" aria-modal="true" aria-labelledby="workspace-search-title">
-          <div className="workspace-search-input-wrap"><Search size={17} /><input ref={workspaceSearchInputRef} type="search" value={workspaceSearchQuery} onChange={(event) => setWorkspaceSearchQuery(event.target.value)} onKeyDown={handleWorkspaceSearchKeyDown} placeholder={`搜索${workspaceTips[view].title}设置`} autoComplete="off" spellCheck={false} aria-labelledby="workspace-search-title" /><kbd>Esc</kbd></div>
-          <div className="workspace-search-heading"><span><strong id="workspace-search-title">查找工作区设置</strong><small>{workspaceSearchQuery ? `${workspaceSearchResults.length} 个匹配设置 · 选择一项即可跳转` : `在${workspaceTips[view].title}中搜索控件，然后直接跳转到目标。`}</small></span><button type="button" className="icon-button" onClick={() => setWorkspaceSearchOpen(false)} aria-label="关闭设置搜索"><X size={17} /></button></div>
+          <div className="workspace-search-input-wrap"><Search size={17} /><input ref={workspaceSearchInputRef} type="search" value={workspaceSearchQuery} onChange={(event) => setWorkspaceSearchQuery(event.target.value)} onKeyDown={handleWorkspaceSearchKeyDown} placeholder={`搜索${workspaceNameIn(workspaceTipsFor(view, musicEngine).title)}设置`} autoComplete="off" spellCheck={false} aria-labelledby="workspace-search-title" /><kbd>Esc</kbd></div>
+          <div className="workspace-search-heading"><span><strong id="workspace-search-title">查找工作区设置</strong><small>{workspaceSearchQuery ? `${workspaceSearchResults.length} 个匹配设置 · 选择一项即可跳转` : `在${workspaceNameIn(workspaceTipsFor(view, musicEngine).title)}中搜索控件，然后直接跳转到目标。`}</small></span><button type="button" className="icon-button" onClick={() => setWorkspaceSearchOpen(false)} aria-label="关闭设置搜索"><X size={17} /></button></div>
           <div className="workspace-search-results" role="listbox" aria-label="工作区设置搜索结果">
             {workspaceSearchResults.length === 0
               ? <div className="workspace-search-empty"><Search size={22} /><strong>未找到设置</strong><span>可以试试「分辨率」「时长」「采样器」「输出」或「预览」这样的标签。</span></div>
@@ -3558,11 +3549,11 @@ function App() {
         </section>
       </div>}
 
-      {helpOpen && <WorkspaceTips view={view} onClose={() => setHelpOpen(false)} />}
+      {helpOpen && <WorkspaceTips view={view} engine={musicEngine} onClose={() => setHelpOpen(false)} />}
       {compareOpen && <VideoCompare onClose={closeVideoCompare} />}
       {projectManagerOpen && <WorkspaceProjectManager activeScope={workspaceProjectScope(view, musicEngine)} projects={workspaceProjects} onClose={() => setProjectManagerOpen(false)} onSave={saveWorkspaceProject} onLoad={loadWorkspaceProject} onRename={renameWorkspaceProject} onDelete={deleteWorkspaceProject} feedback={notice} />}
 
-      <WorkspaceSidebar view={view} musicEngine={musicEngine} open={sidebarOpen} connected={status.connected} modelReady={modelReady} modelCount={models.length} pendingCount={pendingJobs.length} workspaceName={workspaceLabel(view, musicEngine)} projectName={workspaceProjects.find(project => project.id === activeWorkspaceProjectId && project.scope === workspaceProjectScope(view, musicEngine))?.name ?? '当前工作区'} onToggle={() => setSidebarOpen(value => !value)} onClose={() => setSidebarOpen(false)} onBrowse={() => setNavigatorOpen(true)} onNavigate={(next, engine) => { if (engine) setMusicEngine(engine); setView(next) }} onVideo={() => { setCharacterHandoff(null); setView('create') }} />
+      <WorkspaceSidebar view={view} musicEngine={musicEngine} open={sidebarOpen} pendingCount={pendingJobs.length} onToggle={() => setSidebarOpen(value => !value)} onClose={() => setSidebarOpen(false)} onBrowse={() => setNavigatorOpen(true)} onNavigate={(next, engine) => { if (engine) setMusicEngine(engine); setView(next) }} onVideo={() => { setCharacterHandoff(null); setView('create') }} />
 
       <main className="main-area" ref={mainAreaRef} aria-label={workspaceLabel(view, musicEngine)}>
         {!legacyMigrationDismissed && legacyMigration && (legacyMigration.available || legacyMigration.migrated) && <section className="legacy-migration-banner" aria-label="之前的 Studio 数据迁移"><div><strong>{legacyMigration.needsBrowserStorageRepair ? '恢复你之前的 Studio 项目与角色' : legacyMigration.migrated ? '之前的 Studio 数据已在 DavAi 中就绪' : '把你之前的 Studio 数据带入 DavAi'}</strong><span>{legacyMigration.needsBrowserStorageRepair ? '设置已导入，但本地角色、项目与工作区状态需要一次修复导入。请打开设置恢复它们。' : legacyMigration.migrated ? '你之前的本地档案已安全复制。如果需要恢复之后新增的文件，可以在设置中重新运行导入。' : '在不替换 DavAi 文件的前提下导入设置、已保存的意图、本地项目、局域网配对与下载的工具。'}</span></div><div className="legacy-migration-banner-actions"><button type="button" className="secondary-button" onClick={() => setView('settings')}>打开设置</button><button type="button" className="icon-button" onClick={dismissLegacyMigrationBanner} aria-label="忽略之前 Studio 迁移提醒" title="忽略"><X size={16} /></button></div></section>}
@@ -3573,7 +3564,7 @@ function App() {
             mmh3TierAvailability={mmh3TierAvailability} mmh3RecipesConnected={mmh3RecipeState.connected}
             projectName={workspaceProjects.find(project => project.id === activeWorkspaceProjectId && project.scope === workspaceProjectScope(view, musicEngine))?.name ?? '当前工作区'} onOpenProjects={() => setProjectManagerOpen(true)} onNavigate={(nextView, engine) => { if (engine) setMusicEngine(engine); setView(nextView) }} onReset={resetCurrentWorkspace} historyJobs={jobs.filter(job => job.provider === 'minimax').slice(0, 12)} onSelectJob={selectActiveJob} onGenerate={() => void generateRef.current?.('video', renderAnyway)} onGenerateStill={() => void generateRef.current?.('image')} onCancel={() => { if (activeRenderJob) void cancelJob(activeRenderJob) }} activeRenderJob={activeRenderJob} cancelling={Boolean(activeRenderJob && cancellingIds.has(activeRenderJob.id))} onOpenSettings={() => setView('settings')} onOpenCompare={() => setCompareOpen(true)} compareOpen={compareOpen}
             info={info}
-            gpuRoutingSummary={h3GpuRouting?.summary ?? 'GPU 路由：自动'}
+            gpuRoutingItems={h3GpuRouting?.routingItems ?? []}
             attentionBackendLabel={currentH3AttentionLabel}
             gpuRoutingWarning={h3GpuRouting?.vramWarnings[0] ?? h3GpuRouting?.warnings[0]}
             renderIntents={settings.renderSettingsPresets}
@@ -3828,7 +3819,7 @@ function App() {
         }} />}
         {view === 'queue' && <JobsView title="队列" note="运行中与最近的本地生成" jobs={jobs} empty="还没有生成任务入队。" cancellingIds={cancellingIds} onCancel={cancelJob} onRemove={removeJobFromHistory} />}
         <div hidden={view !== 'continue'}><ContinueWorkspace openRequest={continuationOpenRequest} jobs={jobs} connected={status.connected} liveConnected={live.connected} motionReady={continuationNodesReady} assemblyReady={continuationAssemblyReady} missingNodes={missingContinuationNodes} livePreview={live.preview} cancellingIds={cancellingIds} onChooseVideo={async () => { const picked = await window.minimax.chooseMedia('video'); return picked ? { ...picked, kind: 'video', preview: await window.minimax.mediaUrl(picked.path) } : null }} onChooseImage={async () => { const picked = await window.minimax.chooseMedia('image'); return picked ? { ...picked, kind: 'image', preview: await window.minimax.mediaUrl(picked.path) } : null }} onGenerate={generateContinuationBeat} onCancel={cancelJob} onResetSource={() => setContinuationOpenRequest(current => ({ ...current, sourceId: null }))} onEditSourcePrompt={editContinuationSourcePrompt} /></div>
-        {(view === 'movie' || (view === 'clipmaster' && clipMasterFromMovie)) && <div className="movie-integrated" hidden={view !== 'movie'}><div className="movie-workspace-heading"><div><h1>DavAi 影片剪辑</h1><p>组装渲染成果、精修片段，并把帧发送到 H3 或 LTX。</p></div><button className="secondary-button" onClick={() => void window.minimax.openMovieEditor()}><ExternalLink size={15} />打开独立窗口</button></div><MovieEditor settings={settings} jobs={jobs} onCreate={(kind) => setView(kind === 'music' ? 'music' : 'ltx25')} onNotice={(tone, text) => setNotice({ tone, text })} onOpenClipMaster={clip => { setClipMasterClip(clip); setClipMasterFromMovie(true); setView('clipmaster') }} onUseFrame={receiveMovieFrame} /></div>}
+        {(view === 'movie' || (view === 'clipmaster' && clipMasterFromMovie)) && <div className="movie-integrated" hidden={view !== 'movie'}><div className="page-heading"><div><h1>影片剪辑</h1><p>组装渲染成果、精修片段，并把帧发送到 H3 或 LTX。</p></div><button className="secondary-button" onClick={() => void window.minimax.openMovieEditor()}><ExternalLink size={15} />打开独立窗口</button></div><MovieEditor settings={settings} jobs={jobs} onCreate={(kind) => setView(kind === 'music' ? 'music' : 'ltx25')} onNotice={(tone, text) => setNotice({ tone, text })} onOpenClipMaster={clip => { setClipMasterClip(clip); setClipMasterFromMovie(true); setView('clipmaster') }} onUseFrame={receiveMovieFrame} /></div>}
         {view === 'library'  && <LibraryView jobs={jobs} settings={settings} onEdit={() => setView('movie')} onCreate={() => setView('create')} onUseLtx={loadStartFrameInLtx} onUseLastFrameReference={addVideoLastFrameAsReference} onDeleteMedia={deleteMediaJob} onNotice={(tone, text) => setNotice({ tone, text })} />}
         {view === 'clipmaster' && <ClipMasterBeta onUseFrame={receiveMovieFrame} clip={clipMasterClip ?? undefined} jobs={jobs} settings={settings} onClose={() => { setClipMasterClip(null); setView(clipMasterFromMovie ? 'movie' : 'library') }} onNotice={(tone, text) => setNotice({ tone, text })} onExportClip={clipMasterFromMovie ? clip => window.dispatchEvent(new CustomEvent('davai-movie-add-media', { detail: clip })) : undefined} />}
         {view === 'settings' && <SettingsView settings={settings} setSettings={setSettings} info={info} models={models} jobs={jobs} gpu={gpu} h3Report={h3Report} h3ImageReport={h3ImageReport} scanning={scanning} status={status} checking={checking} diagnosticRunning={diagnosticRunning} benchmarkRunning={benchmarkRunning} benchmarkConfig={benchmarkConfig} setBenchmarkConfig={setBenchmarkConfig} benchmarkResults={benchmarkResults} ollamaModels={ollamaModels} localLlmStatus={localLlmStatus} localLlmChecking={localLlmChecking} legacyMigration={legacyMigration} legacyMigrationRunning={legacyMigrationRunning} onRefreshOllama={() => void refreshOllama(settings, true)} onScan={() => void scanModels(settings)} onCheck={() => void checkConnection(settings.comfyUrl)} onSave={() => void saveAppSettings()} onApplyDefaults={applyGenerationDefaults} onRunDiagnostics={() => void runH3Diagnostics()} onRunBenchmark={() => void runH3Benchmark()} onRunLegacyMigration={() => void runLegacyMigration()} onFactoryReset={() => void factoryResetWorkspace()} />}
@@ -3896,7 +3887,7 @@ function Notice({ tone, text, onClose }: { tone: 'error' | 'success' | 'neutral'
 }
 
 type CreateViewProps = {
-  gpuRoutingSummary: string; gpuRoutingWarning?: string
+  gpuRoutingItems: GpuRoutingItem[]; gpuRoutingWarning?: string
   onAnalyzeReference(path: string): ReturnType<typeof analyzeSceneReference>
   sceneState: ScenePromptState
   setSceneState(state: ScenePromptState): void
@@ -3979,40 +3970,62 @@ type VideoShellProps = CreateViewProps & {
 const videoModeLabels: Array<[GenerationMode, string]> = [['reference', '参考图'], ['text', '文字'], ['image', '图片'], ['frames', '首帧 + 尾帧']]
 type H3Section = 'source' | 'prompt' | 'settings' | 'result'
 const h3Sections: readonly WorkspaceSectionTab<H3Section>[] = [
-  { id: 'source', label: '来源', description: '模式与媒体' },
+  { id: 'source', label: '来源', description: '素材来源' },
   { id: 'prompt', label: '创作', description: '描述镜头' },
-  { id: 'settings', label: '设置', description: '输出与画质' },
-  { id: 'result', label: '结果', description: '渲染与后续操作' },
+  { id: 'settings', label: '设置', description: '渲染设置' },
+  { id: 'result', label: '结果', description: '渲染结果与后续' },
 ]
 
-function StudioTopBar({ view, musicEngine, projectName, connected, onOpenProjects, onFindSettings, onOpenSettings, onOpenCompare, compareOpen }: {
-  view: View; musicEngine: 'acestep' | 'music3'; projectName: string; connected: boolean
-  onOpenProjects(): void; onFindSettings(): void; onOpenSettings(): void; onOpenCompare(): void; compareOpen: boolean
+/**
+ * 窗口按钮的平台归属。Linux：Electron 的 WCO 在 Linux 只画底色不画按钮，
+ * 主进程不启用 overlay，caption 按钮由这里画（.dom-window-controls）。
+ * Windows：原生 WCO 占右上，渲染进程保持预留槽不动（.titlebar 的 156px）。
+ * macOS 与一切浏览器（LAN desktop / dev:web）：没有 caption 概念，网页也不该
+ * 画假窗口按钮——挂 .no-window-caption 把预留槽收掉，header 延伸到右缘。
+ */
+function WindowControls() {
+  const [enabled, setEnabled] = useState(false)
+  const [maximized, setMaximized] = useState(false)
+  useEffect(() => {
+    let active = true
+    void window.minimax.getWindowControls().then((controls) => {
+      if (!active || !controls) return
+      setEnabled(controls.domControls)
+      setMaximized(controls.maximized)
+      if (controls.domControls) document.documentElement.classList.add('dom-window-controls')
+      else if (!controls.reserved) document.documentElement.classList.add('no-window-caption')
+    }).catch(() => undefined)
+    const off = window.minimax.onWindowControlsState((state) => { if (active) setMaximized(state.maximized) })
+    return () => {
+      active = false
+      off()
+      document.documentElement.classList.remove('dom-window-controls', 'no-window-caption')
+    }
+  }, [])
+  if (!enabled) return null
+  return <div className="window-controls" role="group" aria-label="窗口控制">
+    <button type="button" className="window-control" onClick={() => void window.minimax.windowMinimize()} aria-label="最小化窗口" title="最小化"><Minus size={15} /></button>
+    <button type="button" className="window-control" onClick={() => void window.minimax.windowToggleMaximize()} aria-label={maximized ? '还原窗口' : '最大化窗口'} title={maximized ? '还原' : '最大化'}>{maximized ? <Copy size={13} /> : <Square size={13} />}</button>
+    <button type="button" className="window-control window-control-close" onClick={() => void window.minimax.windowClose()} aria-label="关闭窗口" title="关闭"><X size={15} /></button>
+  </div>
+}
+
+function StudioTopBar({ view, musicEngine, projectName, connected, modelReady, modelCount, onReset, onOpenProjects, onFindSettings, onOpenSettings, onOpenCompare, compareOpen }: {
+  view: View; musicEngine: 'acestep' | 'music3'; projectName: string; connected: boolean; modelReady?: boolean; modelCount?: number
+  onReset?(): void; onOpenProjects(): void; onFindSettings(): void; onOpenSettings(): void; onOpenCompare(): void; compareOpen: boolean
 }) {
   return <div className="studio-topbar">
     <span className="studio-topbar-current" aria-current="page">{workspaceLabel(view, musicEngine)}</span>
     <span className="video-mode-spacer" />
     <button type="button" className="video-project-name" onClick={onOpenProjects} title="打开项目">项目：{projectName}<ChevronDown size={13} /></button>
-    <button type="button" className="studio-topbar-find" onClick={onFindSettings} title={`在${workspaceLabel(view, musicEngine)}中查找设置（Ctrl+F）`} aria-label="查找工作区设置" aria-keyshortcuts="Control+F Meta+F"><Search size={15} /><span>查找设置</span></button>
+    <button type="button" className="studio-topbar-find" onClick={onFindSettings} title={`在${workspaceNameIn(workspaceLabel(view, musicEngine))}中查找设置（Ctrl+F）`} aria-label="查找工作区设置" aria-keyshortcuts="Control+F Meta+F"><Search size={15} /><span>查找设置</span></button>
+    {onReset && <button type="button" className="video-mode-reset" title="清空提示词与素材；保留渲染设置" aria-label="清空提示词与素材" onClick={() => { if (window.confirm('清空 H3 提示词与已附加的素材吗？渲染设置、已保存的项目、媒体文件与队列历史都会保留。')) onReset() }}><RotateCcw size={15} /><span>清空提示词与素材</span></button>}
     <button className="compare-titlebar-button" type="button" onClick={onOpenCompare} aria-haspopup="dialog" aria-expanded={compareOpen} title="打开视频对比"><Columns3 size={15} /><span>对比</span></button>
-    <button type="button" className={`video-pipeline-state ${connected ? 'ready' : ''}`} onClick={onOpenSettings} title="打开连接设置"><i />{connected ? '引擎已连接' : '离线 · 去设置'}</button>
-    <span className="video-window-gutter" aria-hidden="true" />
+    {/* 全应用唯一引擎状态点（2026-12-03 状态收敛）：连接 + H3 栈 + 索引计数一处说完。
+        离线与「配置模型」不带计数——离线时本地扫描数不可信，缺模型时行动指引优先。 */}
+    <button type="button" className={`video-pipeline-state ${connected && modelReady !== false ? 'ready' : ''}`} onClick={onOpenSettings} title="打开连接设置"><i />{!connected ? '离线 · 去设置' : modelReady === false ? '配置模型' : modelReady ? '引擎就绪' : '引擎已连接'}{connected && modelReady !== false && modelCount !== undefined && <span className="video-pipeline-state-count"> · {modelCount} 个模型</span>}</button>
+    <span className="video-window-gutter"><WindowControls /></span>
   </div>
-}
-
-function ModeBar({ projectName, onOpenProjects, connected, modelReady, onOpenSettings, onOpenCompare, compareOpen, onOpenNavigator, onReset }: Pick<VideoShellProps, 'projectName' | 'onOpenProjects' | 'connected' | 'modelReady' | 'onOpenSettings' | 'onOpenCompare' | 'compareOpen' | 'onOpenNavigator' | 'onReset'>) {
-  return <header className="video-mode-bar">
-    <div className="video-mode-identity"><strong>H3 视频</strong><small>用 MiniMax H3 创作</small></div>
-    <button type="button" className="video-workspace-switcher" onClick={onOpenNavigator} aria-haspopup="dialog" title="浏览工作区"><Menu size={16} /><span>工作区</span></button>
-    <button type="button" className="video-project-name" onClick={onOpenProjects}>项目：{projectName}<ChevronDown size={13} /></button>
-    <span className="video-mode-spacer" />
-    <button type="button" className="video-mode-reset" title="清空提示词与素材；保留渲染设置" aria-label="清空提示词与素材" onClick={() => { if (window.confirm('清空 H3 提示词与已附加的素材吗？渲染设置、已保存的项目、媒体文件与队列历史都会保留。')) onReset() }}><RotateCcw size={15} /><span>清空提示词与素材</span></button>
-    <button className="compare-titlebar-button" type="button" onClick={onOpenCompare} aria-haspopup="dialog" aria-expanded={compareOpen} title="打开视频对比"><Columns3 size={15} /><span>对比</span></button>
-    <button type="button" className={`video-pipeline-state ${connected && modelReady ? 'ready' : ''}`} onClick={onOpenSettings} title="打开连接与模型设置"><i />{!connected ? '离线 · 去设置' : !modelReady ? '配置模型' : '引擎就绪'}</button>
-    <button type="button" className="video-mode-settings" title="应用设置" aria-label="应用设置" onClick={onOpenSettings}><Settings size={18} /></button>
-    <span className="video-window-gutter" aria-hidden="true" />
-
-  </header>
 }
 
 function AssetRail({ props, onSelect }: { props: VideoShellProps; onSelect(file: MediaFile): void }) {
@@ -4072,18 +4085,18 @@ function KeyframeStrip({ props }: { props: VideoShellProps }) {
   const updateIndex = (index: number, value: number) => props.setKeyframes(anchors.map((anchor, i) => i === index ? { ...anchor, frameIndex: Math.max(0, Math.min(frames - 1, Math.round(Number(value) || 0))) } : anchor))
   const duplicate = (index: number, value: number) => anchors.some((anchor, i) => i !== index && anchor.frameIndex === value)
   return <section className="video-input-strip video-keyframe-strip">
-    <header><strong>mmh3 关键帧锚点</strong><span>{anchors.length ? `${anchors.length} 个锚点` : '可选'}</span></header>
+    <header><strong>DavAi 关键帧锚点</strong><span>{anchors.length ? `${anchors.length} 个锚点` : '可选'}</span></header>
     {anchors.length > 0 && <div className="video-reference-items">{anchors.map((anchor, index) => <div className="video-keyframe-item" key={`${anchor.file.path}:${index}`}>
       {anchor.file.preview && <img src={anchor.file.preview} alt="" />}
       <label className="video-keyframe-index"><small>第</small><input type="number" min={0} max={frames - 1} value={anchor.frameIndex} aria-label={`锚点 ${index + 1} 帧序号`} onChange={event => updateIndex(index, Number(event.target.value))} /><small>帧 / 共 {frames} 帧 · 约 {Math.round(anchor.frameIndex / 24 * 10) / 10} 秒</small></label>
       <button type="button" className="video-slot-remove" title={`移除锚点 ${index + 1}`} aria-label={`移除锚点 ${index + 1}`} onClick={() => props.setKeyframes(anchors.filter((_, i) => i !== index))}><X size={15} /></button>
-      {duplicate(index, anchor.frameIndex) && <small className="video-keyframe-conflict" role="alert">帧序号与其他锚点重复，mmh3 会拒绝。</small>}
+      {duplicate(index, anchor.frameIndex) && <small className="video-keyframe-conflict" role="alert">帧序号与其他锚点重复，DavAi 会拒绝。</small>}
     </div>)}</div>}
     <div className="video-keyframe-actions">
       <button type="button" onClick={addAnchor} disabled={disabled || anchors.length >= 9} title={disabled ? '先清空首帧 / 尾帧再使用关键帧锚点' : undefined}><Plus size={14} />添加锚点</button>
       <small className="field-help" role="status" aria-live="polite">{disabled
         ? '关键帧锚点与首帧 / 尾帧互斥：移除首帧或尾帧后才能添加。'
-        : '每张图片锚定一个帧序号；第一张锚点同时决定输出画布。提示词按 <Picture 1..n> 的顺序引用锚图，并写明各自秒数（帧号 ÷ 24）。仅 mmh3 引擎支持，ComfyUI 渲染会忽略它们。'}</small>
+        : '每张图片锚定一个帧序号；第一张锚点同时决定输出画布。提示词按 <Picture 1..n> 的顺序引用锚图，并写明各自秒数（帧号 ÷ 24）。仅 DavAi 引擎支持，ComfyUI 渲染会忽略它们。'}</small>
     </div>
   </section>
 }
@@ -4112,7 +4125,7 @@ function GenerateBar({ props, blocker }: { props: VideoShellProps; blocker: stri
   const nextStepIn = sampler?.nextStepIn
   const nodeElapsed = active?.activeNodeStartedAt ? Math.max(0, now - active.activeNodeStartedAt) : undefined
   const announcedStage = active?.status === 'queued' ? '在渲染队列中等待' : active?.progressLabel?.includes('精修') ? '精修处理' : active?.progressLabel?.includes('步') ? '采样处理' : active?.progressLabel || '本地渲染中'
-  return <footer className={`video-generate-bar ${active ? 'is-rendering' : ''}`}><div className="video-generate-context"><span className="video-generate-thumb">{props.firstFrame?.preview && props.mode !== 'reference' ? <img src={props.firstFrame.preview} alt="" /> : <Film size={21} />}</span><span><strong>{videoModeLabels.find(([id]) => id === props.mode)?.[1]}</strong><small>{props.mode === 'reference' ? '参考图生视频' : props.mode === 'text' ? '文生视频' : props.mode === 'image' ? '图生视频' : '首尾帧'}</small></span></div><button type="button" className={`video-suggestions-toggle ${props.inlineSuggestionsEnabled ? 'on' : ''}`} aria-pressed={props.inlineSuggestionsEnabled} onClick={() => props.setInlineSuggestionsEnabled(!props.inlineSuggestionsEnabled)} title={`${props.llmProviderLabel} 内联提示词建议 · ${props.inlineSuggestionsEnabled ? '开' : '关'}`}><Sparkles size={14} /><span>建议 {props.inlineSuggestionsEnabled ? '开' : '关'}</span></button><div className="video-status-details"><span className={props.connected ? "ready" : "offline"}><i />{props.connected ? "已连接" : "离线"}</span><span title="注意力后端">注意力：{props.attentionBackendLabel}</span><span title="GPU 路由">{props.gpuRoutingSummary}</span></div>{active ? <div className="video-render-estimate"><span className="video-render-estimate-heading"><i /><span className="sr-only" role="status" aria-live="polite">{announcedStage}</span><strong>{active.status === 'queued' ? `在渲染队列中等待${active.queuePosition ? ` · 第 ${active.queuePosition} 位` : ''}` : active.progressLabel || '本地渲染中'}</strong><b>{Math.round(active.progress)}%</b></span><span className="video-render-progress"><i style={{ width: `${Math.max(2, active.progress)}%` }} /></span><span className="video-render-metrics"><small>已用时 {formatRuntime(elapsed)}</small>{active.activeNodeId && nodeElapsed !== undefined ? <small title={`当前 ComfyUI 节点 ${active.activeNodeId} 已耗时`}>节点 {active.activeNodeId} · {formatRuntime(nodeElapsed)}</small> : null}{sampler ? <small>第 {sampler.currentStep}/{sampler.totalSteps} 步</small> : null}{sampler?.rate ? <small>{formatStepDuration(sampler.rate)}</small> : null}{nextStepIn !== undefined && sampler?.remainingSteps ? <small>下一步 {formatStepCountdown(nextStepIn)}</small> : null}<small>{remainingMs !== undefined ? `采样剩余约 ${formatRuntime(remainingMs)}` : active.status === 'queued' ? '采样开始后开始计时' : sampler?.remainingSteps === 0 ? '采样完成 · 正在产出结果' : '正在测量采样节奏…'}</small></span></div> : <div className="video-generate-summary" title={blocker || '当前输出设置'}><span>{props.resolution.replace('x', ' × ')}</span><span>{props.duration} 秒</span><span>{quality}</span>{blocker && <em>{blocker}</em>}</div>}<span className="video-generate-spacer" />{active && <button type="button" className="video-cancel-button" disabled={props.cancelling} onClick={props.onCancel}><CircleStop size={16} />{props.cancelling ? '正在停止…' : '取消'}</button>}<button type="button" className="video-generate-button" disabled={props.submitting || Boolean(blocker) || Boolean(active)} title={blocker || (active ? '等待或取消当前渲染。' : '生成视频')} onClick={props.onGenerate}><Play size={18} fill="currentColor" />{props.submitting ? '提交中…' : active ? '渲染中…' : '生成'}</button></footer>
+  return <footer className={`video-generate-bar ${active ? 'is-rendering' : ''}`}><div className="video-generate-context"><span className="video-generate-thumb">{props.firstFrame?.preview && props.mode !== 'reference' ? <img src={props.firstFrame.preview} alt="" /> : <Film size={21} />}</span><span><strong>{videoModeLabels.find(([id]) => id === props.mode)?.[1]}</strong><small>{props.mode === 'reference' ? '参考图生视频' : props.mode === 'text' ? '文生视频' : props.mode === 'image' ? '图生视频' : '首尾帧'}</small></span></div><button type="button" className={`video-suggestions-toggle ${props.inlineSuggestionsEnabled ? 'on' : ''}`} aria-pressed={props.inlineSuggestionsEnabled} onClick={() => props.setInlineSuggestionsEnabled(!props.inlineSuggestionsEnabled)} title={`${props.llmProviderLabel} 内联提示词建议 · ${props.inlineSuggestionsEnabled ? '开' : '关'}`}><Sparkles size={14} /><span>建议 {props.inlineSuggestionsEnabled ? '开' : '关'}</span></button><div className="video-status-details"><span className={props.connected ? "ready" : "offline"}><i />{props.connected ? "已连接" : "离线"}</span><span title="注意力后端">{props.attentionBackendLabel}</span>{props.gpuRoutingItems.length > 0 && <details className="gpu-routing-details"><summary title="GPU 路由"><Gauge size={12} />路由：{props.gpuRoutingItems[0].note}</summary><dl>{props.gpuRoutingItems.map(item => <div key={item.label}><dt>{item.label}</dt><dd>{item.note}</dd></div>)}</dl></details>}</div>{active ? <div className="video-render-estimate"><span className="video-render-estimate-heading"><i /><span className="sr-only" role="status" aria-live="polite">{announcedStage}</span><strong>{active.status === 'queued' ? `在渲染队列中等待${active.queuePosition ? ` · 第 ${active.queuePosition} 位` : ''}` : active.progressLabel || '本地渲染中'}</strong><b>{Math.round(active.progress)}%</b></span><span className="video-render-progress"><i style={{ width: `${Math.max(2, active.progress)}%` }} /></span><span className="video-render-metrics"><small>已用时 {formatRuntime(elapsed)}</small>{active.activeNodeId && nodeElapsed !== undefined ? <small title={`当前 ComfyUI 节点 ${active.activeNodeId} 已耗时`}>节点 {active.activeNodeId} · {formatRuntime(nodeElapsed)}</small> : null}{sampler ? <small>第 {sampler.currentStep}/{sampler.totalSteps} 步</small> : null}{sampler?.rate ? <small>{formatStepDuration(sampler.rate)}</small> : null}{nextStepIn !== undefined && sampler?.remainingSteps ? <small>下一步 {formatStepCountdown(nextStepIn)}</small> : null}<small>{remainingMs !== undefined ? `采样剩余约 ${formatRuntime(remainingMs)}` : active.status === 'queued' ? '采样开始后开始计时' : sampler?.remainingSteps === 0 ? '采样完成 · 正在产出结果' : '正在测量采样节奏…'}</small></span></div> : <div className="video-generate-summary" title={blocker || '当前输出设置'}><span>{props.resolution.replace('x', ' × ')}</span><span>{props.duration} 秒</span><span>{quality}</span>{blocker && <em>{blocker}</em>}</div>}<span className="video-generate-spacer" />{active && <button type="button" className="video-cancel-button" disabled={props.cancelling} onClick={props.onCancel}><CircleStop size={16} />{props.cancelling ? '正在停止…' : '取消'}</button>}<button type="button" className="video-generate-button" disabled={props.submitting || Boolean(blocker) || Boolean(active)} title={blocker || (active ? '等待或取消当前渲染。' : '生成视频')} onClick={props.onGenerate}><Play size={18} fill="currentColor" />{props.submitting ? '提交中…' : active ? '渲染中…' : '生成'}</button></footer>
 }
 
 function Inspector({ props, boundScene, selection, selectedFile, selectedReference, onClearSelection, onUpdateScene, onUpdateFile, onPreset, onSceneEditor }: {
@@ -4192,8 +4205,8 @@ function Inspector({ props, boundScene, selection, selectedFile, selectedReferen
       {selectedReference && props.mode === 'reference' && <button type="button" className="video-inline-action video-remove-action" onClick={() => { const index = (selectedFile.kind === 'image' ? props.referenceImages : selectedFile.kind === 'video' ? props.referenceVideos : props.referenceAudios).findIndex(item => item.path === selectedFile.path); if (index >= 0) props.removeReference(selectedFile.kind, index); onClearSelection() }}><Trash2 size={15} />从场景移除</button>}
     </div> : <>
       <div className={`video-preview-health ${h3PreviewReady && props.liveEnabled && props.livePreviewMode !== 'standard' ? 'ready' : ''}`} role="status"><span className="video-preview-health-dot" /><span>{previewStatus}</span></div>
-      <details className="video-inspector-section video-engine-section" open><summary><span>渲染引擎<small>{props.engineSelection.engine.label}</small></span><ChevronDown size={15} /></summary><div className="video-inspector-fields"><EngineSelector engines={props.engineSelection.engines} engineId={props.engineSelection.engineId} health={props.engineSelection.health} checking={props.engineSelection.checking} onChange={props.engineSelection.setEngineId} />{props.engineSwitchReset && <small className="field-help" role="status" aria-live="polite">{props.engineSwitchReset}</small>}{props.engineSelection.engine.kind === 'mmh3' && <small className="field-help" role="status" aria-live="polite">mmh3 用自己的配方渲染，与 ComfyUI 的输出不等价。实时预览帧、放大与续接依赖 ComfyUI 管线，在 mmh3 上不可用。</small>}
-        {props.engineSelection.engines.some((engine) => engine.kind === 'comfy') && props.engineSelection.engines.some((engine) => engine.kind === 'mmh3') && <div className="engine-compare-row"><button type="button" className="secondary-button" disabled={props.engineComparison?.running || props.submitting || props.stillSubmitting} onClick={props.onCompareEngines}>{props.engineComparison?.running ? '双引擎对比运行中…' : '双引擎对比'}</button><small className="field-help">用当前草稿在两台引擎各渲染一次（先 ComfyUI 后 mmh3），并排展示产物与耗时。两个任务都会进入队列。</small></div>}
+      <details className="video-inspector-section video-engine-section" open><summary><span>渲染引擎<small>{props.engineSelection.engine.label}</small></span><ChevronDown size={15} /></summary><div className="video-inspector-fields"><EngineSelector engines={props.engineSelection.engines} engineId={props.engineSelection.engineId} health={props.engineSelection.health} checking={props.engineSelection.checking} onChange={props.engineSelection.setEngineId} />{props.engineSwitchReset && <small className="field-help" role="status" aria-live="polite">{props.engineSwitchReset}</small>}{props.engineSelection.engine.kind === 'mmh3' && <small className="field-help" role="status" aria-live="polite">DavAi 用自己的配方渲染，与 ComfyUI 的输出不等价。实时预览帧、放大与续接依赖 ComfyUI 管线，在 DavAi 上不可用。</small>}
+        {props.engineSelection.engines.some((engine) => engine.kind === 'comfy') && props.engineSelection.engines.some((engine) => engine.kind === 'mmh3') && <div className="engine-compare-row"><button type="button" className="secondary-button" disabled={props.engineComparison?.running || props.submitting || props.stillSubmitting} onClick={props.onCompareEngines}>{props.engineComparison?.running ? '双引擎对比运行中…' : '双引擎对比'}</button><small className="field-help">用当前草稿在两台引擎各渲染一次（先 ComfyUI 后 DavAi），并排展示产物与耗时。两个任务都会进入队列。</small></div>}
         {props.engineComparison && <div className="engine-comparison" role="status" aria-live="polite">
           <div className="engine-comparison-head"><strong>双引擎对比</strong>{props.engineComparison.running && <span className="engine-comparison-phase">{props.engineComparison.phase}</span>}<button type="button" className="icon-button" aria-label="关闭对比结果" onClick={props.onCloseEngineComparison}><X size={14} /></button></div>
           <div className="engine-comparison-grid">{props.engineComparison.runs.map((run) => {
@@ -4207,13 +4220,13 @@ function Inspector({ props, boundScene, selection, selectedFile, selectedReferen
         </div>}
       </div></details>
       <details className="video-inspector-section video-output-section" open><summary><span>输出<small>尺寸、时长与可复现性</small></span><ChevronDown size={15} /></summary><div className="video-inspector-fields video-output-fields"><label className="video-resolution-label">分辨率<select value={props.resolution} onChange={event => props.setResolution(event.target.value)}>{!MINIMAX_VIDEO_RESOLUTIONS.includes(props.resolution) && <option value={props.resolution}>{videoResolutionLabel(props.resolution)}</option>}{(['square', 'landscape', 'portrait', 'ultrawide'] as const).map(orientation => <optgroup key={orientation} label={orientation === 'square' ? '方形' : orientation === 'landscape' ? '横屏' : orientation === 'portrait' ? '竖屏' : '超宽'}>{MINIMAX_VIDEO_RESOLUTION_GROUPS[orientation].map(size => <option value={size} key={size}>{videoResolutionLabel(size)}</option>)}</optgroup>)}</select></label><label>时长<select value={props.duration} onChange={event => props.setDuration(Number(event.target.value))}>{Array.from({ length: 27 }, (_, i) => i * .5 + 2).map(value => <option key={value} value={value}>{value} 秒</option>)}</select></label><label className="video-seed-label">种子<div className="video-seed-field"><input type="number" value={props.seed} min={0} max={999999999999} disabled={props.submitting || props.stillSubmitting} onChange={event => props.setSeed(Math.max(0, Math.floor(Number(event.target.value) || 0)))} aria-label="种子" /><button type="button" onClick={() => { props.setSeedLocked(true); props.setSeed(randomH3Seed(props.seed)) }} title="随机种子" aria-label="随机种子"><Dices size={15} /></button></div></label><label className="video-checkbox video-seed-lock"><input type="checkbox" checked={props.seedLocked} onChange={event => props.setSeedLocked(event.target.checked)} />锁定此种子以获得可复现的结果</label></div></details>
-      <details className="video-inspector-section video-quality-section" open><summary><span>画质与采样<small>{effectiveSteps} 步 · {fixedSteps ? '固定配方' : qualityValue === 'custom' ? '自定义' : '预设管理'}</small></span><ChevronDown size={15} /></summary><div className="video-inspector-fields"><label>画质预设<select value={qualityValue} onChange={event => onPreset(event.target.value as 'off' | '8' | '4' | 'fast' | 'custom')}><option value="off">画质 · 原生</option><option value="8">Turbo 8 · 均衡</option><option value="4" disabled={!props.turbo4Available}>Turbo 4 · 实验</option>{props.mode === 'text' && <option value="fast">极速 · 仅文生视频</option>}<option value="custom">自定义…</option></select></label>{props.mmh3Active && <><label>mmh3 配方<select value={props.mmh3RecipeChoice} onChange={event => props.setMmh3RecipeChoice(event.target.value as Mmh3RecipeChoice)}>{MMH3_RECIPE_CHOICES.map(id => { const availability = props.mmh3TierAvailability[id]; const canvas = id === 'auto' ? null : mmh3TierCanvas(id); const canvasMismatch = Boolean(canvas && (canvas.width !== canvasSize[0] || canvas.height !== canvasSize[1])); const missing = availability?.available === false; return <option value={id} key={id} disabled={(id === 'fast' && props.mode !== 'text') || missing || canvasMismatch}>{id === 'auto' ? '跟随画质预设' : `${MMH3_RECIPE_LABELS[id]}${missing ? ' · 模型缺失' : canvasMismatch ? ` · 仅 ${canvas!.width}×${canvas!.height}` : canvas ? ` · ${canvas.width}×${canvas.height}` : ''}`}</option> })}</select></label><small className="field-help" role="status" aria-live="polite">{!props.mmh3RecipesConnected ? '未连接引擎，按本地配方显示。' : [selectedTierMissing, selectedTierCanvasNote, missingTiersNote].filter(Boolean).join('') || 'mmh3 按配方渲染：画质预设映射为对应配方（原生→引擎标准配方、Turbo 4→FastH3 patch、Turbo 8→lightx2v 8 步、极速→第二实例）。PDMD 2 步与 pi-H3 2 步（VAE/DWD）是 mmh3 专属配方，只能在此选择；pi-H3 的 DWD 变体把末步特征直接出 RGB，带参考图或首尾帧时自动落到 VAE 变体。引擎可达时配方专属参数（lora/patch/attention 等）由引擎配方决定；标准配方没有自带步数，按「采样步数」里选的值运行，Turbo 8 等固定配方仍按自身步数。'}</small>{presetCanvasWarning && <small className="field-help error" role="status" aria-live="polite">{presetCanvasWarning}</small>}</>}<div className="video-step-control"><span><strong>采样步数</strong><small>{fixedSteps ? stepsLockedByRecipe && selectedTier ? `${MMH3_RECIPE_LABELS[selectedTier]} 固定 ${selectedTierSteps} 步（步数属于配方权重）。` : `${props.turbo === '4' ? 'Turbo 4' : '极速'}使用固定的 ${props.turbo === '4' ? 4 : 8} 步配方。选择「自定义」可调整步数。` : qualityValue === 'custom' ? '自定义数值决定渲染时间与精修程度。' : '修改此项会切换到自定义采样。'}</small></span><div><button type="button" aria-label="减少采样步数" disabled={fixedSteps || props.steps <= minSteps} onClick={() => setSteps(props.steps - 1)}>−</button><input type="number" aria-label="采样步数" min={stepMin} max={stepMax} disabled={fixedSteps} value={fixedSteps ? effectiveSteps : stepsDraft} onChange={event => setStepsDraft(event.target.value)} onBlur={commitStepsDraft} onKeyDown={event => { if (event.key === 'Enter') event.currentTarget.blur() }} /><button type="button" aria-label="增加采样步数" disabled={fixedSteps || props.steps >= maxSteps} onClick={() => setSteps(props.steps + 1)}>+</button></div><input className="video-step-slider" type="range" aria-label="采样步数滑块" min={stepMin} max={stepMax} disabled={fixedSteps} value={fixedSteps ? effectiveSteps : props.steps} onChange={event => setSteps(Number(event.target.value))} /></div><div className={`video-quality-note ${qualityValue === 'custom' ? 'custom' : ''}`}><strong>{fixedSteps ? '固定步数配方' : qualityValue === 'custom' ? '自定义采样已启用' : qualityValue === 'off' ? '最高细节' : '加速配方'}</strong><span>{fixedSteps ? stepsLockedByRecipe && selectedTier ? `${MMH3_RECIPE_LABELS[selectedTier]} 的步数属于它的权重，「画质预设」与步数输入都改不动它。` : '选择「自定义」获得可调的 Turbo 8 采样，或选择「原生」获得全画质采样。' : qualityValue === 'custom' ? '所选基础配方支持的自定义范围是 ' + minSteps + '–' + maxSteps + ' 步。' : qualityValue === 'off' ? '原生画质优先细节与一致性，而非速度。' : '官方 Turbo 设置更利于快速迭代。'}</span></div></div></details>
+      <details className="video-inspector-section video-quality-section" open><summary><span>画质与采样<small>{effectiveSteps} 步 · {fixedSteps ? '固定配方' : qualityValue === 'custom' ? '自定义' : '预设管理'}</small></span><ChevronDown size={15} /></summary><div className="video-inspector-fields"><label>画质预设<select value={qualityValue} onChange={event => onPreset(event.target.value as 'off' | '8' | '4' | 'fast' | 'custom')}><option value="off">画质 · 原生</option><option value="8">Turbo 8 · 均衡</option><option value="4" disabled={!props.turbo4Available}>Turbo 4 · 实验</option>{props.mode === 'text' && <option value="fast">极速 · 仅文生视频</option>}<option value="custom">自定义…</option></select></label>{props.mmh3Active && <><label>DavAi 配方<select value={props.mmh3RecipeChoice} onChange={event => props.setMmh3RecipeChoice(event.target.value as Mmh3RecipeChoice)}>{MMH3_RECIPE_CHOICES.map(id => { const availability = props.mmh3TierAvailability[id]; const canvas = id === 'auto' ? null : mmh3TierCanvas(id); const canvasMismatch = Boolean(canvas && (canvas.width !== canvasSize[0] || canvas.height !== canvasSize[1])); const missing = availability?.available === false; return <option value={id} key={id} disabled={(id === 'fast' && props.mode !== 'text') || missing || canvasMismatch}>{id === 'auto' ? '跟随画质预设' : `${MMH3_RECIPE_LABELS[id]}${missing ? ' · 模型缺失' : canvasMismatch ? ` · 仅 ${canvas!.width}×${canvas!.height}` : canvas ? ` · ${canvas.width}×${canvas.height}` : ''}`}</option> })}</select></label><small className="field-help" role="status" aria-live="polite">{!props.mmh3RecipesConnected ? '未连接引擎，按本地配方显示。' : [selectedTierMissing, selectedTierCanvasNote, missingTiersNote].filter(Boolean).join('') || 'DavAi 按配方渲染：画质预设映射为对应配方（原生→引擎标准配方、Turbo 4→FastH3 patch、Turbo 8→lightx2v 8 步、极速→第二实例）。PDMD 2 步与 pi-H3 2 步（VAE/DWD）是 DavAi 专属配方，只能在此选择；pi-H3 的 DWD 变体把末步特征直接出 RGB，带参考图或首尾帧时自动落到 VAE 变体。引擎可达时配方专属参数（lora/patch/attention 等）由引擎配方决定；标准配方没有自带步数，按「采样步数」里选的值运行，Turbo 8 等固定配方仍按自身步数。'}</small>{presetCanvasWarning && <small className="field-help error" role="status" aria-live="polite">{presetCanvasWarning}</small>}</>}<div className="video-step-control"><span><strong>采样步数</strong><small>{fixedSteps ? stepsLockedByRecipe && selectedTier ? `${MMH3_RECIPE_LABELS[selectedTier]} 固定 ${selectedTierSteps} 步（步数属于配方权重）。` : `${props.turbo === '4' ? 'Turbo 4' : '极速'}使用固定的 ${props.turbo === '4' ? 4 : 8} 步配方。选择「自定义」可调整步数。` : qualityValue === 'custom' ? '自定义数值决定渲染时间与精修程度。' : '修改此项会切换到自定义采样。'}</small></span><div><button type="button" aria-label="减少采样步数" disabled={fixedSteps || props.steps <= minSteps} onClick={() => setSteps(props.steps - 1)}>−</button><input type="number" aria-label="采样步数" min={stepMin} max={stepMax} disabled={fixedSteps} value={fixedSteps ? effectiveSteps : stepsDraft} onChange={event => setStepsDraft(event.target.value)} onBlur={commitStepsDraft} onKeyDown={event => { if (event.key === 'Enter') event.currentTarget.blur() }} /><button type="button" aria-label="增加采样步数" disabled={fixedSteps || props.steps >= maxSteps} onClick={() => setSteps(props.steps + 1)}>+</button></div><input className="video-step-slider" type="range" aria-label="采样步数滑块" min={stepMin} max={stepMax} disabled={fixedSteps} value={fixedSteps ? effectiveSteps : props.steps} onChange={event => setSteps(Number(event.target.value))} /></div><div className={`video-quality-note ${qualityValue === 'custom' ? 'custom' : ''}`}><strong>{fixedSteps ? '固定步数配方' : qualityValue === 'custom' ? '自定义采样已启用' : qualityValue === 'off' ? '最高细节' : '加速配方'}</strong><span>{fixedSteps ? stepsLockedByRecipe && selectedTier ? `${MMH3_RECIPE_LABELS[selectedTier]} 的步数属于它的权重，「画质预设」与步数输入都改不动它。` : '选择「自定义」获得可调的 Turbo 8 采样，或选择「原生」获得全画质采样。' : qualityValue === 'custom' ? '所选基础配方支持的自定义范围是 ' + minSteps + '–' + maxSteps + ' 步。' : qualityValue === 'off' ? '原生画质优先细节与一致性，而非速度。' : '官方 Turbo 设置更利于快速迭代。'}</span></div></div></details>
       <details className="video-inspector-section video-preview-section" open><summary><span>实时预览<small>{props.liveEnabled ? '渲染时的中间帧' : '关闭 · 进度仍然可见'}</small></span><ChevronDown size={15} /></summary><div className="video-inspector-fields"><label className="video-checkbox"><input type="checkbox" checked={props.liveEnabled} onChange={event => props.setLiveEnabled(event.target.checked)} />生成时显示实时预览</label><small className="field-help">关闭后，新渲染会跳过预览节点。进度与已保存的输出不受影响。</small>{props.liveEnabled && <label>预览来源<select value={props.livePreviewMode} onChange={event => props.setLivePreviewMode(event.target.value as typeof props.livePreviewMode)}><option value="auto">自动 · H3 就绪后使用动态预览</option><option value="standard">标准首帧</option><option value="h3-override">必须使用 H3 动态预览</option></select></label>}</div></details>
       <details className="video-inspector-section video-advanced-section" open={advancedOpen} onToggle={event => { setAdvancedOpen(event.currentTarget.open); props.setAdvanced(event.currentTarget.open) }}><summary>高级<ChevronDown size={15} /></summary><div className="video-inspector-fields">
         <button type="button" className="video-inline-action" onClick={onSceneEditor}><SlidersHorizontal size={15} />编辑场景结构与连贯性</button>
         {props.mode === 'reference' && <><button type="button" className="video-inline-action" onClick={() => setDialogueOpen(true)}><MessageSquareText size={15} />角色对白</button><button type="button" className="video-inline-action" disabled={props.stillSubmitting} onClick={props.onGenerateStill}><ImagePlus size={15} />生成参考静帧</button><label>参考图保真度<select value={props.refImageSize} onChange={event => props.setRefImageSize(event.target.value as 'match' | 'max')}><option value="match">均衡</option><option value="max">最大身份保留</option></select></label><label>服装行为<select value={props.clothingPolicy} onChange={event => props.setClothingPolicy(event.target.value as typeof props.clothingPolicy)}><option value="wardrobe">指定服装</option><option value="underwear">内衣</option><option value="unrestricted">不受限</option></select></label></>}
         <label className="video-checkbox"><input type="checkbox" checked={props.noDialogue} onChange={event => props.setNoDialogue(event.target.checked)} />无对白</label><label className="video-checkbox"><input type="checkbox" checked={props.naturalMovement} onChange={event => props.setNaturalMovement(event.target.checked)} />自然运动</label>
-        <label>精修与放大<select value={props.upscaleMode} disabled={props.mmh3Active} title={props.mmh3Active ? '精修与放大依赖 ComfyUI 渲染管线，mmh3 引擎下不可用。' : undefined} onChange={event => props.setUpscaleMode(event.target.value as UpscaleMode)}><option value="off">关闭</option><option value="refine">精修 · 原分辨率</option><option value="h3" disabled={!props.h3LearnedUpscaleAvailable}>精修 + 放大 · H3 2×</option><option value="ltx" disabled={!props.ltxAvailable}>LTX 2.5 · 2×</option><option value="rtx" disabled={!props.rtxModels.length}>RTX 逐帧 · 2×</option></select></label>{props.mmh3Active && props.upscaleMode !== 'off' && <small className="field-help" role="status">已选择的精修/放大依赖 ComfyUI 渲染管线，mmh3 渲染不会执行它。切回 ComfyUI 引擎即可恢复。</small>}{props.upscaleMode === 'rtx' && <label>RTX 模型<select value={props.rtxModel} onChange={event => props.setRtxModel(event.target.value)}>{props.rtxModels.map(name => <option key={name}>{name}</option>)}</select></label>}{props.upscaleMode === 'refine' && <><label>精修步数<input type="number" min={1} max={30} value={props.h3RefineSteps} onChange={event => props.setH3RefineSteps(Math.max(1, Math.min(30, Math.round(Number(event.target.value)) || 1)))} /></label><label>精修强度<input type="number" min={0.01} max={1} step={0.05} value={props.h3RefineDenoise} onChange={event => props.setH3RefineDenoise(Math.max(0.01, Math.min(1, Number(event.target.value) || 0.01)))} /></label></>}{props.upscaleMode === 'h3' && <><label>精修步数<input type="number" min={1} max={30} value={props.h3ProRefineSteps} onChange={event => props.setH3ProRefineSteps(Number(event.target.value))} /></label><label className="video-checkbox"><input type="checkbox" checked={props.h3ProReview} onChange={event => props.setH3ProReview(event.target.checked)} />先审阅第一遍</label></>}
+        <label>精修与放大<select value={props.upscaleMode} disabled={props.mmh3Active} title={props.mmh3Active ? '精修与放大依赖 ComfyUI 渲染管线，DavAi 引擎下不可用。' : undefined} onChange={event => props.setUpscaleMode(event.target.value as UpscaleMode)}><option value="off">关闭</option><option value="refine">精修 · 原分辨率</option><option value="h3" disabled={!props.h3LearnedUpscaleAvailable}>精修 + 放大 · H3 2×</option><option value="ltx" disabled={!props.ltxAvailable}>LTX 2.5 · 2×</option><option value="rtx" disabled={!props.rtxModels.length}>RTX 逐帧 · 2×</option></select></label>{props.mmh3Active && props.upscaleMode !== 'off' && <small className="field-help" role="status">已选择的精修/放大依赖 ComfyUI 渲染管线，DavAi 渲染不会执行它。切回 ComfyUI 引擎即可恢复。</small>}{props.upscaleMode === 'rtx' && <label>RTX 模型<select value={props.rtxModel} onChange={event => props.setRtxModel(event.target.value)}>{props.rtxModels.map(name => <option key={name}>{name}</option>)}</select></label>}{props.upscaleMode === 'refine' && <><label>精修步数<input type="number" min={1} max={30} value={props.h3RefineSteps} onChange={event => props.setH3RefineSteps(Math.max(1, Math.min(30, Math.round(Number(event.target.value)) || 1)))} /></label><label>精修强度<input type="number" min={0.01} max={1} step={0.05} value={props.h3RefineDenoise} onChange={event => props.setH3RefineDenoise(Math.max(0.01, Math.min(1, Number(event.target.value) || 0.01)))} /></label></>}{props.upscaleMode === 'h3' && <><label>精修步数<input type="number" min={1} max={30} value={props.h3ProRefineSteps} onChange={event => props.setH3ProRefineSteps(Number(event.target.value))} /></label><label className="video-checkbox"><input type="checkbox" checked={props.h3ProReview} onChange={event => props.setH3ProReview(event.target.checked)} />先审阅第一遍</label></>}
         <div className="video-advanced-divider">自定义采样</div><label className="video-checkbox"><input type="checkbox" checked={qualityValue === 'custom'} onChange={event => onPreset(event.target.checked ? 'custom' : props.turbo)} />启用自定义数值</label>
         {qualityValue === 'custom' && <><label>基础配方<select value={props.turbo} onChange={event => props.setTurbo(event.target.value as typeof props.turbo)}><option value="off">原生</option><option value="8">Turbo 8</option><option value="4" disabled={!props.turbo4Available}>Turbo 4</option>{props.mode === 'text' && <option value="fast">极速文生视频</option>}</select></label>{props.turbo === '8' && <label>Turbo 配置<select value={props.turbo8Profile} onChange={event => props.setTurbo8Profile(event.target.value as Turbo8Profile)}><option value="stable">稳定</option><option value="balanced">均衡</option><option value="motion">运动</option><option value="euler-beta">Euler + Beta · 受控测试</option></select></label>}<label>采样器<select value={props.sampler} onChange={event => { props.setSampler(event.target.value); props.setExperimentalSampling(true) }}>{[...new Set([props.sampler, 'res_multistep', 'euler', ...choices(props.info, 'KSamplerSelect', 'sampler_name')])].map(value => <option key={value}>{value}</option>)}</select></label><label>调度器<select value={props.scheduler} onChange={event => { props.setScheduler(event.target.value); props.setExperimentalSampling(true) }}>{[...new Set([props.scheduler, 'simple', 'beta', ...choices(props.info, 'BasicScheduler', 'scheduler')])].map(value => <option key={value}>{value}</option>)}</select></label><label>文本编码器<select value={props.textEncoderPreference} onChange={event => props.setTextEncoderPreference(event.target.value as typeof props.textEncoderPreference)}><option value="fast">极速</option><option value="quality">画质</option></select></label><label>官方 Turbo LoRA 强度<input type="number" min={0} max={2} step={.05} value={props.loraStrength} onChange={event => props.setLoraStrength(Number(event.target.value))} /></label><label>Sigma 偏移<select value={props.sigmaShiftMode} onChange={event => props.setSigmaShiftMode(event.target.value as typeof props.sigmaShiftMode)}><option value="model">模型默认</option><option value="custom">自定义</option></select></label>{props.sigmaShiftMode === 'custom' && <><label>视频偏移<input type="number" min={.01} max={100} step={.01} value={props.shiftVideo} onChange={event => props.setShiftVideo(Number(event.target.value))} /></label><label>音频偏移<input type="number" min={.01} max={100} step={.01} value={props.shiftAudio} onChange={event => props.setShiftAudio(Number(event.target.value))} /></label></>}{props.userLoras.map((slot, index) => <div className="video-lora-row" key={index}><label>LoRA {index + 1}<select value={slot.name} onChange={event => props.setUserLoras(props.userLoras.map((item, i) => i === index ? { ...item, name: event.target.value } : item))}><option value="">无</option>{props.userLoraChoices.map(name => <option key={name}>{name}</option>)}</select></label><input aria-label={`LoRA ${index + 1} 强度`} type="number" min={0} max={2} step={.05} disabled={!slot.name} value={slot.strength} onChange={event => props.setUserLoras(props.userLoras.map((item, i) => i === index ? { ...item, strength: Number(event.target.value) } : item))} /></div>)}</>}
       </div></details>
@@ -4265,13 +4278,13 @@ function VideoWorkspaceShell(props: VideoShellProps) {
   useEffect(() => { const popup = popoutRef.current; if (popup && !popup.closed && popup.document.documentElement.dataset.theme !== document.documentElement.dataset.theme) popup.document.documentElement.dataset.theme = document.documentElement.dataset.theme })
   const assetRail = <AssetRail props={props} onSelect={file => { setRailAsset(file); const ref = boundScene.references.find(item => item.file.path === file.path); setSelection(ref ? { kind: 'reference', id: ref.id } : { kind: 'scene' }); setActiveSection('settings') }} />
   return <div className="video-workspace-shell">
-    <ModeBar projectName={props.projectName} onOpenProjects={props.onOpenProjects} connected={props.connected} modelReady={props.modelReady} onOpenSettings={props.onOpenSettings} onOpenCompare={props.onOpenCompare} compareOpen={props.compareOpen} onOpenNavigator={props.onOpenNavigator} onReset={props.onReset} />
+    <div className="page-heading video-page-heading"><div><h1>H3 视频</h1><p>用文字、图片或参考图生成视频，支持 T2V、I2V、Ref2VA。</p></div></div>
     <div className="video-workspace-main">
       <div className="video-workbench">
         <WorkspaceSectionTabs<H3Section> tabs={h3Sections} active={activeSection} onChange={setActiveSection} label="H3 工作流分区" />
         <div className="video-workbench-content">
           <section className="video-workspace-tab-panel" aria-label="来源" hidden={activeSection !== 'source'}>
-            <div className="video-workflow-intro"><h2>选择素材来源</h2><p>选择视频模式，并添加用于指导本次镜头的媒体。</p></div>
+            <div className="video-workflow-intro"><h2>素材来源</h2><p>选择视频模式，并添加用于指导本次镜头的媒体。</p></div>
             <nav className="video-source-modes" aria-label="视频输入模式">{videoModeLabels.map(([id, label]) => <button key={id} type="button" aria-pressed={props.mode === id} title={modeInfo.find(item => item.id === id)?.note} className={props.mode === id ? 'active' : ''} onClick={() => { setSelection({ kind: 'scene' }); setRailAsset(null); if (id !== 'text' && props.turbo === 'fast') choosePreset('off'); props.setMode(id) }}>{label}</button>)}</nav>
             <ModeInputStrip props={props} boundScene={boundScene} selection={selection} onSelect={value => { setRailAsset(null); setSelection(value); setActiveSection('settings') }} />
             <KeyframeStrip props={props} />
@@ -4302,350 +4315,6 @@ function VideoWorkspaceShell(props: VideoShellProps) {
 }
 
 /** Previous production surface retained as a compatibility reference during the Video workspace rollout. */
-export function LegacyCreateView(props: CreateViewProps) {
-  const {
-    info, gpuRoutingSummary, gpuRoutingWarning, renderIntents, onApplyIntent, onSaveIntent, onDeleteIntent, sampler, setSampler, scheduler, setScheduler, experimentalSampling, setExperimentalSampling, refImageSize, setRefImageSize,
-    sigmaShiftMode, setSigmaShiftMode, shiftVideo, setShiftVideo, shiftAudio, setShiftAudio, loraStrength, setLoraStrength, userLoras, setUserLoras, userLoraChoices, liveEnabled, setLiveEnabled, livePreviewMode, setLivePreviewMode, liveConnected, livePreview, blurNsfwPreview,
-    upscaleMode, setUpscaleMode, h3ProReview, setH3ProReview, h3ProRefineSteps, setH3ProRefineSteps, h3RefineSteps, setH3RefineSteps, h3RefineDenoise, setH3RefineDenoise, h3LearnedUpscaleAvailable, h3LearnedUpscaleMissingNodes, h3LearnedUpscaleModelDetected, h3LearnedUpscaleDirectory, ltxAvailable, ltxMissingNodes, noDialogue, setNoDialogue, naturalMovement, setNaturalMovement, clothingPolicy, setClothingPolicy, rtxModels, rtxModel, setRtxModel, updateReference,
-    mode, setMode, prompt, setPrompt, duration, setDuration, resolution, setResolution, turbo, setTurbo, turbo8Profile, setTurbo8Profile, textEncoderPreference, setTextEncoderPreference, steps, setSteps,
-    seed, setSeed, seedLocked, setSeedLocked, advanced, setAdvanced, firstFrame, lastFrame, setFirstFrame, setLastFrame, chooseMedia,
-    referenceImages, referenceVideos, referenceAudios, characters, wardrobes, locations, accessories, selectedCharacterIds, selectedLocationIds, removeCharacter, characterDetailReferencesEnabled, loadCharacter, loadWardrobe, loadLocation, loadAccessory, refreshSourceMedia, removeReference, chooseReference, editVideoReference, h3Validated, turbo4Available, modelReady, selection,
-    submitting, stillSubmitting, renderAnyway, connected, ollamaAvailable, ollamaModel, llmProviderLabel, promptSuggestion, promptingTool, dialogueGenerating,
-    onPromptTool, onGenerateDialogue, onUseSuggestion, onDismissSuggestion, onSendStillToI2v, onContinue, onContinueReference, onContinueH3Pro, latestJob,
-  } = props
-  const { sceneState, setSceneState } = props
-  const sourceMediaTriggerRef = useRef<HTMLButtonElement>(null)
-  const sceneToolsRef = useRef<HTMLDetailsElement>(null)
-  const sourceMediaCloseRef = useRef<HTMLButtonElement>(null)
-  const dialogueTriggerRef = useRef<HTMLButtonElement>(null)
-  const [sourceMediaOpen, setSourceMediaOpen] = useState(false)
-  const [dialogueOpen, setDialogueOpen] = useState(false)
-  const [intentBuilderOpen, setIntentBuilderOpen] = useState(false)
-  const [activeIntentId, setActiveIntentId] = useState('')
-  const [inspectorTab, setInspectorTab] = useState<'preview' | 'state'>('state')
-  const [renderRailWidth, setRenderRailWidth] = useState(initialRenderRailWidth)
-  const [inspectorSelection, setInspectorSelection] = useState<SceneInspectorSelection>({ kind: 'scene' })
-  const [previewPopoutRoot, setPreviewPopoutRoot] = useState<HTMLElement | null>(null)
-  const previewPopoutRef = useRef<Window | null>(null)
-  const h3PreviewOverrideAvailable = Boolean(findH3PreviewOverrideNode(info))
-  const h3AnimatedPreviewReady = h3PreviewOverrideAvailable && Boolean(selection.previewVae)
-  useEffect(() => localStorage.setItem('minimax.renderRailWidth', String(renderRailWidth)), [renderRailWidth])
-  const startRenderRailResize = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    event.preventDefault()
-    const startX = event.clientX
-    const startWidth = renderRailWidth
-    document.body.classList.add('resizing-workspace-rail')
-    const onMove = (moveEvent: PointerEvent) => setRenderRailWidth(clampRenderRailWidth(startWidth - (moveEvent.clientX - startX)))
-    const onEnd = () => {
-      document.body.classList.remove('resizing-workspace-rail')
-      window.removeEventListener('pointermove', onMove)
-      window.removeEventListener('pointerup', onEnd)
-      window.removeEventListener('pointercancel', onEnd)
-    }
-    window.addEventListener('pointermove', onMove)
-    window.addEventListener('pointerup', onEnd, { once: true })
-    window.addEventListener('pointercancel', onEnd, { once: true })
-  }
-  const selectedCharacters = selectedCharacterIds.map((id) => characters.find((character) => character.id === id)).filter(Boolean) as CharacterProject[]
-  const selectedLocations = selectedLocationIds.map((id) => locations.find((location) => location.id === id)).filter(Boolean) as LocationProject[]
-  const selectedBindings = allocateWorkspaceReferences(selectedCharacters.map((character) => ({ id: character.id, name: character.name, identity: characterReferences(character), detailReferences: characterDetailReferencesEnabled ? character.detailReferences : [], hairStyleIds: character.hairStyleIds, wardrobeIds: character.wardrobeIds, accessoryIds: character.accessoryIds })), wardrobes, selectedLocations.map((location) => ({ id: location.id, name: location.name, images: locationReferences(location), environmentMode: location.environmentMode, locationContext: location.locationContext, accuracyDetails: location.accuracyDetails })))
-  const renderBindings = resolveRenderReferenceBindings(referenceImages, selectedBindings, clothingPolicy)
-  const builderReferenceImages = renderBindings.map((binding) => binding.file)
-  const boundScene = bindSceneReferences(sceneState, renderBindings, referenceVideos, referenceAudios, firstFrame, lastFrame)
-  const sceneCompilation = compileScene(boundScene)
-  const frameZeroGuide = boundScene.references.find(ref => ref.file.kind === 'image' && ref.anchor === 'opening')
-  const frameZeroCandidates = boundScene.references.filter(ref => ref.file.kind === 'image')
-  const sourceMediaCount = referenceImages.length + referenceVideos.length + referenceAudios.length
-  const shotBlocker = mode === 'image' && !firstFrame ? '请在「素材来源」中添加首帧。'
-    : mode === 'frames' && !lastFrame ? '请在「素材来源」中添加尾帧。'
-    : mode === 'reference' && (referenceImages.length > 9 || referenceVideos.length > 3 || referenceAudios.length > 3) ? '素材来源请控制在 9 张图片、3 个视频与 3 个音频文件以内。'
-    : ''
-  const sceneBlocker = sceneCompilation.conflicts.find(item => item.severity === 'error')?.message || ''
-  const engineGate = props.mmh3Active ? props.mmh3Blocker
-    : !connected ? '请通过本地引擎或设置连接 ComfyUI。'
-    : !modelReady ? '请在设置中检查所需的 H3 模型。'
-    : liveEnabled && livePreviewMode === 'h3-override' && (!h3PreviewOverrideAvailable || !selection.previewVae) ? '请选择自动预览，或安装 H3 预览节点与解码器。'
-    : upscaleMode === 'h3' && !h3LearnedUpscaleAvailable ? '请关闭放大或安装 H3 放大模型。'
-    : upscaleMode === 'ltx' && !ltxAvailable ? '请关闭放大或安装 LTX 放大所需组件。'
-    : upscaleMode === 'rtx' && !rtxModel ? '请选择 RTX 放大模型或关闭放大。' : ''
-  const renderBlocker = shotBlocker || (!renderAnyway ? sceneBlocker : '') || (mode === 'reference' && boundScene.references.some(ref => ref.anchor) && !info.MiniMaxH3AddGuide && !props.mmh3Active ? '首尾帧锚定需要 MiniMaxH3AddGuide。请更新 ComfyUI、关闭首帧 0 引导，或改用关键帧模式。' : '') || engineGate
-  const effectiveSteps = h3SamplingSteps(turbo, steps)
-  const activeLiveJob = latestJob && latestJob.mediaType !== 'image' && ['running', 'queued'].includes(latestJob.status) ? latestJob : null
-  const livePreviewForActiveJob = activeLiveJob && liveEnabled && livePreview?.promptId === activeLiveJob.promptId ? livePreview : null
-  const closeSourceMedia = useCallback(() => {
-    setSourceMediaOpen(false)
-    window.requestAnimationFrame(() => sourceMediaTriggerRef.current?.focus())
-  }, [])
-  const keepSourceMediaFocus = (event: ReactKeyboardEvent<HTMLElement>) => {
-    if (event.key !== 'Tab') return
-    const controls = [...event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), summary, select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])')]
-    const first = controls[0]
-    const last = controls.at(-1)
-    if (!first || !last) return
-    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus() }
-    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus() }
-  }
-  useEffect(() => {
-    if (!sourceMediaOpen) return
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') closeSourceMedia()
-    }
-    window.addEventListener('keydown', closeOnEscape)
-    window.requestAnimationFrame(() => sourceMediaCloseRef.current?.focus())
-    return () => window.removeEventListener('keydown', closeOnEscape)
-  }, [closeSourceMedia, sourceMediaOpen])
-  useEffect(() => {
-    if (mode !== 'reference' && sourceMediaOpen) setSourceMediaOpen(false)
-  }, [mode, sourceMediaOpen])
-  const insertPromptText = (text: string) => setPrompt([prompt, text].filter(Boolean).join("\n"))
-  const closeDialogue = useCallback(() => {
-    setDialogueOpen(false)
-    window.requestAnimationFrame(() => dialogueTriggerRef.current?.focus())
-  }, [])
-  useEffect(() => () => { previewPopoutRef.current?.close() }, [])
-  // Same handle-write sync for the preview monitor popout.
-  useEffect(() => { const popup = previewPopoutRef.current; if (popup && !popup.closed && popup.document.documentElement.dataset.theme !== document.documentElement.dataset.theme) popup.document.documentElement.dataset.theme = document.documentElement.dataset.theme })
-  const detachPreview = () => {
-    if (previewPopoutRef.current && !previewPopoutRef.current.closed) { previewPopoutRef.current.focus(); return }
-    const popup = window.open('', 'davai-video-studio-preview', 'popup=yes,width=1080,height=720,resizable=yes')
-    if (!popup) return
-    popup.document.title = 'DavAi Video Studio · 预览监视器'
-    popup.document.documentElement.className = 'preview-popout-document'
-    popup.document.documentElement.dataset.theme = document.documentElement.dataset.theme
-    popup.document.head.querySelectorAll('link[rel="stylesheet"], style').forEach((node) => node.remove())
-    document.querySelectorAll<HTMLLinkElement | HTMLStyleElement>('link[rel="stylesheet"], style').forEach((node) => {
-      const clone = node.cloneNode(true) as HTMLLinkElement | HTMLStyleElement
-      if (clone.tagName === 'LINK' && node.tagName === 'LINK') (clone as HTMLLinkElement).href = (node as HTMLLinkElement).href
-      popup.document.head.appendChild(clone)
-    })
-    popup.document.body.className = 'preview-popout-body'
-    popup.document.body.replaceChildren()
-    const root = popup.document.createElement('main')
-    root.id = 'preview-popout-root'
-    popup.document.body.appendChild(root)
-    previewPopoutRef.current = popup
-    setPreviewPopoutRoot(root)
-    popup.addEventListener('beforeunload', () => { previewPopoutRef.current = null; setPreviewPopoutRoot(null) }, { once: true })
-    popup.focus()
-  }
-  const smartCharacterOptions = characters.filter((character) => characterReferences(character, characterDetailReferencesEnabled).length > 0).map((character) => {
-    const projected = selectedCharacterIds.includes(character.id) ? selectedCharacters : [...selectedCharacters, character]
-    const projectedBindings = allocateWorkspaceReferences(projected.map((item) => ({ id: item.id, name: item.name, identity: characterReferences(item), detailReferences: characterDetailReferencesEnabled ? item.detailReferences : [], hairStyleIds: item.hairStyleIds, wardrobeIds: item.wardrobeIds, accessoryIds: item.accessoryIds })), wardrobes, selectedLocations.map((location) => ({ id: location.id, name: location.name, images: locationReferences(location), environmentMode: location.environmentMode, locationContext: location.locationContext, accuracyDetails: location.accuracyDetails })))
-    const wardrobeCount = projectedBindings.filter((binding) => binding.characterId === character.id && binding.purpose === 'wardrobe').length
-    return { id: `character.${character.id}`, category: 'character' as const, label: character.name, description: wardrobeCount ? `${character.description || '角色工作室身份'} · 服装独立` : character.description || '角色工作室身份', insertion: `Character: ${character.name}.`, thumbnail: characterReferences(character, characterDetailReferencesEnabled)[0]?.preview, meta: `已分配 ${projectedBindings.filter((binding) => binding.characterId === character.id).length} 个参考`, onSelect: (nextPrompt: string) => { setPrompt(nextPrompt); loadCharacter(character.id) } }
-  })
-  const smartWardrobeOptions = wardrobes.filter((wardrobe) => wardrobeReferences(wardrobe).length > 0).map((wardrobe) => { const files = wardrobeReferences(wardrobe).slice(0, 9); const tags = files.map((_, index) => `<Picture ${index + 1}>`).join(', ').replace(/, ([^,]+)$/, ' and $1'); return { id: `wardrobe.${wardrobe.id}`, category: 'wardrobe' as const, label: wardrobe.name, description: wardrobe.description || '已确认的服装工作室搭配', insertion: `Wardrobe: apply the approved ${wardrobe.name} outfit from ${tags}; preserve its garments, materials, colors, fit, and accessories.`, thumbnail: files[0]?.preview, meta: `${files.length} 个已通过`, onSelect: (nextPrompt: string) => { setPrompt(nextPrompt); loadWardrobe(wardrobe.id) } } })
-  const smartLocationOptions = locations.filter((location) => locationReferences(location).length > 0).map((location) => { const files = locationReferences(location); const projected = selectedLocationIds.includes(location.id) ? selectedLocations : [...selectedLocations, location]; const projectedBindings = allocateWorkspaceReferences(selectedCharacters.map((character) => ({ id: character.id, name: character.name, identity: characterReferences(character), detailReferences: characterDetailReferencesEnabled ? character.detailReferences : [], hairStyleIds: character.hairStyleIds, wardrobeIds: character.wardrobeIds, accessoryIds: character.accessoryIds })), wardrobes, projected.map((item) => ({ id: item.id, name: item.name, images: locationReferences(item), environmentMode: item.environmentMode, locationContext: item.locationContext, accuracyDetails: item.accuracyDetails }))); return { id: `location.${location.id}`, category: 'location' as const, label: location.name, description: location.description || '已确认的地点工作室环境', insertion: `Location: ${location.name}.`, thumbnail: files[0]?.preview, meta: `已分配 ${projectedBindings.filter((binding) => binding.locationId === location.id).length} 个视角`, onSelect: (nextPrompt: string) => { setPrompt(nextPrompt); loadLocation(location.id) } } })
-  const applyCreatePreset = (preset: 'quality' | 'turbo' | 'preview') => {
-    const [width, height] = resolution.split('x').map(Number)
-    const portrait = height > width
-    const square = height === width
-    const base = preset === 'preview' ? square ? '640x640' : portrait ? '480x864' : '864x480' : square ? '768x768' : portrait ? '768x1344' : '1344x768'
-    setResolution(base)
-    setTurbo(preset === 'quality' ? 'off' : '8')
-    setTurbo8Profile('balanced')
-    setSteps(preset === 'quality' ? 30 : 8); setSampler('res_multistep'); setScheduler('simple'); setExperimentalSampling(false)
-    setSigmaShiftMode('model'); setShiftVideo(12); setShiftAudio(3); setLoraStrength(1); setUpscaleMode('off')
-  }
-  const currentIntentValues: RenderSettingsPreset['values'] = { resolution, duration, turbo, steps, sampler, scheduler, experimentalSampling, refImageSize, livePreview: liveEnabled, sigmaShiftMode, shiftVideo, shiftAudio, loraStrength, upscaleMode, h3RefineSteps, h3RefineDenoise, textEncoderPreference, turbo8Profile, userLoras: userLoras.map((item) => ({ ...item })), rtxModel, livePreviewMode, noDialogue, naturalMovement, clothingPolicy, seed, seedLocked }
-  const selectIntent = (id: string) => {
-    setActiveIntentId(id)
-    const intent = renderIntents.find((item) => item.id === id)
-    if (intent) onApplyIntent(intent)
-  }
-  const setUserLoraSlot = (index: number, patch: Partial<{ name: string; strength: number }>) => setUserLoras(userLoras.map((slot, slotIndex) => slotIndex === index ? { ...slot, ...patch } : slot))
-  // Option tuples pair a stored enum value with its Chinese label. The stored
-  // values stay English because they are persisted settings.
-  const turboFastValue = 'fast'
-  const turbo8BalancedValue = 'balanced'
-  const textEncoderFastValue = 'fast'
-  return (
-    <div className="create-page minimax-workspace">
-      <div className="page-heading">
-        <div><p className="eyebrow">创作 · MINIMAX H3</p><h1>视频创作</h1><p>借助参考素材、可复用资产与聚焦的生产控件生成电影级视频。</p></div>
-        <div className="heading-actions"><div className="heading-model-card"><span><small>模型</small><strong>MiniMax H3</strong><em>{modeInfo.find((item) => item.id === mode)?.note ?? '视频生成'}</em></span><Film size={22} /></div><div className="heading-state"><span className={modelReady && h3Validated ? 'ok' : 'warn'}>{modelReady && h3Validated ? <Check size={15} /> : <AlertCircle size={15} />}{!modelReady ? '请检查模型路径' : h3Validated ? 'H3 组件已验证' : '自定义 H3 组件'}</span></div></div>
-      </div>
-
-
-
-      <div className="workspace-grid" style={{ '--render-rail-width': `${renderRailWidth}px` } as CSSProperties}>
-        <section className="composer-panel">
-          <div className="workspace-command-deck">
-            <details ref={sceneToolsRef} className="scene-tools-menu create-options-menu">
-              <summary><Menu size={15} /><span><strong>场景工具</strong><small>{ollamaAvailable ? `${ollamaModel} · 本地` : `${llmProviderLabel} 离线`}</small></span><ChevronDown size={14} /></summary>
-              <div className="scene-tools-menu-panel create-options-menu-panel">
-                <div className="create-options-actions" aria-label="场景工具">
-                <button type="button" aria-label="精修场景" onClick={() => { if (sceneToolsRef.current) sceneToolsRef.current.open = false; onPromptTool('enhance') }} disabled={!ollamaAvailable || Boolean(promptingTool)}>{promptingTool === 'enhance' ? <LoaderCircle size={14} className="spin" /> : <WandSparkles size={14} />}<span><strong>精修场景</strong><small>润色已写好的镜头描述</small></span></button>
-                <button type="button" aria-label="生成镜头时间线" onClick={() => { if (sceneToolsRef.current) sceneToolsRef.current.open = false; onPromptTool('timeline') }} disabled={!ollamaAvailable || Boolean(promptingTool)}>{promptingTool === 'timeline' ? <LoaderCircle size={14} className="spin" /> : <Clock3 size={14} />}<span><strong>镜头时间线</strong><small>编排带时长的镜头序列</small></span></button>
-                <button type="button" aria-label="执行声音处理" onClick={() => { if (sceneToolsRef.current) sceneToolsRef.current.open = false; onPromptTool('audio') }} disabled={!ollamaAvailable || Boolean(promptingTool)}>{promptingTool === 'audio' ? <LoaderCircle size={14} className="spin" /> : <Volume2 size={14} />}<span><strong>声音处理</strong><small>优化环境声与音效提示</small></span></button>
-                {mode === 'reference' && <button ref={dialogueTriggerRef} type="button" aria-label="打开角色对白" onClick={() => { if (sceneToolsRef.current) sceneToolsRef.current.open = false; setDialogueOpen(true) }}><MessageSquareText size={14} /><span><strong>角色对白</strong><small>撰写可表演的对白</small></span></button>}
-                </div>
-              </div>
-            </details>
-          </div>
-
-          <section id="workspace-direction" className={`create-section create-direction-section ${mode === 'reference' ? 'reference-prompt-builder' : ''}`}>
-            <div className="create-section-heading"><span><WandSparkles size={15} /></span><div><strong>{'场景编排器'}</strong><small>{'直接编排场景，H3 部分交给编译器。'}</small></div><em className={prompt.trim() ? 'complete' : ''}>{prompt.trim() ? '已完成' : '必填'}</em></div>
-          <div className="field-group prompt-field">
-<SceneComposer selection={inspectorSelection} onInspect={setInspectorSelection} onRemoveCharacter={(characterId) => { setInspectorSelection({ kind: 'scene' }); removeCharacter(characterId) }} onUpdateReferenceFile={(path, next) => { const index = referenceImages.findIndex((file) => file.path === path); if (index >= 0) updateReference(index, next) }} onAnalyzeReference={ollamaAvailable ? props.onAnalyzeReference : undefined} state={boundScene} onChange={next => { setSceneState(next); if (mode !== 'reference' && mode !== 'text') { setFirstFrame(next.references.find(ref => ref.anchor === 'opening')?.file || null); setLastFrame(next.references.find(ref => ref.anchor === 'ending')?.file || null) } }} options={[...smartCharacterOptions, ...smartWardrobeOptions, ...smartLocationOptions]} onAddReference={() => { if (mode === 'image' || mode === 'frames') { document.getElementById('workspace-sources')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return } setMode('reference'); void refreshSourceMedia().then(() => setSourceMediaOpen(true)) }} onManageReferences={() => { if (mode === 'image' || mode === 'frames') { document.getElementById('workspace-sources')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return } setMode('reference'); void refreshSourceMedia().then(() => setSourceMediaOpen(true)) }} />
-            {promptSuggestion && (
-              <div className="assistant-result" role="status">
-                <div className="assistant-result-heading"><span><Sparkles size={14} />本地建议</span><small>替换提示词前请先审阅</small></div>
-                <textarea aria-label={`${llmProviderLabel} 提示词建议`} value={promptSuggestion} readOnly />
-                <div className="assistant-actions"><button type="button" className="secondary-button" onClick={onDismissSuggestion}>忽略</button><button type="button" className="primary-button" onClick={onUseSuggestion}><Check size={14} />使用建议</button></div>
-              </div>
-            )}
-          </div>
-          </section>
-
-          {(mode === 'image' || mode === 'frames') && <section id="workspace-sources" className="create-section create-input-section">
-            <div className="create-section-heading"><span><ImageIcon size={15} /></span><div><strong>素材来源</strong><small>{mode === 'frames' ? '设置开场与收尾构图。' : '选择这个镜头的起始画面。'}</small></div><em className={firstFrame && (mode !== 'frames' || lastFrame) ? 'complete' : ''}>{mode === 'frames' ? `${Number(Boolean(firstFrame)) + Number(Boolean(lastFrame))} / 2` : firstFrame ? '已完成' : '必填'}</em></div>
-          {(mode === 'image' || mode === 'frames') && (
-            <div className={`frame-grid ${mode === 'image' ? 'single' : ''}`}>
-              <div><MediaDrop label="首帧" note="PNG、JPG 或 WebP" file={firstFrame} onChoose={() => void chooseMedia('image', (file) => setFirstFrame(file))} onRemove={() => setFirstFrame(null)} />{firstFrame && <ImageCrop label="首帧" file={firstFrame} resolution={resolution} onChange={setFirstFrame} />}</div>
-              {mode === 'frames' && <div><MediaDrop label="尾帧" note="自动适配输出尺寸" file={lastFrame} onChoose={() => void chooseMedia('image', (file) => setLastFrame(file))} onRemove={() => setLastFrame(null)} />{lastFrame && <ImageCrop label="尾帧" file={lastFrame} resolution={resolution} onChange={setLastFrame} />}</div>}
-            </div>
-          )}
-          </section>}
-
-
-          {intentBuilderOpen && mode === 'reference' && <Ref2vaIntentBuilder intents={renderIntents} values={currentIntentValues} onApply={(intent) => { setActiveIntentId(intent.id); onApplyIntent(intent); setIntentBuilderOpen(false) }} onSave={onSaveIntent} onDelete={onDeleteIntent} onClose={() => setIntentBuilderOpen(false)} />}
-
-          {sourceMediaOpen && mode === 'reference' && (
-            <div className="modal-backdrop source-media-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) closeSourceMedia() }}>
-              <section className="source-media-modal" role="dialog" aria-modal="true" aria-labelledby="source-media-modal-title" aria-describedby="source-media-modal-description" onKeyDown={keepSourceMediaFocus}>
-                <header>
-                  <div><span><ImageIcon size={18} /></span><div><small>参考工作区</small><strong id="source-media-modal-title">素材来源</strong><p id="source-media-modal-description">为本次渲染搭建角色阵容、地点、造型、运动与声音。</p></div></div>
-                  <div className="source-media-header-actions"><em>已载入 {sourceMediaCount} 项</em><button ref={sourceMediaCloseRef} type="button" aria-label="关闭素材来源" onClick={closeSourceMedia}><X size={18} /></button></div>
-                </header>
-                <div className="source-media-modal-body">
-                  <section className="source-media-modal-section"><div className="source-media-section-title"><span>01</span><div><strong>素材库</strong><small>选择可复用的角色、环境、道具与配饰，它们已确认的图片共用 9 张图片的额度。</small></div></div><div className="reference-groups source-media-library-groups"><CharacterReferencePicker characters={characters} wardrobes={wardrobes} values={selectedCharacterIds} onChange={loadCharacter} /><LocationReferencePicker locations={locations} values={selectedLocationIds} onChange={loadLocation} /><AccessoryReferencePicker accessories={accessories} selectedPaths={referenceImages.map((file) => file.path)} onChange={loadAccessory} /></div>{selectedBindings.length > 0 && <details className="source-media-auto-prompt"><summary><Sparkles size={14} /><span><strong>自动参考描述</strong><small>渲染时会自动发送 {selectedBindings.length} 个编号图片分配</small></span><ChevronDown size={14} /></summary><ol>{sceneCompilation.subjects.map((subject) => <li key={subject.label}>{subject.name}: {subject.attributes.join("; ")}</li>)}</ol></details>}</section>
-                  <section className="source-media-modal-section"><div className="source-media-section-title"><span>02</span><div><strong>服装行为</strong><small>决定以指定服装还是身份图片中的服装为准。</small></div></div><div className="reference-groups source-media-policy-groups"><fieldset className="reference-fidelity clothing-policy"><legend><Shirt size={15} /><span><strong>服装意图</strong><small>控制以身份图片的服装还是指定服装为准。</small></span></legend><div><label className={clothingPolicy === 'wardrobe' ? 'selected' : ''}><input type="radio" name="clothing-policy" checked={clothingPolicy === 'wardrobe'} onChange={() => setClothingPolicy('wardrobe')} /><span><strong>指定服装</strong><small>完全由服装工作室的图片决定服装，身份图片中的衣着会被忽略。</small></span></label><label className={clothingPolicy === 'underwear' ? 'selected' : ''}><input type="radio" name="clothing-policy" checked={clothingPolicy === 'underwear'} onChange={() => setClothingPolicy('underwear')} /><span><strong>内衣</strong><small>每位成年角色仅使用其自身的身份参考，不附加外层服装。</small></span></label><label className={clothingPolicy === 'unrestricted' ? 'selected' : ''}><input type="radio" name="clothing-policy" checked={clothingPolicy === 'unrestricted'} onChange={() => setClothingPolicy('unrestricted')} /><span><strong>不受限</strong><small>遵循场景提示词中明确的成年虚构服装或裸露描述。</small></span></label></div></fieldset></div></section>
-                  <section className="source-media-modal-section"><div className="source-media-section-title"><span>03</span><div><strong>文件与准备</strong><small>添加独立图片、指定其角色与保留方式，并在渲染前选择适应或填充。</small></div></div><div className="reference-groups source-media-file-groups"><ReferenceRow icon={ImageIcon} label="图片" limit="总计最多 9 张" kind="image" files={referenceImages} onAdd={() => void chooseReference('image')} onRemove={(index) => removeReference('image', index)} />{referenceImages.length > 0 && <div className="reference-crops">{referenceImages.map((file, i) => <article className="reference-crop-item" key={file.path}><header><span><strong>{file.name}</strong><small>{file.referenceRole ? referenceRoleDisplayLabels[file.referenceRole] : '参考图'} · 输出构图</small></span><div className="reference-fit-toggle" role="group" aria-label={`${file.name} 裁剪方式`}><button type="button" className={(file.crop?.fit ?? 'contain') === 'contain' ? 'selected' : ''} onClick={() => updateReference(i, { ...file, crop: { fit: 'contain', x: file.crop?.x ?? .5, y: file.crop?.y ?? .5, zoom: file.crop?.zoom ?? 1 } })}>适应</button><button type="button" className={file.crop?.fit === 'crop' ? 'selected' : ''} onClick={() => updateReference(i, { ...file, crop: { fit: 'crop', x: file.crop?.x ?? .5, y: file.crop?.y ?? .5, zoom: file.crop?.zoom ?? 1 } })}>填充</button></div></header><details><summary>精细裁剪与参考角色</summary><ImageCrop handoff label={file.name} file={file} resolution={resolution} onChange={(next) => updateReference(i, next)} /></details></article>)}</div>}<ReferenceRow icon={Film} label="视频" limit="最多 3 个 · 请把较长素材裁剪为 2–15 秒" kind="video" files={referenceVideos} onAdd={() => void chooseReference('video')} onEdit={editVideoReference} onRemove={(index) => removeReference('video', index)} /><ReferenceRow icon={Volume2} label="音频" limit="最多 3 个" kind="audio" files={referenceAudios} onAdd={() => void chooseReference('audio')} onRemove={(index) => removeReference('audio', index)} /></div></section>
-                  <section className="source-media-modal-section"><div className="source-media-section-title"><span>04</span><div><strong>最终交付检查</strong><small>入队前请核对准备好的画布、编号槽位、角色、保留方式与源素材质量。</small></div></div><ReferenceHandoffInspector files={builderReferenceImages} labels={renderBindings.map((binding) => binding.label)} resolution={resolution} /></section>
-                </div>
-                <footer><span>{sourceMediaCount ? `${sourceMediaCount} 个文件已为本次渲染准备就绪` : '尚未添加任何独立文件'}</span><button type="button" className="primary-button" onClick={closeSourceMedia}><Check size={15} />完成</button></footer>
-              </section>
-            </div>
-          )}
-
-          {dialogueOpen && mode === 'reference' && <CharacterDialogueModal
-            characters={selectedCharacters}
-            duration={duration}
-            generating={dialogueGenerating}
-            ollamaAvailable={ollamaAvailable}
-            providerLabel={llmProviderLabel}
-            onClose={closeDialogue}
-            onGenerate={onGenerateDialogue}
-            onInsert={(text) => { setNoDialogue(false); insertPromptText(text); closeDialogue() }}
-          />}
-        </section>
-        <button type="button" className="workspace-rail-resizer" role="separator" aria-label="调整输出与连贯性侧栏宽度" aria-orientation="vertical" aria-valuemin={MIN_RENDER_RAIL_WIDTH} aria-valuemax={MAX_RENDER_RAIL_WIDTH} aria-valuenow={renderRailWidth} title="拖动调整宽度 · 双击重置" onPointerDown={startRenderRailResize} onDoubleClick={() => setRenderRailWidth(DEFAULT_RENDER_RAIL_WIDTH)} onKeyDown={(event) => { if (event.key === 'ArrowLeft') setRenderRailWidth((value) => clampRenderRailWidth(value + 16)); if (event.key === 'ArrowRight') setRenderRailWidth((value) => clampRenderRailWidth(value - 16)); if (event.key === 'Home') setRenderRailWidth(MIN_RENDER_RAIL_WIDTH); if (event.key === 'End') setRenderRailWidth(MAX_RENDER_RAIL_WIDTH) }}><span /></button>
-        <div className="workspace-right-rail">
-          <PreviewPanel id="workspace-preview" title="渲染监视器"><div className="panel-heading preview-monitor-heading"><div><small>{latestJob?.status === 'completed' ? '最终输出' : latestJob && ['queued', 'running'].includes(latestJob.status) ? '实时引擎画面' : '生产监视器'}</small><strong>{latestJob?.status === 'completed' ? '结果已就绪' : latestJob && ['queued', 'running'].includes(latestJob.status) ? '正在渲染' : '待命中'}</strong>{latestJob && <span>{latestJob.width} × {latestJob.height}{latestJob.mediaType === 'image' ? ' · 静帧' : ` · ${latestJob.duration}s`}</span>}</div><div className="preview-toolbar">{latestJob ? <StatusBadge status={latestJob.status} /> : <em className="monitor-standby">就绪</em>}<button className="icon-button" aria-label="分离预览" title="分离预览" onClick={detachPreview}><PanelTopOpen size={15}/></button></div></div>          {livePreviewForActiveJob && activeLiveJob && <figure className={`live-preview workspace-live-preview ${livePreviewForActiveJob.animated ? 'animated' : ''} ${blurNsfwPreview && hasSensitivePreviewWording(activeLiveJob.prompt) ? 'sensitive-preview' : ''}`} tabIndex={blurNsfwPreview && hasSensitivePreviewWording(activeLiveJob.prompt) ? 0 : undefined}>{livePreviewForActiveJob.mime === 'video/mp4' ? <video key={livePreviewForActiveJob.url} src={livePreviewForActiveJob.url} aria-label="MiniMax H3 动态生成预览" autoPlay loop muted playsInline preload="auto" /> : <img key={livePreviewForActiveJob.url} src={livePreviewForActiveJob.url} alt={livePreviewForActiveJob.animated ? 'MiniMax H3 动态生成预览' : '实时生成预览'} />}{blurNsfwPreview && hasSensitivePreviewWording(activeLiveJob.prompt) && <span className="sensitive-preview-notice">敏感预览 · 悬停或聚焦以显示</span>}<figcaption><span>实时预览</span>{livePreviewForActiveJob.animated ? `动态 H3 · ${h3PreviewFrameCount(activeLiveJob.duration)} 帧${livePreviewForActiveJob.fps ? ` · ${livePreviewForActiveJob.fps} fps` : ''}${livePreviewForActiveJob.step && livePreviewForActiveJob.totalSteps ? ` · 采样器 ${livePreviewForActiveJob.step}/${livePreviewForActiveJob.totalSteps}` : ''}` : '中间解码帧'}</figcaption></figure>}
-          <div className={`preview-stage ${livePreviewForActiveJob ? 'has-live-preview' : ''}`}>
-            {latestJob?.outputUrl ? latestJob.mediaType === 'image' ? <img className="reference-still-output" src={latestJob.outputUrl} alt="生成的 Ref2VA 参考静帧" /> : <VideoPlayer src={latestJob.outputUrl} /> : latestJob && ['queued', 'running'].includes(latestJob.status) ? livePreviewForActiveJob ? <div className="live-render-status" role="status"><div><span className="render-status-kicker"><i />{latestJob.status === 'queued' ? '已在本地排队' : '本地引擎运行中'}</span><strong>{latestJob.currentStep !== undefined && latestJob.totalSteps ? `采样第 ${latestJob.currentStep} / ${latestJob.totalSteps} 步` : latestJob.status === 'queued' ? '正在渲染队列中等待' : '正在准备下一次预览更新'}</strong><small>{latestJob.progressLabel && !/等待\s*ComfyUI\s*启动/i.test(latestJob.progressLabel) ? latestJob.progressLabel : `${latestJob.width} × ${latestJob.height} · ${latestJob.duration}s`}</small></div><span className="live-render-progress"><strong>{Math.round(latestJob.progress)}%</strong><small>实时进度</small></span><div className="progress" aria-label={`${Math.round(latestJob.progress)}% 渲染进度`}><i style={{ width: `${latestJob.progress}%` }} /></div><div className="render-stage-rail" aria-label={`渲染状态：${latestJob.status === 'queued' ? '排队中' : '采样中'}`}><span className="complete">已准备</span><span className={latestJob.status === 'queued' ? 'active' : 'complete'}>排队中</span><span className={latestJob.status === 'running' ? 'active' : ''}>采样中</span><span>输出</span></div></div> : <div className="render-state constructing" data-render-state={latestJob.status}><RenderConstruction state={latestJob.status} label={latestJob.progressLabel} progress={latestJob.progress || undefined} /><div className="render-status-kicker"><i />{latestJob.status === 'queued' ? '已在本地排队' : '本地引擎运行中'}</div><strong>{latestJob.progressLabel ?? (latestJob.status === 'queued' ? '正在队列中等待' : latestJob.mediaType === 'image' ? '正在生成一张参考静帧' : '正在本地渲染')}</strong><span>{latestJob.currentStep !== undefined && latestJob.totalSteps ? `实时采样第 ${latestJob.currentStep} / ${latestJob.totalSteps} 步` : `${latestJob.width} × ${latestJob.height}${latestJob.mediaType === 'image' ? ' · 单张静帧' : ` · ${latestJob.duration}s`}`}</span><div className="progress"><i style={{ width: `${latestJob.progress}%` }} /></div><div className="render-stage-rail" aria-label={`渲染状态：${latestJob.status === 'queued' ? '排队中' : '采样中'}`}><span className="complete">已准备</span><span className={latestJob.status === 'queued' ? 'active' : 'complete'}>排队中</span><span className={latestJob.status === 'running' ? 'active' : ''}>渲染中</span><span>输出</span></div><small>{Math.round(latestJob.progress)}% · ComfyUI 实时状态</small></div> : <PreviewEmptyState job={latestJob} />}
-          </div>
-</PreviewPanel>
-
-        <aside id="workspace-inspector" className="preview-panel studio-inspector">
-          <header className="inspector-control-header">
-            <div className="inspector-control-title"><small>工作区检查器</small><strong>{inspectorTab === 'preview' ? '生成结果' : '场景连贯性'}</strong></div>
-            <nav className="inspector-tabs" aria-label="工作区检查器" role="tablist">
-              {(['preview', 'state'] as const).map(tab => <button key={tab} type="button" role="tab" data-inspector-tab={tab} className={inspectorTab === tab ? 'selected' : ''} aria-selected={inspectorTab === tab} onClick={() => setInspectorTab(tab)}>{tab === 'preview' ? '输出' : '连贯性'}</button>)}
-            </nav>
-          </header>
-          {inspectorTab === 'preview' && <div className="inspector-tab-panel preview-inspector-panel">
-          {!latestJob && <div className="inspector-empty-state"><Film size={20} /><strong>暂无输出</strong><small>已完成的渲染、生成详情与续接工具会显示在这里。</small></div>}
-          {h3ProReview && latestJob?.h3ProReviewPending && latestJob.status === 'completed' && latestJob.outputUrl && <section className="h3-pro-review-card"><span><Sparkles size={17} /><span><strong>H3 Pro 检查点已就绪</strong><small>请审阅这一遍视频。继续操作会用相同的锁定种子重跑，并执行学习型 2× 潜空间放大与 {h3ProRefineSteps} 步精修。</small></span></span><button type="button" className="primary-button" disabled={submitting} onClick={() => void onContinueH3Pro(latestJob)}>{submitting ? <LoaderCircle className="spin" size={14} /> : <Play size={14} />}继续放大</button></section>}
-          {latestJob?.mediaType !== 'image' && latestJob?.provider === 'minimax' && latestJob.status === 'completed' && latestJob.outputUrl && <VideoContinuationControls job={latestJob} onContinue={onContinue} onContinueReference={onContinueReference} />}
-          {latestJob?.mediaType === 'image' && latestJob.status === 'completed' && latestJob.outputUrl && <div className="still-result-actions"><a className="secondary-button" href={latestJob.outputUrl} target="_blank" rel="noreferrer"><ExternalLink size={15} />打开图片</a><div className="still-i2v-actions"><span><ImagePlus size={15} />发送到 I2V</span><button className="primary-button" onClick={() => onSendStillToI2v(latestJob, 'ltx25')}><Aperture size={15} />LTX 2.5</button><button className="secondary-button" onClick={() => onSendStillToI2v(latestJob, 'minimax')}><Film size={15} />MiniMax 图生视频</button></div></div>}
-          {latestJob && <JobExecutionChips job={latestJob} expanded />}
-          {latestJob && <ComfyActivityConsole job={latestJob} />}
-          </div>}
-          {inspectorTab === 'state' && <div className="inspector-tab-panel state-inspector-panel"><SceneSelectionInspector state={boundScene} selection={inspectorSelection} onChange={setSceneState} /><SceneContextPanels state={boundScene} onChange={setSceneState} /></div>}
-        </aside>
-        </div>
-
-        <section id="workspace-render-setup" className="workspace-render-setup render-inspector-panel" aria-labelledby="workspace-render-setup-title">
-          <header className="render-workspace-heading"><div><small>04 · 生产</small><strong id="workspace-render-setup-title">渲染设置工作区</strong><p>生成前检查硬件、输出、引导条件、采样、适配器、预览与收尾设置。</p></div><span><b>{resolution.replace('x', ' × ')}</b><small>{duration}s · {turbo === 'off' ? '原生画质' : turbo === 'fast' ? 'FastVideo FastH3 · 8 步' : `Turbo ${turbo}`}</small></span></header>
-          <div className="render-workspace-body">
-          <div className="render-policy-card">
-            <div><small>场景行为</small><strong>表现保障</strong><p>这些指令会被编入渲染提示词，不会改动你写好的场景指令。</p></div>
-            <div className="prompt-policy-toggles" aria-label="提示词保障">
-              <label className="no-dialogue-toggle" title={`阻止台词、旁白、歌唱、口型同步、字幕与文字叠加${mode === 'reference' ? '（本次参考渲染）' : ''}。`}><input type="checkbox" checked={noDialogue} onChange={(event) => setNoDialogue(event.target.checked)} /><span><strong>无对白</strong><small>{noDialogue ? '仅保留环境声' : '允许对白与口型同步'}</small></span></label>
-              <label className="no-dialogue-toggle natural-movement-toggle" title="加入克制的呼吸、眨眼、眼神移动与姿态调整，不改变已指定的动作、姿势、镜头、身份、服装或场景。"><input type="checkbox" checked={naturalMovement} onChange={(event) => setNaturalMovement(event.target.checked)} /><span><strong>自然运动</strong><small>{naturalMovement ? '细微的主体运动' : '不添加运动描述'}</small></span></label>
-            </div>
-          </div>
-          {mode === 'reference' && <section className="ref2va-intent-bar" aria-labelledby="ref2va-intent-label">
-            <div><span className="ref2va-intent-icon"><Sparkles size={16} /></span><span className="ref2va-intent-copy"><strong id="ref2va-intent-label">意图</strong><small>把一个已命名的 Ref2VA 渲染设置应用到本工作区。</small></span></div>
-            <div className="ref2va-intent-actions"><label><span className="sr-only">Ref2VA 意图</span><select value={activeIntentId} onChange={(event) => selectIntent(event.target.value)}><option value="">选择一个意图…</option>{renderIntents.map((intent) => <option key={intent.id} value={intent.id}>{intent.name}</option>)}</select></label><button type="button" className="secondary-button" onClick={() => setIntentBuilderOpen(true)}><SlidersHorizontal size={15} />创建意图</button></div>
-          </section>}
-          <details open className="pipeline-summary render-engine-card"><summary><span><small>本地流水线</small><strong>引擎组件</strong></span><ChevronDown size={12} /></summary><div className="render-engine-grid">
-            <PipelineItem ready={Boolean(turbo === 'fast' ? selection.fastH3 : mode === 'reference' ? selection.ref2va : selection.fl2va)} label="扩散模型" value={turbo === 'fast' ? selection.fastH3 : mode === 'reference' ? selection.ref2va : selection.fl2va} />
-            <PipelineItem ready={Boolean(selection.textEncoder)} label="编码器" value={selection.textEncoder} />
-            <PipelineItem ready={Boolean(selection.videoVae && selection.audioVae)} label="视频 + 音频 VAE" value={selection.videoVae && selection.audioVae ? '两者都已检测到' : '缺少组件'} />
-            <PipelineItem ready={turbo === 'off' || turbo === 'fast' ? Boolean(turbo === 'fast' ? selection.fastH3 : true) : Boolean(mode === 'reference' ? selection.ref2vLora : selection.fl2vLora)} label="加速" value={turbo === 'fast' ? selection.fastH3 : turbo === 'off' ? '原生采样' : (mode === 'reference' ? selection.ref2vLora : selection.fl2vLora)} />
-          </div>
-          </details>
-          <section id="workspace-output" className={`create-section create-output-section preview-output-settings ${advanced ? 'show-advanced' : 'basic-render'}`}>
-            <div className="create-section-heading"><span><Gauge size={15} /></span><div><strong>输出与画质</strong><small>配置下一次渲染。</small></div><em className="complete">{resolution.replace('x', ' × ')} · {duration}s</em></div>
-            <div className={`create-gpu-routing-summary ${gpuRoutingWarning ? 'warning' : ''}`}><Gauge size={14} /><span><strong>{gpuRoutingSummary}</strong><small>{gpuRoutingWarning ?? `H3 帧网格会在生成前把该时长换算为 ${frameCount(duration)} 帧，并为下一次渲染请求整组件放置。`}</small></span></div>
-            {mode !== 'reference' && <div className="create-presets" aria-label="推荐的 H3 预设"><button type="button" onClick={() => applyCreatePreset('quality')}><strong>原生画质</strong><small>1344 × 768 · 30 步</small></button><button type="button" onClick={() => applyCreatePreset('turbo')}><strong>Turbo 8</strong><small>原生画布 · 官方 LoRA</small></button><button type="button" onClick={() => applyCreatePreset('preview')}><strong>预览</strong><small>864 × 480 · Turbo 8</small></button></div>}
-             <div className="render-settings-masonry">
-             <RenderSize value={resolution} onChange={setResolution} />
-             {mode === 'reference' && <details className="output-reference-fidelity"><summary><Gauge size={16} /><span><small>参考图保真度</small><strong>{refImageSize === 'max' ? '最大身份保留' : '均衡'}</strong><em>{refImageSize === 'max' ? '保留更多原始素材细节' : '让参考图适应输出画布'}</em></span><ChevronDown size={15} /></summary><fieldset><legend>选择 H3 保留多少源图像细节</legend><label className={refImageSize === 'match' ? 'selected' : ''}><input type="radio" name="output-reference-fidelity" checked={refImageSize === 'match'} onChange={() => setRefImageSize('match')} /><span><strong>均衡</strong><small>让参考图适应输出画布。速度更快，显存占用更少。</small></span></label><label className={refImageSize === 'max' ? 'selected' : ''}><input type="radio" name="output-reference-fidelity" checked={refImageSize === 'max'} onChange={() => setRefImageSize('max')} /><span><strong>最大身份保留</strong><small>保留更多原始图像细节。速度更慢，显存占用更多。</small></span></label></fieldset></details>}
-             {mode === 'reference' && <section className={`frame-zero-guide-setting ${frameZeroGuide ? 'active' : ''}`} aria-labelledby="frame-zero-guide-title">
-               <div className="frame-zero-guide-heading"><span><Aperture size={17} /></span><div><small>续接控制</small><strong id="frame-zero-guide-title">首帧 0 引导</strong><p>选择一张图片，在原生 <code>frame_idx 0</code> 处做 VAE 锚定。</p></div><em>{frameZeroGuide ? '已锚定 0.00s' : '关闭'}</em></div>
-               <label><span>明确的开场素材</span><select aria-label="首帧 0 引导来源" value={frameZeroGuide?.id || ''} disabled={!frameZeroCandidates.length} onChange={(event) => setSceneState(setFrameZeroGuide(boundScene, event.target.value || undefined))}><option value="">关闭 · 参考图不会锁定开场</option>{frameZeroCandidates.map((ref) => { const label = sceneCompilation.references.find(item => item.id === ref.id)?.label.replace(/[<>]/g, '') || '图片'; return <option key={ref.id} value={ref.id}>{label} · {ref.name}</option> })}</select></label>
-               <div className="frame-zero-guide-meaning"><span><strong>帧 0 锚定</strong><small>原生 Add Guide 引导条件会把该图片固定为 0.00s 的开场视觉状态。</small></span><span><strong>仅参考</strong><small>只用于引导身份、服装、场景、运动或风格，不固定第一帧生成结果。</small></span></div>
-               {!frameZeroCandidates.length && <p className="field-help">至少在「素材来源」中添加一张图片，才能启用首帧 0 引导。</p>}
-               {frameZeroGuide && !info.MiniMaxH3AddGuide && <p className="field-help upscale-warning">当前 ComfyUI 安装未报告 MiniMaxH3AddGuide。请更新 ComfyUI 或关闭首帧 0 引导。</p>}
-             </section>}
-            <section className="ref2va-setting-group render-plan-card" aria-labelledby="render-plan-title"><div className="ref2va-setting-heading"><span>01</span><div><strong id="render-plan-title">渲染方案</strong><small>设置时长与主要 H3 采样配方。</small></div></div><div className="render-controls"><div className="field-group"><label htmlFor="duration">时长</label><div className="range-line"><input id="duration" type="range" min="2" max="15" step="0.5" value={duration} onChange={(event) => setDuration(Number(event.target.value))} /><output>{duration}s</output></div></div><SelectField label="采样质量" value={turbo} onChange={(value) => setTurbo(value as 'off' | '4' | '8' | 'fast')} options={mode === 'reference' ? [["off", `原生画质 · ${steps} 步`], ["8", 'Turbo 8 · Ref2VA v1.0 · 768p'], ["4", 'Turbo 4 · Ref2VA v0.1', !turbo4Available]] : mode === 'text' ? [["off", `原生画质 · ${steps} 步`], ["8", '官方 Turbo 8'], [turboFastValue, 'FastVideo FastH3 · 官方 8 步 T2VA'], ["4", 'Turbo 4 · 实验性', !turbo4Available]] : [["off", `原生画质 · ${steps} 步`], ["8", '官方 Turbo 8'], ["4", 'Turbo 4 · 实验性', !turbo4Available]]} /></div>
-            <div className="ref2va-seed-control">
-              <div className="field-group"><label htmlFor="h3-ref2va-seed">MiniMax H3 种子</label><input id="h3-ref2va-seed" className="number-input" type="number" min={0} max={999999999999} step={1} value={seed} disabled={seedLocked || submitting || stillSubmitting} onChange={(event) => setSeed(Math.max(0, Math.min(999999999999, Math.floor(Number(event.target.value) || 0))))} /></div>
-              <div className="ref2va-seed-actions">
-                <button type="button" className="seed-step-button" aria-label="Ref2VA 种子减一" title="使用上一个种子值" disabled={seed <= 0 || submitting || stillSubmitting} onClick={() => setSeed(seed - 1)}>−1</button>
-                <button type="button" className="seed-step-button" aria-label="Ref2VA 种子加一" title="使用下一个种子值" disabled={seed >= 999999999999 || submitting || stillSubmitting} onClick={() => setSeed(seed + 1)}>+1</button>
-                <button type="button" className="secondary-button" aria-pressed={seedLocked} aria-label={seedLocked ? '解锁 MiniMax H3 种子' : '锁定 MiniMax H3 种子'} title={seedLocked ? '解锁后可输入或随机该种子，−1 与 +1 按钮仍可使用。' : '在 Ref2VA 与 I2V 渲染中保持该种子'} disabled={submitting || stillSubmitting} onClick={() => setSeedLocked(!seedLocked)}><LockKeyhole size={15} />{seedLocked ? '已锁定' : '未锁定'}</button>
-                <button type="button" className="secondary-button" aria-label="随机 MiniMax H3 种子" title={seedLocked ? '请先解锁种子再随机' : '换一个随机种子'} disabled={seedLocked || submitting || stillSubmitting} onClick={() => setSeed(randomH3Seed(seed))}><Dices size={15} />随机</button>
-              </div>
-              <p className="field-help">{seedLocked ? '已锁定：该种子在 Ref2VA 与 I2V 提交中保持不变。可用 −1 或 +1 做刻意的单步微调；解锁后可输入或随机。' : '未锁定：每次 H3 提交成功后该种子都会变化。锁定后可把 Ref2VA 种子带入 I2V。'}</p>
-            </div>
-            <p className="field-help">选择「原生」获得全画质采样，选择 Turbo 则渲染更快。FastVideo FastH3 是官方的蒸馏文生音频视频检查点：固定为 8 步，且不支持图像、首尾帧或参考图引导。</p>
-            {turbo === '8' && <><SelectField label="Turbo 8 配置" value={turbo8Profile} onChange={(value) => setTurbo8Profile(value as Turbo8Profile)} options={[["stable", '稳定 · Euler + Simple · 人脸/对白'], [turbo8BalancedValue, '均衡 · res_multistep + Simple'], ["motion", '运动 · res_multistep + Beta'], ["euler-beta", 'Euler + Beta · 受控测试']]}/><NumberField label="Turbo 8 步数" value={effectiveSteps} min={4} max={12} onChange={setSteps} /><p className="field-help">8 是训练默认值。需要更可控的连贯性或细节测试时可用 9–12 步；该 Turbo 配方支持的最高步数是 12。</p></>}
-            </section>
-            <section className="ref2va-setting-group ref2va-adapter-group" aria-labelledby="user-lora-title"><div className="ref2va-setting-heading"><span>02</span><div><strong>适配器</strong><small>在所选 H3 配方之后添加兼容的 ComfyUI LoRA。</small></div></div><section className="user-lora-slots"><div><span><strong id="user-lora-title">额外的 ComfyUI LoRA</strong><small>从已配置的 LoRAs 文件夹中最多应用三个适配器。</small></span><em>已选择 {userLoras.filter((slot) => slot.name).length}/3</em></div>{userLoras.map((slot, index) => <div className="user-lora-slot" key={index}><label>LoRA {index + 1}<select value={slot.name} disabled={!userLoraChoices.length} onChange={(event) => setUserLoraSlot(index, { name: event.target.value })}><option value="">无额外 LoRA</option>{userLoraChoices.filter((name) => name === slot.name || !userLoras.some((other, otherIndex) => otherIndex !== index && other.name === name)).map((name) => <option key={name} value={name}>{name}</option>)}</select></label><NumberField label="强度" value={slot.strength} min={0} max={2} step={0.05} disabled={!slot.name} onChange={(strength) => setUserLoraSlot(index, { strength })} /></div>)}<p className="field-help">官方 H3 Turbo LoRA 会自动生效，不占用这些槽位。额外适配器在 Turbo 之后加载；不支持的模型适配器可能降低稳定性，建议用固定种子做短测试。</p>{!userLoraChoices.length && <p className="field-help">未找到额外 LoRA。请把兼容文件放入已配置的 ComfyUI LoRAs 文件夹，然后在设置中重新扫描。</p>}</section></section>
-            <section className="ref2va-setting-group render-finish-card" aria-labelledby="preview-finish-title">
-              <div className="ref2va-setting-heading"><span>03</span><div><strong id="preview-finish-title">预览与收尾</strong><small>选择采样期间观看的内容，以及渲染结束后执行的动作。</small></div></div>
-              <div className="render-extras">
-                <div className="ref2va-subsection-title">渲染期间</div>
-                <label><input type="checkbox" checked={liveEnabled} onChange={(event) => setLiveEnabled(event.target.checked)} />实时预览 <small>{liveEnabled ? liveConnected ? '已连接 · 等待预览帧' : '正在连接 ComfyUI…' : '关闭'}</small></label>
-                <label className="live-preview-mode"><span>预览来源</span><select value={livePreviewMode} disabled={!liveEnabled} onChange={(event) => setLivePreviewMode(event.target.value as 'auto' | 'standard' | 'h3-override')}><option value="auto">自动 · H3 就绪后使用动态预览</option><option value="standard">标准首帧</option><option value="h3-override">必须使用 H3 动态画面 · 12 fps</option></select></label>
-                <p className={`field-help preview-availability ${livePreviewMode === 'h3-override' && !h3AnimatedPreviewReady ? 'upscale-warning' : ''}`} role="status">{!liveEnabled ? '实时预览已关闭，渲染与已保存的输出不受影响。' : livePreviewMode === 'standard' ? '标准模式在采样期间显示解码后的静帧。' : h3AnimatedPreviewReady ? `H3 动态预览已就绪 · 采样期间以 ${H3_PREVIEW_FPS} fps 显示 ${h3PreviewFrameCount(duration)} 帧。` : `H3 动态预览不可用${!h3PreviewOverrideAvailable ? ' · 缺少 Preview Override 节点' : ' · 缺少兼容的 Tiny VAE 解码器'}。自动模式会显示标准帧，且不会阻塞渲染。`}</p>
-                <div className="ref2va-subsection-title after-render">渲染之后</div>
-                <div className="upscale-options" role="group" aria-labelledby="upscale-label"><span id="upscale-label">H3 精修与放大</span><label><input type="radio" name="upscale" checked={upscaleMode === 'off'} onChange={() => setUpscaleMode('off')} />关闭</label><label><input type="radio" name="upscale" checked={upscaleMode === 'refine'} disabled={props.mmh3Active} onChange={() => setUpscaleMode('refine')} />精修 · 原分辨率</label><label><input type="radio" name="upscale" checked={upscaleMode === 'h3'} disabled={props.mmh3Active || !h3LearnedUpscaleAvailable} onChange={() => setUpscaleMode('h3')} />精修 + 放大 · H3 2×</label><label><input type="radio" name="upscale" checked={upscaleMode === 'ltx'} disabled={props.mmh3Active || !ltxAvailable} onChange={() => setUpscaleMode('ltx')} />LTX 2.5 潜空间 · 2×</label><label><input type="radio" name="upscale" checked={upscaleMode === 'rtx'} disabled={props.mmh3Active || rtxModels.length === 0} onChange={() => setUpscaleMode('rtx')} />RTX / CUDA 逐帧 · 2× · 实验性</label></div>
-                {props.mmh3Active && <p className="field-help" role="status">mmh3 渲染不执行精修与放大：这些选项依赖 ComfyUI 渲染管线。可先切回关闭，或切回 ComfyUI 引擎使用。</p>}
-                {upscaleMode === 'rtx' && <SelectField label="AI 放大模型" value={rtxModel} onChange={setRtxModel} options={rtxModels.map((name) => [name, name])} />}
-                {upscaleMode === 'refine' && <><div className="h3-pro-refine-control"><NumberField label="精修步数" value={h3RefineSteps} min={1} max={30} step={1} onChange={(value) => setH3RefineSteps(Math.max(1, Math.min(30, Math.round(value) || 1)))} /><small>建议从 2–4 步开始。步数越多，同分辨率下耗时越长。</small></div><div className="h3-pro-refine-control"><NumberField label="精修强度 / 去噪" value={h3RefineDenoise} min={0.01} max={1} step={0.05} onChange={(value) => setH3RefineDenoise(Math.max(0.01, Math.min(1, Number(value) || 0.01)))} /><small>建议从 0.30 开始。数值越低越能保留构图与运动，数值越高重绘的细节越多。</small></div><p className="field-help" role="status" aria-live="polite">H3 会在原始 {resolution.replace('x', ' × ')} 潜空间上再执行一次部分去噪。第一遍的音频会保留在最终视频中。</p></>}
-                {upscaleMode === 'h3' && <><div className="h3-pro-refine-control"><NumberField label="H3 精修步数" value={h3ProRefineSteps} min={1} max={30} step={1} onChange={(value) => setH3ProRefineSteps(Math.max(1, Math.min(30, Math.round(value) || 1)))} /><small>步数越多可重建的细节越多，但会拉长目标分辨率下的渲染时间。建议从 4–8 步开始。</small></div><label className="h3-pro-review-toggle"><input type="checkbox" checked={h3ProReview} onChange={(event) => setH3ProReview(event.target.checked)} /><span><strong>放大前先审阅第一遍</strong><small>{h3ProReview ? '先按原生尺寸渲染视频并审阅，再选择「继续放大」。' : '在一个任务中自动完成生成、学习型 2× 放大与 H3 精修。'}</small></span></label><p className="field-help">学习型 3D 放大器把视频潜空间放大 2×，随后 H3 执行 {h3ProRefineSteps} 步部分去噪精修，原音潜空间保持锁定。最终尺寸：{resolution.split('x').map((value) => h3LatentUpscaleSize(Number(value))).join(' × ')}。</p></>}
-                {!h3LearnedUpscaleAvailable && <p className="field-help upscale-warning">要启用 H3 Latent Upscale Pro，请先安装 <a href="https://github.com/xmarre/Comfyui_Minimax_h3_latent_Upscaler-Plus" target="_blank" rel="noreferrer">H3 Latent Upscaler Plus 节点</a>，再把 <a href="https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler" target="_blank" rel="noreferrer">minimax_h3_latent_upscaler_3d_fp16.safetensors</a> 放入 {h3LearnedUpscaleDirectory ? <code>{h3LearnedUpscaleDirectory}</code> : <code>ComfyUI/models/latent_upscale_models</code>}。然后重启 ComfyUI 并刷新本地引擎。{h3LearnedUpscaleMissingNodes.length ? ` 缺少节点：${h3LearnedUpscaleMissingNodes.join(', ')}。` : !h3LearnedUpscaleModelDetected ? ' 当前运行的引擎未列出所需的 3D 检查点。' : ''}</p>}
-                <p className={`field-help ${upscaleMode === 'rtx' ? 'upscale-warning' : ''}`}>{upscaleMode === 'ltx' ? `MiniMax 帧会用 LTX‑2.5 视频 VAE 编码，空间上精确放大 2×，解码后与未经处理的 MiniMax 音频合成。` : upscaleMode === 'rtx' ? `使用${rtxModel || '所选模型'}的实验性逐帧放大可能放大闪烁。` : upscaleMode === 'h3' ? h3ProReview ? '该检查点是已完成的原生分辨率视频。继续操作会用相同的种子与设置重跑 Pro 版本。' : '直接模式会一次性跑完整个 Pro 流程，不会停下来等待确认。' : upscaleMode === 'refine' ? '视频潜空间会在相同分辨率下重新采样，无需放大模型。' : !ltxAvailable && ltxMissingNodes.length ? `在 ComfyUI 提供以下组件前，LTX 2× 不可用：${ltxMissingNodes.join(', ')}。` : '原始 MiniMax 视频会原样保存，不做后处理。'}</p>
-              </div>
-            </section>
-            </div>
-            <button className="advanced-toggle render-advanced-toggle" onClick={() => setAdvanced(!advanced)} aria-expanded={advanced} aria-controls="render-advanced-panel"><SlidersHorizontal size={16} /><span><strong>高级 H3 设置</strong><small>编码器、采样器、Sigma 偏移、LoRA、预览流水线与放大。</small></span><ChevronDown size={15} className={advanced ? 'rotated' : ''} /></button>
-            <section id="render-advanced-panel" className="ref2va-setting-group compact-advanced-grid" aria-hidden={!advanced}><div className="ref2va-setting-heading"><span>04</span><div><strong>模型与采样</strong><small>仅在需要时覆盖已验证的 H3 默认值。</small></div></div><div className="advanced-grid"><SelectField label="文本编码器" value={textEncoderPreference} onChange={(value) => setTextEncoderPreference(value as 'fast' | 'quality')} options={[[textEncoderFastValue, '极速 · NVFP4-AWQ'], ["quality", '画质 · INT8 ConvRot']]} /><NumberField label="全画质步数" value={steps} min={16} max={30} onChange={setSteps} disabled={turbo !== 'off'} /><div className="turbo-lora-weight"><NumberField label="官方 Turbo LoRA 权重" value={loraStrength} min={0} max={2} step={0.05} onChange={setLoraStrength} disabled={turbo === 'off'} /></div><label className="sampling-opt-in"><input type="checkbox" checked={experimentalSampling} onChange={(event) => setExperimentalSampling(event.target.checked)} />自定义采样器与调度器</label><SelectField label="采样器" value={experimentalSampling ? sampler : turbo === '8' ? turbo8Sampling(turbo8Profile).sampler : 'res_multistep'} onChange={setSampler} disabled={!experimentalSampling} options={[...new Set([sampler, 'euler', 'res_multistep', ...choices(info, 'KSamplerSelect', 'sampler_name')])].map((value) => [value, value])} /><SelectField label="调度器" value={experimentalSampling ? scheduler : turbo === '8' ? turbo8Sampling(turbo8Profile).scheduler : 'simple'} onChange={setScheduler} disabled={!experimentalSampling} options={[...new Set([scheduler, 'simple', 'beta', ...choices(info, 'BasicScheduler', 'scheduler')])].map((value) => [value, value])} /><SelectField label="Sigma 偏移" value={sigmaShiftMode} onChange={(value) => setSigmaShiftMode(value as 'model' | 'custom')} options={[["model", '模型默认 · 12 / 3'], ["custom", '自定义偏移']]} /><NumberField label="视频偏移" value={shiftVideo} min={0.01} max={100} step={0.01} onChange={setShiftVideo} disabled={sigmaShiftMode !== 'custom'} /><NumberField label="音频偏移" value={shiftAudio} min={0.01} max={100} step={0.01} onChange={setShiftAudio} disabled={sigmaShiftMode !== 'custom'} /></div></section>
-            <p className="field-help render-duration">{frameCount(duration)} 帧 · 24 fps 下 {(frameCount(duration) / 24).toFixed(2)}s。</p>
-          </section></div>
-          <div id="h3-render-readiness" className={`h3-render-readiness ${renderBlocker ? 'blocked' : 'ready'}`} role="status"><strong>{renderBlocker ? '生成前请先处理' : '可以开始渲染'}</strong><span>{renderBlocker || '请先检查输出设置，然后生成视频。进度与结果会显示在预览中。'}</span></div>
-        </section>
-        {previewPopoutRoot && createPortal(<DetachedPreviewMonitor job={latestJob} livePreview={livePreview} liveEnabled={liveEnabled} blurSensitive={blurNsfwPreview} />, previewPopoutRoot)}
-      </div>
-    </div>
-  )
-}
 
 function PreviewEmptyState({ job }: { job?: GenerationJob }) {
   const failed = job?.status === 'failed'
@@ -4671,69 +4340,5 @@ function DetachedPreviewMonitor({ job, livePreview, liveEnabled, blurSensitive }
   </section>
 }
 
-function Ref2vaIntentBuilder({ intents, values, onApply, onSave, onDelete, onClose }: { intents: RenderSettingsPreset[]; values: RenderSettingsPreset['values']; onApply(intent: RenderSettingsPreset): void; onSave(name: string, values: RenderSettingsPreset['values']): void; onDelete(intent: RenderSettingsPreset): void; onClose(): void }) {
-  const [name, setName] = useState('')
-  const [snapshot, setSnapshot] = useState<RenderSettingsPreset['values'] | null>(null)
-  const closeRef = useRef<HTMLButtonElement>(null)
-  useEffect(() => { window.requestAnimationFrame(() => closeRef.current?.focus()) }, [])
-  const snapshotValues = snapshot ?? values
-  const summary = `${snapshotValues.resolution.replace('x', ' × ')} · ${snapshotValues.duration}s · ${snapshotValues.turbo === 'off' ? `${snapshotValues.steps} 步` : `Turbo ${snapshotValues.turbo} · ${snapshotValues.steps} 步`}`
-  return <div className="modal-backdrop intent-builder-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
-    <section className="intent-builder-modal" role="dialog" aria-modal="true" aria-labelledby="intent-builder-title" onKeyDown={(event) => { if (event.key === 'Escape') onClose() }}>
-      <header><span><Sparkles size={18} /><span><strong id="intent-builder-title">Ref2VA 意图构建器</strong><small>把当前渲染设置保存为可复用的意图。提示词与参考素材保持不变。</small></span></span><button ref={closeRef} type="button" className="icon-button" onClick={onClose} aria-label="关闭意图构建器"><X size={18} /></button></header>
-      <div className="intent-builder-body">
-        {!snapshot ? <section className="intent-snapshot-card"><div><span><strong>当前 Ref2VA 设置</strong><small>{summary}</small></span><span>{values.turbo8Profile} 配置</span></div><button className="primary-button" type="button" onClick={() => setSnapshot({ ...values })}><Save size={15} />记录意图快照</button></section> : <form onSubmit={(event) => { event.preventDefault(); const trimmed = name.trim(); if (!trimmed) return; onSave(trimmed.slice(0, 60), snapshot); setName(''); onClose() }}>
-          <div className="intent-current-values"><span><strong>已记录快照</strong><small>{summary}</small></span><span>{snapshotValues.turbo8Profile} 配置</span></div>
-          <label><span>为此意图命名</span><input autoFocus value={name} maxLength={60} onChange={(event) => setName(event.target.value)} placeholder="例如：对白特写或面部细节" /></label>
-          <div className="intent-snapshot-actions"><button className="secondary-button" type="button" onClick={() => setSnapshot(null)}>重拍快照</button><button className="primary-button" type="submit" disabled={!name.trim()}><Save size={15} />保存意图</button></div>
-        </form>}
-        <section className="intent-library" aria-labelledby="intent-library-title"><div><strong id="intent-library-title">已保存的意图</strong><small>{intents.length ? '选择一个来替换本工作区的渲染设置。' : '先在上方保存第一个意图，之后即可直接从 Ref2VA 中选用。'}</small></div>{intents.length > 0 && <div>{intents.map((intent) => <article key={intent.id}><span><strong>{intent.name}</strong><small>{intent.values.resolution.replace('x', ' × ')} · {intent.values.duration}s · {intent.values.turbo === 'off' ? `${intent.values.steps} 步` : `Turbo ${intent.values.turbo} · ${intent.values.steps} 步`}</small></span><span><button type="button" className="secondary-button" onClick={() => onApply(intent)}>应用</button><button type="button" className="icon-button" onClick={() => { if (window.confirm(`确定要删除意图“${intent.name}”吗？`)) onDelete(intent) }} aria-label={`删除意图 ${intent.name}`}><Trash2 size={15} /></button></span></article>)}</div>}</section>
-      </div>
-      <footer><span>意图只会应用分辨率、时长、画质、采样、保真度、预览与收尾设置。</span><button type="button" className="secondary-button" onClick={onClose}>完成</button></footer>
-    </section>
-  </div>
-}
-
-function VideoContinuationControls({ job, onContinue, onContinueReference }: { job: GenerationJob; onContinue(job: GenerationJob): Promise<void>; onContinueReference(job: GenerationJob): Promise<void> }) {
-  const [busy, setBusy] = useState<'i2v' | 'ref2va' | null>(null)
-  const run = async (target: 'i2v' | 'ref2va') => { setBusy(target); try { await (target === 'i2v' ? onContinue(job) : onContinueReference(job)) } finally { setBusy(null) } }
-  return <section className="video-continuation" aria-labelledby="video-continuation-title"><header><strong id="video-continuation-title">续接这个视频</strong><small>在可用时结合已保存的运动上下文规划后续节拍，或从已渲染的画面继续。</small></header><div className="video-continuation-options"><button className="primary-button" disabled={!!busy} onClick={() => void run('i2v')}><SkipForward size={14} />打开续接脚本<span>用这个已完成的片段作为来源</span></button><button className="secondary-button" disabled={!!busy} onClick={() => void run('ref2va')}>{busy === 'ref2va' ? <LoaderCircle className="spin" size={14} /> : <ImagePlus size={14} />}快速 Ref2VA 画面<span>在创作中使用最后一帧</span></button></div></section>
-}
-
-const DEFAULT_RENDER_RAIL_WIDTH = 400
-const MIN_RENDER_RAIL_WIDTH = 320
-const MAX_RENDER_RAIL_WIDTH = 620
-const clampRenderRailWidth = (value: number) => Math.min(MAX_RENDER_RAIL_WIDTH, Math.max(MIN_RENDER_RAIL_WIDTH, Math.round(value)))
-
-function initialRenderRailWidth() {
-  const stored = Number(localStorage.getItem('minimax.renderRailWidth'))
-  return Number.isFinite(stored) && stored > 0 ? clampRenderRailWidth(stored) : DEFAULT_RENDER_RAIL_WIDTH
-}
-
-function MediaDrop({ label, note, file, onChoose, onRemove }: { label: string; note: string; file: MediaFile | null; onChoose(): void; onRemove(): void }) {
-  return <div className={`media-drop ${file ? 'has-file' : ''}`}>{file?.preview ? <img src={file.preview} alt="" /> : null}<div className="media-drop-content"><span className="upload-icon"><Upload size={19} /></span><strong>{file?.name ?? label}</strong><small>{file ? '可直接使用' : note}</small><button onClick={onChoose}>{file ? '替换' : '选择图片'}</button></div>{file && <button className="remove-media" onClick={onRemove} aria-label={`移除${label}`}><X size={15} /></button>}</div>
-}
-
-function ReferenceRow({ icon: Icon, label, limit, kind, files, onAdd, onEdit, onRemove }: { icon: typeof Film; label: string; limit: string; kind: MediaKind; files: MediaFile[]; onAdd(): void; onEdit?(index: number): void; onRemove(index: number): void }) {
-  return <div className="reference-row"><div className="reference-title"><span><Icon size={17} /></span><div><strong>{label}</strong><small>{limit}</small></div></div><div className="reference-files">{files.map((file, index) => <div className="file-pill" key={`${file.path}-${index}`}>{file.preview && kind === 'image' ? <><img src={file.preview} alt="" /><span className="reference-hover-preview" role="tooltip"><img src={file.preview} alt={`${file.name} 的大图预览`} /><b>{file.name}</b></span></> : <Icon size={15} />}<span><strong>{kind === 'image' ? `图片 ${index + 1}` : kind === 'video' ? `视频 ${index + 1}` : `音频 ${index + 1}`}</strong><small>{file.clip ? `${(file.clip.end - file.clip.start).toFixed(1)}s · ${file.name}` : file.name}</small></span>{onEdit && <button onClick={() => onEdit(index)} aria-label={`剪辑片段 ${file.name}`} title="更换参考片段"><Scissors size={13} /></button>}<button onClick={() => onRemove(index)} aria-label={`移除 ${file.name}`}><X size={14} /></button></div>)}<button className="add-reference" onClick={onAdd} disabled={files.length >= (kind === 'image' ? 9 : 3)}><Plus size={16} />添加{kind === 'image' ? '图片' : kind === 'video' ? '视频' : '音频'}</button></div></div>
-}
-
-function CharacterReferencePicker({ characters, wardrobes, values, onChange }: { characters: CharacterProject[]; wardrobes: WardrobeProject[]; values: string[]; onChange(value: string): void }) {
-  return <fieldset className="character-reference-picker multi-character-picker"><legend>本次渲染中的角色</legend><div><span><Users size={17} /></span><span><strong>角色库</strong><small>可选择多位角色。他们的身份、指定发型、服装与配饰会在 9 张图片的限制内一并导入。</small></span></div><div className="character-reference-choices">{characters.map((character) => { const references = characterReferences(character); const selected = values.includes(character.id); const wardrobe = wardrobes.find((item) => item.id === character.wardrobeIds[0]); const wardrobeCount = wardrobe ? wardrobeReferences(wardrobe).length : 0; const hair = loadHairStyleProjects().find((item) => item.id === character.hairStyleIds[0]); return <label className={selected ? 'selected' : ''} key={character.id}><input type="checkbox" checked={selected} disabled={!references.length} onChange={() => onChange(character.id)} />{references[0]?.preview ? <img className="reference-choice-thumbnail" src={references[0].preview} alt="" /> : <span className="reference-choice-placeholder"><Users size={18} /></span>}<span><strong>{character.name}</strong><small>{references.length ? `${references.length} 张身份图片` : '没有已确认的身份图片'}</small><em>{hair?.referenceImage ? `发型 · ${hair.name}` : character.hairStyleIds.length ? '发型缺少已确认的图片' : '未指定发型'} · {wardrobeCount ? `服装 · ${wardrobe?.name}` : character.wardrobeIds.length ? '服装缺少已确认的图片' : '未指定服装'}</em></span>{wardrobeCount > 0 && wardrobeReferences(wardrobe!)[0]?.preview && <img className="reference-choice-asset" src={wardrobeReferences(wardrobe!)[0].preview} alt={`${wardrobe!.name} 指定服装`} />}</label> })}</div>{values.length > 0 && <button type="button" className="secondary-button" onClick={() => onChange('')}>清空角色阵容</button>}</fieldset>
-}
-
-function LocationReferencePicker({ locations, values, onChange }: { locations: LocationProject[]; values: string[]; onChange(value: string): void }) {
-  if (!locations.length) return null
-  return <fieldset className="character-reference-picker multi-character-picker location-reference-picker"><legend>本次渲染中的地点</legend><div><span><MapPin size={17} /></span><span><strong>地点库</strong><small>在角色阵容之外添加环境。所有已选素材共用 9 张图片的限制。</small></span></div><div className="character-reference-choices">{locations.map((location) => { const references = locationReferences(location); const selected = values.includes(location.id); return <label className={selected ? 'selected' : ''} key={location.id}><input type="checkbox" checked={selected} disabled={!references.length} onChange={() => onChange(location.id)} />{references[0]?.preview ? <img className="reference-choice-thumbnail location" src={references[0].preview} alt="" /> : <span className="reference-choice-placeholder"><MapPin size={18} /></span>}<span><strong>{location.name}</strong><small>{references.length ? `${location.environmentMode === 'nature' ? '仅自然 · ' : ''}${references.length} 个已确认视图` : '没有已确认的地点视图'}</small></span></label> })}</div>{values.length > 0 && <button type="button" className="secondary-button" onClick={() => onChange('')}>清空地点</button>}</fieldset>
-}
-
-function PipelineItem({ ready, label, value }: { ready: boolean; label: string; value: string }) {
-  return <div className="pipeline-item"><span className={ready ? 'ready' : ''}>{ready ? <Check size={13} /> : <AlertCircle size={13} />}</span><div><strong>{label}</strong><small title={value}>{value || '未检测到'}</small></div></div>
-}
-function AccessoryReferencePicker({ accessories, selectedPaths, onChange }: { accessories: AccessoryProject[]; selectedPaths: string[]; onChange(accessoryId: string): void }) {
-  const usable = accessories.filter((accessory) => accessory.referenceImage?.path)
-  if (!usable.length) return null
-  return <fieldset className="character-reference-picker multi-character-picker accessory-reference-picker"><legend>本次渲染中的道具与配饰</legend><div><span><Watch size={17} /></span><span><strong>道具库</strong><small>选择已确认的道具、首饰、包袋、眼镜与可穿戴细节。它们共用 9 张图片的限制。</small></span></div><div className="character-reference-choices">{usable.map((accessory) => { const image = accessory.referenceImage!; const selected = selectedPaths.includes(image.path); return <label className={selected ? 'selected' : ''} key={accessory.id}><input type="checkbox" checked={selected} onChange={() => onChange(accessory.id)} />{image.preview ? <img className="reference-choice-thumbnail" src={image.preview} alt="" /> : <span className="reference-choice-placeholder"><Watch size={18} /></span>}<span><strong>{accessory.name}</strong><small>{accessory.category === 'prop' ? '道具' : accessory.category} · 已确认参考</small><em>{accessory.materials || accessory.description || '可复用的物件参考'}</em></span></label> })}</div></fieldset>
-}
 
 export default App

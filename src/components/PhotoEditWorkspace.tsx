@@ -230,8 +230,8 @@ export function PhotoEditWorkspace({ url, info, connected, outputDirectory, inco
   }
   const reset = () => { setSource(null); setReferences([]); setPrompt(''); setMode('turbo'); setResolution(defaultFrameResolution); setResult(null); setJob(null); setSaveProblem(''); setSeed(Math.floor(Math.random() * 1_000_000_000)); setMessage('已清空图片编辑。'); setError(false) }
 
-  return <div className="photo-edit-workspace">
-    <header className="photo-edit-heading"><div><span className="photo-edit-eyebrow">创作 · FIRERED 图片编辑</span><h1>图片编辑</h1><p>从一张图片开始，描述一处修改，然后把结果用作 Ripple 的替换帧。</p></div><button type="button" className="photo-edit-reset" onClick={reset} disabled={busy}><RotateCcw size={15}/>重置</button></header>
+  return <div className="standard-page photo-edit-workspace">
+    <header className="page-heading"><div><h1>图片编辑</h1><p>从一张图片开始，描述一处修改，然后把结果用作 Ripple 的替换帧。</p></div><button type="button" className="photo-edit-reset" onClick={reset} disabled={busy}><RotateCcw size={15}/>重置</button></header>
     <div className="photo-edit-grid">
       <div className="photo-edit-left">
         <section className="photo-edit-card"><div className="photo-edit-card-heading"><span>01</span><div><h2>图片 1 · 源图片</h2><p>你要修改的那一帧。</p></div></div><button className="photo-edit-image-picker" type="button" onClick={() => void chooseSource()} disabled={busy}>{sourceUrl ? <img src={sourceUrl} alt="用于 FireRed 编辑的图片 1 源图片" onLoad={event => setSourceSize({ width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })}/> : <span><ImagePlus size={31}/><strong>选择图片</strong><small>或使用从 Ripple 发来的帧 0</small></span>}</button>{source && <div className="photo-edit-file"><span title={source.path}>{source.name}</span><button type="button" onClick={() => void chooseSource()} disabled={busy}>替换</button></div>}<FrameResolutionControl source={sourceSize} value={resolution} onChange={setResolution} disabled={busy}/></section>

@@ -5,7 +5,7 @@ import { writeAtomicFile } from './atomicFile.js'
 import { cancelComfyPrompt } from './comfyCancellation.js'
 import { deleteMedia } from './mediaDeletion.js'
 import { readGpuTelemetry } from './gpuTelemetry.js'
-import { PREVIEW_MONITOR_SHELL, shellFor, type NativeShell } from './nativeShellTheme.js'
+import { shellFor, type NativeShell } from './nativeShellTheme.js'
 import { restoreLegacyLocalStorage } from './legacyBrowserStorage.js'
 import { buildPromptCompletionRequest } from './promptCompletion.js'
 import { lmStudioEndpoint, parseLmStudioModels } from './lmStudioApi.js'
@@ -1085,22 +1085,20 @@ const themedWindows = new Set<BrowserWindow>()
 
 /** Windows that show media only. They are color-judging surfaces (D7): their
  *  native chrome stays dark in every theme. */
-const MEDIA_WINDOW_FRAMES = new Set(['davai-video-studio-preview', 'davai-continuation', 'davai-video-preview'])
-
 function applyShellToWindow(window: BrowserWindow, shell: NativeShell) {
   if (window.isDestroyed()) return
   try { window.setBackgroundColor(shell.backgroundColor) } catch { /* pre-usage windows may reject late color changes */ }
-  try { window.setTitleBarOverlay(shell.titleBarOverlay) } catch { /* overlay needs hidden title bar support */ }
+  if (process.platform === 'win32') {
+    try { window.setTitleBarOverlay(shell.titleBarOverlay) } catch { /* overlay needs hidden title bar support */ }
+  }
 }
 
-async function themeWindowShell(window: BrowserWindow, previewMonitor = false) {
+async function themeWindowShell(window: BrowserWindow) {
   const settings = await loadSettings()
-  const shell = previewMonitor ? PREVIEW_MONITOR_SHELL : shellFor(settings.theme)
+  const shell = shellFor(settings.theme)
   applyShellToWindow(window, shell)
-  if (!previewMonitor) {
-    themedWindows.add(window)
-    window.once('closed', () => themedWindows.delete(window))
-  }
+  themedWindows.add(window)
+  window.once('closed', () => themedWindows.delete(window))
   nativeTheme.themeSource = settings.theme === 'light' ? 'light' : 'dark'
 }
 
@@ -1134,7 +1132,10 @@ async function createWindow() {
     minHeight: 620,
     backgroundColor: shell.backgroundColor,
     titleBarStyle: 'hidden',
-    titleBarOverlay: { ...shell.titleBarOverlay },
+    // Linux 的 WCO 只画底色不画按钮（无 glyph、点击无响应），预留条反而盖住右上角；
+    // Linux 由渲染进程画 caption 按钮（window:get-controls 的 domControls）。
+    // macOS 交通灯在左上，overlay 同样没有意义——只有 Windows 保留原生 WCO。
+    ...(process.platform === 'win32' ? { titleBarOverlay: { ...shell.titleBarOverlay } } : {}),
     webPreferences: {
       preload: join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -1143,14 +1144,19 @@ async function createWindow() {
   })
   studioWindow = window
   window.on('closed', () => { if (studioWindow === window) studioWindow = null })
+  // 最大化/还原后推送状态，渲染进程据此切换「最大化/还原」图标。
+  const pushControlsState = () => {
+    if (!window.isDestroyed()) window.webContents.send('window:controls-state', { maximized: window.isMaximized() })
+  }
+  window.on('maximize', pushControlsState)
+  window.on('unmaximize', pushControlsState)
   window.setMenuBarVisibility(false)
   void themeWindowShell(window).catch(() => undefined)
   window.webContents.setZoomFactor(settings.uiScale / 100)
   window.webContents.setWindowOpenHandler(({ url, frameName }) => {
     if (url !== 'about:blank') return { action: 'deny' }
     const isPreviewMonitor = frameName === 'davai-video-studio-preview' || frameName === 'davai-continuation'
-    const isMediaWindow = isPreviewMonitor || MEDIA_WINDOW_FRAMES.has(frameName)
-    const popoutShell = isMediaWindow ? PREVIEW_MONITOR_SHELL : shellFor(cachedShellTheme)
+    const popoutShell = shellFor(cachedShellTheme)
     return {
       action: 'allow',
       overrideBrowserWindowOptions: {
@@ -1162,8 +1168,8 @@ async function createWindow() {
         minHeight: isPreviewMonitor ? 420 : 560,
         resizable: true,
         movable: true,
-        // The chrome matches the theme from the first frame; the media windows
-        // stay dark in every theme (D7).
+        // The chrome matches the theme from the first frame — media windows
+        // included (no dark-studio carve-out).
         backgroundColor: popoutShell.backgroundColor,
         titleBarStyle: 'hidden',
         titleBarOverlay: { ...popoutShell.titleBarOverlay },
@@ -1175,12 +1181,10 @@ async function createWindow() {
       },
     }
   })
-  window.webContents.on('did-create-window', (child, details) => {
+  window.webContents.on('did-create-window', (child) => {
     child.setMenuBarVisibility(false)
-    // Popout chrome follows the theme at creation; the media windows (preview
-    // popout and preview monitor) stay dark (D7).
-    const isMediaWindow = MEDIA_WINDOW_FRAMES.has(details.frameName)
-    void loadSettings().then((settings) => applyShellToWindow(child, shellFor(settings.theme, isMediaWindow))).catch(() => undefined)
+    // Popout chrome follows the theme at creation — media windows included.
+    void loadSettings().then((settings) => applyShellToWindow(child, shellFor(settings.theme))).catch(() => undefined)
   })
   const devUrl = process.env.VITE_DEV_SERVER_URL
   if (devUrl) void window.loadURL(devUrl)
@@ -1297,6 +1301,38 @@ app.whenReady().then(async () => {
     if (!target) return false
     target.setAlwaysOnTop(Boolean(enabled), 'floating')
     return target.isAlwaysOnTop()
+  })
+  // 窗口按钮的平台归属：Linux 主窗口没有原生 caption 按钮，渲染进程画的
+  // 最小化/最大化/关闭经这几条通道落到真实窗口；Windows 走原生 WCO（右上要
+  // 预留）；macOS 交通灯在左上。浏览器（LAN desktop / dev:web）没有 caption
+  // 概念——渲染进程据 reserved 收掉预留槽，不画假按钮。
+  ipcMain.handle('window:get-controls', (event) => {
+    const target = BrowserWindow.fromWebContents(event.sender)
+    return {
+      // Linux 由 DOM 画 caption 按钮；Windows 用原生 WCO（右上预留）；其余无 caption。
+      domControls: process.platform === 'linux',
+      reserved: process.platform === 'win32',
+      maximized: Boolean(target && !target.isDestroyed() && target.isMaximized()),
+    }
+  })
+  ipcMain.handle('window:minimize', (event) => {
+    const target = BrowserWindow.fromWebContents(event.sender)
+    if (!target || target.isDestroyed()) return false
+    target.minimize()
+    return true
+  })
+  ipcMain.handle('window:toggle-maximize', (event) => {
+    const target = BrowserWindow.fromWebContents(event.sender)
+    if (!target || target.isDestroyed()) return null
+    if (target.isMaximized()) target.unmaximize()
+    else target.maximize()
+    return target.isMaximized()
+  })
+  ipcMain.handle('window:close', (event) => {
+    const target = BrowserWindow.fromWebContents(event.sender)
+    if (!target || target.isDestroyed()) return false
+    target.close()
+    return true
   })
   ipcMain.handle('window:open-studio', () => { if (!studioWindow || studioWindow.isDestroyed()) { void createWindow(); return } if (studioWindow.isMinimized()) studioWindow.restore(); studioWindow.show(); studioWindow.focus() })
   ipcMain.handle('window:open-movie-editor', () => { void createMovieEditorWindow() })

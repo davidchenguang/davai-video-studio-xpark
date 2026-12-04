@@ -119,7 +119,7 @@ export function Ltx25Workspace({ settings, models, pipelineReady, missingNodes, 
 
   return <div className="create-page ltx-workspace">
     <div className="page-heading">
-      <div><p className="eyebrow">创作 · LTX‑2.5</p><h1>LTX 2.5 创作</h1><p>让首帧动起来，或直接创作带同步音频的原生文生视频镜头。</p></div>
+      <div><h1>LTX 2.5</h1><p>让首帧动起来，或直接创作带同步音频的原生文生视频镜头。</p></div>
       <div className="heading-state"><span className={modelReady ? 'ok' : 'warn'}>{modelReady ? <Check size={15} /> : <AlertCircle size={15} />}{modelReady ? 'LTX 管线已验证' : missingNodes.length ? '请更新 ComfyUI 节点' : '缺少 LTX 模型'}</span></div>
     </div>
     <div className="workspace-grid">

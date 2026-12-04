@@ -8,6 +8,7 @@
 | `src/components/LtxRippleWorkspace.tsx`, `src/components/PhotoEditWorkspace.tsx`, `src/lib/ltxRippleWorkflow.ts`, and `src/lib/fireRedEditWorkflow.ts` | Ripple frame 0 extraction, FireRed photo editing, in-app image handoff, and separate ComfyUI workflow graphs. |
 | `src/lib/workspaceProjects.ts` and `src/components/WorkspaceProjectManager.tsx` | Local project index and the save/open manager. Source media files remain in place. |
 | `src/lib/workspaceSearch.tsx` | Setting discovery and result labels; the active workspace controls remain the source of truth. |
+| `src/lib/workspaceCatalog.ts`, `src/lib/workspaceNavigation.ts`, `src/components/workspaceIcons.ts`, `src/components/WorkspaceSidebar.tsx`, and `src/components/WorkspaceNavigator.tsx` | The single workspace list — one name, one description, one group and one icon per workspace — plus the sidebar and the Ctrl+K finder that render from it. Grouping is by output type (video / image / music); the engine is a secondary hint, never the grouping key. |
 | `src/lib/workspaceTips.ts` and `src/components/WorkspaceTips.tsx` | Workspace help copy and its dialog. |
 | `src/lib/jobPresentation.ts` and `src/components/JobsView.tsx` | Queue status, render configuration, activity display, and the clickable thumbnail that opens the shared media preview. |
 | `src/lib/progressStages.ts` | ComfyUI progress stages: node class_type → stage classification, the declared stage weights, global progress composition, and elapsed-time formatting for the render surfaces. |

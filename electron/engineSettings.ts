@@ -37,7 +37,7 @@ export function normalizeEngines(comfyUrl: string, stored?: unknown, activeEngin
   const extras = list.filter((engine) => engine.id !== 'comfy' && engine.id !== 'mmh3')
   const engines: EngineConfig[] = [
     { id: 'comfy', label: comfy?.label || 'ComfyUI', kind: 'comfy', baseUrl: comfyUrl, ...(comfy?.token ? { token: comfy.token } : {}) },
-    { id: 'mmh3', label: mmh3?.label || 'mmh3 (本机)', kind: 'mmh3', baseUrl: mmh3?.baseUrl || DEFAULT_MMH3_BASE_URL, fastBaseUrl: mmh3?.fastBaseUrl || DEFAULT_MMH3_FAST_BASE_URL, ...(mmh3?.token ? { token: mmh3.token } : {}) },
+    { id: 'mmh3', label: mmh3?.label === 'mmh3 (本机)' ? 'DavAi (本机)' : (mmh3?.label || 'DavAi (本机)'), kind: 'mmh3', baseUrl: mmh3?.baseUrl || DEFAULT_MMH3_BASE_URL, fastBaseUrl: mmh3?.fastBaseUrl || DEFAULT_MMH3_FAST_BASE_URL, ...(mmh3?.token ? { token: mmh3.token } : {}) },
     ...extras,
   ]
   const requested = typeof activeEngineId === 'string' ? activeEngineId.trim() : ''

@@ -119,7 +119,7 @@ export function h3EngineReadiness(engines: EngineConfig[], engineId: string | un
       kind: 'mmh3' as const,
       ready: health?.state === 'ready',
       rows: [] as Array<{ label: string; selected: string; validated: boolean }>,
-      note: 'mmh3 的权重由它自己的模型目录提供，应用不读取这些文件；就绪状态来自服务自报。',
+      note: 'DavAi 的权重由它自己的模型目录提供，应用不读取这些文件；就绪状态来自服务自报。',
     }
   }
   const report = h3StackReport(models)

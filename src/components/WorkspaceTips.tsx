@@ -1,10 +1,11 @@
 import { useEffect } from 'react'
 import { HardDrive, HelpCircle, X } from 'lucide-react'
 import type { View } from '../types'
-import { setupGuide, workspaceTips } from '../lib/workspaceTips'
+import type { MusicEngine } from '../lib/workspaceCatalog'
+import { setupGuide, workspaceTipsFor } from '../lib/workspaceTips'
 
-export function WorkspaceTips({ view, onClose }: { view: View; onClose(): void }) {
-  const content = workspaceTips[view]
+export function WorkspaceTips({ view, engine, onClose }: { view: View; engine?: MusicEngine; onClose(): void }) {
+  const content = workspaceTipsFor(view, engine)
   useEffect(() => {
     const close = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose() }
     window.addEventListener('keydown', close)

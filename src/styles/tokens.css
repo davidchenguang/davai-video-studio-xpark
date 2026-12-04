@@ -1,31 +1,101 @@
 :root {
-  --oy-bg: #0e1419;
-  --oy-panel: #151d23;
-  --oy-panel-raised: #1a242c;
-  --oy-elevated: #202c35;
-  --oy-border: #303c46;
-  --oy-border-strong: #40515e;
-  --oy-hover: #22323e;
-  --oy-selected: #203e55;
-  --oy-text: #e9f0f6;
-  --oy-muted: #a2b1be;
-  --oy-muted-2: #7f919f;
-  --oy-accent: #249cf1;
-  --oy-accent-hover: #3bafff;
-  --oy-success: #31cb82;
-  --oy-warning: #e8ad5c;
-  --oy-danger: #ef646e;
-  --oy-focus: #63bfff;
+  /* The oy layer holds no color literals: every color token aliases the theme
+     vocabulary, so legacy files ride the same single neutral ramp and the
+     per-theme accent/status hues. Hover/selected ride the neutral fill-2 (Arco dropdown idiom). */
+  --oy-bg: var(--bg);
+  --oy-panel: var(--surface);
+  --oy-panel-raised: var(--surface-2);
+  --oy-elevated: var(--surface-3);
+  --oy-border: var(--line);
+  --oy-border-strong: var(--line-strong);
+  --oy-hover: var(--surface-2);
+  --oy-selected: var(--surface-2);
+  --oy-text: var(--text);
+  --oy-muted: var(--muted);
+  --oy-muted-2: var(--muted-2);
+  --oy-accent: var(--accent);
+  --oy-accent-hover: var(--accent-hover);
+  --oy-success: var(--success);
+  --oy-warning: var(--warning);
+  --oy-danger: var(--danger);
+  --oy-focus: var(--accent);
   --oy-space-1: 4px;
   --oy-space-2: 8px;
   --oy-space-3: 12px;
   --oy-space-4: 16px;
   --oy-space-5: 20px;
+  /* 圆角 = Arco 四档：控件 2、面/弹层 4、大面板 8、胶囊 999（严格对齐，2026-11-27） */
   --oy-radius-sm: 4px;
-  --oy-radius: 6px;
-  --oy-radius-lg: 9px;
+  --oy-radius: 2px;
+  --oy-radius-lg: 8px;
+  /* 控件高度阶梯对齐 Arco（24/28/32/36，4px 步进；Arco 编译产物实测档位）。
+     本产品落三档：sm=28 小控件、default=32 创作层、lg=36 制作/设置层。 */
   --oy-control-sm: 28px;
-  --oy-control: 34px;
-  --oy-control-lg: 40px;
+  --oy-control: 32px;
+  --oy-control-lg: 36px;
   --oy-shadow-popover: 0 16px 42px rgb(0 0 0 / 48%);
+  --oy-shadow-1: 0 2px 5px rgb(0 0 0 / 10%);
+  --oy-shadow-2: 0 4px 10px rgb(0 0 0 / 14%);
+  --oy-shadow-3: 0 8px 20px rgb(0 0 0 / 20%);
+  --oy-focus-ring: 0 0 0 2px var(--oy-focus);
+  --oy-duration-1: 0.1s;
+  --oy-duration-2: 0.2s;
+  --oy-duration-3: 0.3s;
+  --oy-duration-4: 0.4s;
+  --oy-ease-standard: cubic-bezier(0.34, 0.69, 0.1, 1);
+  --oy-space-half: 2px;
+  --oy-space-6: 24px;
+  --oy-space-7: 32px;
+  --oy-space-8: 40px;
+  --oy-space-9: 48px;
+  --oy-space-10: 64px;
+  --oy-radius-xs: 2px;
+  --oy-radius-full: 999px;
+  /* 字号刻度 = Arco 排版阶梯，下限 12、正文 14（严格对齐，2026-11-27） */
+  --oy-font-micro: 12px;
+  --oy-font-meta: 12px;
+  /* Arco 官方字体栈（编译产物 font-family）：Inter 打头 + 中文系统栈
+     PingFang SC / Hiragino Sans GB / Noto Sans / Microsoft YaHei——中文落字形
+     由这层决定，不靠浏览器逐字回退。 */
+  --oy-font-family: Inter, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'noto sans', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  /* 层级（z-index）阶梯 —— 全仓禁止裸值（docs/design-system.md §6）。
+     两段语义，互不混用：
+     · 组件内段（--oy-z-base / --oy-z-local-1..9）只在自己的层叠上下文里比较，
+       数值沿用改造前的既有相对次序，因此换 token 不会翻转任何先后关系。
+     · 全局段（50–700）跨组件可比：让位 / 吸顶 / 面板 / 浮层 / 遮罩 / 抽屉 / 提示。
+     · 1000 段照 Arco 官方 trigger-mask-message 刻度：dropdown 1000（trigger）、
+       modal 1001（modal-mask）、modal-content 1002、affix 1003、message 1004、
+       overlay 1005。
+     每一档都必须有真实调用点——定义了没人用的 token 同样算违规（§9.5）。 */
+  --oy-z-base: 0;
+  --oy-z-local-1: 1;
+  --oy-z-local-2: 2;
+  --oy-z-local-3: 3;
+  --oy-z-local-4: 4;
+  --oy-z-local-5: 5;
+  --oy-z-local-6: 6;
+  --oy-z-local-7: 7;
+  --oy-z-local-8: 8;
+  --oy-z-local-9: 9;
+  --oy-z-underlay: 50;    /* 让位层：工作区画布让出浮层时下沉 */
+  --oy-z-sticky: 100;     /* 吸顶层：顶栏、移动端顶栏 */
+  --oy-z-panel: 200;      /* 面板层：工作区画布、剪辑工作区 */
+  --oy-z-popover: 300;    /* 浮层：菜单、自动补全、预览、启动器、AI 聊天 */
+  --oy-z-backdrop: 400;   /* 全屏遮罩：所有 *-backdrop */
+  --oy-z-drawer: 500;     /* 抽屉：移动端侧边栏（须高于自身遮罩） */
+  --oy-z-toast: 600;      /* 全局提示条（须高于遮罩，同 Arco message 层） */
+  --oy-z-dropdown: 1000;
+  --oy-z-modal: 1001;
+  --oy-z-modal-content: 1002;
+  --oy-z-affix: 1003;   /* tooltip / 浮层必须浮在对话框之上 */
+  --oy-z-message: 1004;
+  --oy-z-overlay: 1005;
+  --oy-font-body: 14px;
+  --oy-font-label: 14px;
+  --oy-font-title: 16px;
+  --oy-font-display: 20px;
+  /* 面板之间的间距：工作区两列之间、面板内边距、设置栏分栏共用这一个值。
+     原来是 clamp(20px, 1.7vw, 30px)——实机算出 25.16px，落在半像素上，
+     右栏的边框因此永远差半个像素对不齐。 */
+  --oy-space-panel: 24px;
 }

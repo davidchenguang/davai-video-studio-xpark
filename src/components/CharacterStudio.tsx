@@ -114,9 +114,9 @@ const accessoryCategoryLabels: Record<string, string> = { jewelry: '珠宝', eye
 
 type CharacterWorkspaceSection = 'library' | 'design' | 'generate'
 const characterSections: readonly WorkspaceSectionTab<CharacterWorkspaceSection>[] = [
-  { id: 'library', label: '角色', description: '浏览已保存的身份' },
-  { id: 'design', label: '设计', description: '身份、外观与声音' },
-  { id: 'generate', label: '生成', description: '生成并确认参考图' },
+  { id: 'library', label: '角色', description: '已保存身份' },
+  { id: 'design', label: '设计', description: '身份与外观' },
+  { id: 'generate', label: '生成', description: '参考图' },
 ]
 
 function cleanSinglePrompt(value: string) {
@@ -509,7 +509,7 @@ export function CharacterStudio({ settings, info, connected, ollamaAvailable, au
   return <><div className="standard-page character-studio character-workspace-v2">
     <div className="character-studio-grid">
       <section className={`character-workbench character-tab-${activeTab}`}>
-        <header className="character-titlebar"><div><span><strong>{active.name || '未命名角色'}</strong><small>{active.description || '在检查器中补充稳定的身份描述。'}</small></span><button className={`character-favorite ${active.favorite ? 'active' : ''}`} aria-label={active.favorite ? '取消收藏' : '加入收藏'} onClick={() => patch({ favorite: !active.favorite })}><Star size={14} fill={active.favorite ? 'currentColor' : 'none'} /></button></div><div><Badge tone={active.baseImage ? 'success' : 'warning'}>{active.baseImage ? '主图就绪' : '待补主图'}</Badge><Button variant="primary" onClick={() => onUseInScene(active.id)} disabled={!characterReferences(active).length}>用于场景</Button><Button variant="icon" aria-label="删除角色" title="删除角色" onClick={remove}><Trash2 size={15} /></Button></div></header>
+        <header className="character-titlebar"><div><span><h1 className="character-title-name">{active.name || '未命名角色'}</h1><small>{active.description || '在检查器中补充稳定的身份描述。'}</small></span><button className={`character-favorite ${active.favorite ? 'active' : ''}`} aria-label={active.favorite ? '取消收藏' : '加入收藏'} onClick={() => patch({ favorite: !active.favorite })}><Star size={14} fill={active.favorite ? 'currentColor' : 'none'} /></button></div><div><Badge tone={active.baseImage ? 'success' : 'warning'}>{active.baseImage ? '主图就绪' : '待补主图'}</Badge><Button variant="primary" onClick={() => onUseInScene(active.id)} disabled={!characterReferences(active).length}>用于场景</Button><Button variant="icon" aria-label="删除角色" title="删除角色" onClick={remove}><Trash2 size={15} /></Button></div></header>
         <WorkspaceSectionTabs<CharacterWorkspaceSection> tabs={characterSections} active={workspaceSection} onChange={setWorkspaceSection} label="角色工作流分区" />
         <div className="character-library-tab-panel" hidden={workspaceSection !== 'library'}>
           <CharacterLibraryPanel projects={projects} activeId={active.id} onAdd={() => { add(); setWorkspaceSection('design') }} onSelect={id => { setActiveId(id); setVideoDuration(0); setSelectedReferencePath(''); setWorkspaceSection('design') }} />

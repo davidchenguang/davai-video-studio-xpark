@@ -4,7 +4,8 @@ import { hasInput, type ObjectInfo } from './comfyInfo'
 export type RoutingComponent = 'diffusion' | 'textEncoder' | 'videoVae' | 'audioVae' | 'previewVae'
 export type RoutingGpu = { index: number; name: string; totalBytes: number; freeBytes: number; usedBytes: number }
 export type RoutingPlacement = { component: RoutingComponent; requested: GpuRouteDevice; resolved: GpuRouteDevice; route?: WorkflowComponentRoute; status: 'auto' | 'ready' | 'warning'; note?: string }
-export type ResolvedGpuRouting = { workflow: WorkflowGpuRouting; placements: Record<RoutingComponent, RoutingPlacement>; gpus: RoutingGpu[]; warnings: string[]; vramWarnings: string[]; summary: string; logLine: string }
+export type GpuRoutingItem = { label: string; note: string }
+export type ResolvedGpuRouting = { workflow: WorkflowGpuRouting; placements: Record<RoutingComponent, RoutingPlacement>; gpus: RoutingGpu[]; warnings: string[]; vramWarnings: string[]; summary: string; routingItems: GpuRoutingItem[]; logLine: string }
 
 const components: RoutingComponent[] = ['diffusion', 'textEncoder', 'videoVae', 'audioVae', 'previewVae']
 const labels: Record<RoutingComponent, string> = { diffusion: '扩散模型', textEncoder: '文本编码器', videoVae: '视频 VAE', audioVae: '音频 VAE', previewVae: '预览 VAE' }
@@ -124,7 +125,17 @@ export function resolveGpuRouting(settings: GpuRoutingSettings, gpus: RoutingGpu
   const summary = `H3: ${deviceName(placements.diffusion)} | VAE: ${deviceName(placements.videoVae)} | TE: ${deviceName(placements.textEncoder)}${requested.strategy === 'sequential' ? ' 顺序' : ''}${workflow.preloadDiffusion ? ' · 异步预加载' : ''} | Sol: Triton/Sol 节点 | Sage 回退：启动时设置 | ${requested.strategy === 'sequential' ? '顺序卸载' : requested.strategy === 'cpu-fallback' ? 'CPU 回退' : '保持常驻'}`
   const runtimeDevice = (placement: RoutingPlacement) => placement.resolved === 'auto' ? 'auto' : placement.resolved === 'cpu' ? 'cpu' : `cuda:${placement.resolved.slice(4)}`
   const logLine = components.map((component) => `${labels[component]}: ${runtimeDevice(placements[component])}`).join(' | ')
-  return { workflow, placements, gpus, warnings, vramWarnings, summary, logLine }
+  // The same facts as `summary`, but as separate rows: the joined string is too
+  // long to read once the status bar clips it.
+  const routingItems: GpuRoutingItem[] = [
+    { label: 'H3 扩散', note: deviceName(placements.diffusion) },
+    { label: 'VAE', note: deviceName(placements.videoVae) },
+    { label: '文本编码', note: `${deviceName(placements.textEncoder)}${requested.strategy === 'sequential' ? ' · 顺序' : ''}${workflow.preloadDiffusion ? ' · 异步预加载' : ''}` },
+    { label: 'Sol 注意力', note: 'Triton / Sol 节点' },
+    { label: 'Sage 回退', note: '启动时设置' },
+    { label: '显存策略', note: requested.strategy === 'sequential' ? '顺序卸载' : requested.strategy === 'cpu-fallback' ? 'CPU 回退' : '保持常驻' },
+  ]
+  return { workflow, placements, gpus, warnings, vramWarnings, summary, routingItems, logLine }
 }
 
 export function estimatedComponentBytes(bytes: number | undefined, component: RoutingComponent) {

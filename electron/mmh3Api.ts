@@ -106,10 +106,10 @@ const DOWNLOAD_LIMIT_BYTES = 8 * 1024 * 1024 * 1024
 
 function baseUrlOf(baseUrl: string): string {
   const trimmed = (baseUrl ?? '').trim()
-  if (!trimmed) throw new Error('没有可用的 mmh3 地址。')
+  if (!trimmed) throw new Error('没有可用的 DavAi 地址。')
   let parsed: URL
-  try { parsed = new URL(trimmed) } catch { throw new Error(`mmh3 地址无效：${trimmed}`) }
-  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') throw new Error('mmh3 地址只支持 http 或 https。')
+  try { parsed = new URL(trimmed) } catch { throw new Error(`DavAi 地址无效：${trimmed}`) }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') throw new Error('DavAi 地址只支持 http 或 https。')
   return trimmed.replace(/\?.*$/, '').replace(/\/+$/, '')
 }
 
@@ -125,7 +125,7 @@ function mmh3AuthHeaders(baseUrl: string): Record<string, string> {
 
 async function readError(response: Response): Promise<string> {
   const body = await response.text().catch(() => '')
-  if (!body) return `mmh3 返回了 ${response.status}`
+  if (!body) return `DavAi 返回了 ${response.status}`
   try {
     const parsed = JSON.parse(body) as { error?: string | { message?: string } }
     const message = typeof parsed.error === 'string' ? parsed.error : parsed.error?.message
@@ -319,10 +319,10 @@ export async function mmh3Models(baseUrl: string): Promise<{ models: Mmh3ImageMo
 function submissionError(error: unknown): Error {
   const message = error instanceof Error ? error.message : String(error)
   if (error instanceof Error && error.name === 'TimeoutError') {
-    return new Error('mmh3 提交超时：引擎可能正在换载权重，请稍后重试；若持续失败请检查 mmh3 服务状态。')
+    return new Error('DavAi 提交超时：引擎可能正在换载权重，请稍后重试；若持续失败请检查 DavAi 服务状态。')
   }
   if (/fetch failed|ECONNREFUSED|ECONNRESET|ENOTFOUND|socket hang up/i.test(message)) {
-    return new Error(`mmh3 提交失败：无法连接引擎（${message}）。请确认 mmh3 服务正在运行、地址正确，然后重试。`)
+    return new Error(`DavAi 提交失败：无法连接引擎（${message}）。请确认 DavAi 服务正在运行、地址正确，然后重试。`)
   }
   return error instanceof Error ? error : new Error(message)
 }
@@ -336,7 +336,7 @@ async function submit(baseUrl: string, path: string, fields: Record<string, Mmh3
   for (const repeat of repeats) form.append(repeat.name, String(repeat.value))
   for (const file of files) {
     const details = await stat(file.path).catch(() => null)
-    if (!details?.isFile()) throw new Error(`mmh3 上传的参考文件不存在：${file.path}`)
+    if (!details?.isFile()) throw new Error(`DavAi 上传的参考文件不存在：${file.path}`)
     const body = await readFile(file.path)
     form.append(file.field, new Blob([body], { type: 'application/octet-stream' }), basename(file.path))
   }
@@ -395,13 +395,13 @@ export async function mmh3Download(baseUrl: string, id: string, kind: 'video' | 
   const response = await fetch(`${baseUrlOf(baseUrl)}/v1/generations/${encodeURIComponent(id)}/${kind}`, { headers: mmh3AuthHeaders(baseUrl) })
   if (!response.ok) throw new Error(await readError(response))
   const declared = Number(response.headers.get('content-length') ?? 0)
-  if (declared > DOWNLOAD_LIMIT_BYTES) throw new Error('mmh3 产物超过了下载上限。')
-  if (!response.body) throw new Error('mmh3 没有返回产物内容。')
+  if (declared > DOWNLOAD_LIMIT_BYTES) throw new Error('DavAi 产物超过了下载上限。')
+  if (!response.body) throw new Error('DavAi 没有返回产物内容。')
   let written = 0
   const counter = new Transform({
     transform(chunk, _encoding, callback) {
       written += chunk.length
-      if (written > DOWNLOAD_LIMIT_BYTES) { callback(new Error('mmh3 产物超过了下载上限。')); return }
+      if (written > DOWNLOAD_LIMIT_BYTES) { callback(new Error('DavAi 产物超过了下载上限。')); return }
       callback(null, chunk)
     },
   })

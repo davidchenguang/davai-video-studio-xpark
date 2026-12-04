@@ -21,7 +21,7 @@ const { mmh3EngineHealth, engineHealthAnnouncement, engineHealthStamp, ENGINE_HE
 const { mmh3TierNotice, mmh3CanvasTierWarning, mmh3UnknownImageModelNotice } = loadModule('src/lib/engine/mmh3Notice.ts')
 const { mmh3TierForCanvas } = loadModule('src/lib/engine/mmh3Recipe.ts')
 
-const engine = { id: 'mmh3', kind: 'mmh3', label: 'mmh3 (本机)', baseUrl: 'http://127.0.0.1:8888' }
+const engine = { id: 'mmh3', kind: 'mmh3', label: 'DavAi (本机)', baseUrl: 'http://127.0.0.1:8888' }
 
 const status = (over = {}) => ({
   reachable: true,
@@ -294,6 +294,209 @@ gate('S8 the unknown picture-model note says who does not know it', () => {
   const image = read('src/components/H3ImageWorkspace.tsx')
   assert.ok(image.includes('mmh3UnknownImageModelNotice('), 'the image workspace uses the pure notice function')
   assert.ok(!image.includes('引擎的模型清单里没有'), 'the wording is not said inline')
+})
+
+// S9: the picture picker groups the registry by recommendation. The engine
+// default and the h3-image family form the official group; the rest of the
+// t2i registry sits in a second group — the recommendation is visible at
+// choice time, not only in the page description. The catalog descriptions
+// carry the split's other half: what Z-Image alone offers (the 40-step
+// original with CFG) and where the quick path lives.
+gate('S9 the picture picker groups the registry by recommendation', () => {
+  const image = read('src/components/H3ImageWorkspace.tsx')
+  assert.ok(image.includes('<optgroup label="H3-Image · 官方推荐">'), 'the official H3-Image group heads the picker')
+  assert.ok(image.includes('<optgroup label="其他图像模型">'), 'the other image models sit in their own group')
+  // The split reads the registry name — isH3ImageModel matches ComfyUI file
+  // names (minimax_h3_image_*), which the registry does not use.
+  assert.ok(image.includes("name.startsWith('h3-image')"), 'the group split reads the registry name')
+  const { workspaceCatalog } = loadModule('src/lib/workspaceCatalog.ts')
+  const h3image = workspaceCatalog.find((item) => item.id === 'h3image')
+  const zimage = workspaceCatalog.find((item) => item.id === 'zimage')
+  assert.ok(h3image.description.includes('推荐'), 'the H3 entry keeps its recommendation in the description')
+  assert.ok(zimage.description.includes('40 步'), 'the Z-Image entry names what it alone offers')
+  assert.ok(zimage.description.includes('H3 图片'), 'the Z-Image entry names the quick path')
+})
+
+// S10: the settings page reuses the same engine health the workspaces see —
+// one mount-wide check, a silent refresh, and a per-row badge next to the
+// address it describes. The default-engine warning is the only place the
+// health and the default choice meet: it says the consequence (new
+// workspaces start broken) without disabling the option, because an engine
+// that is down now may be back before the next render.
+gate('S10 the settings engines section surfaces per-engine health', () => {
+  const settings = read('src/components/SettingsView.tsx')
+  // The section mounts the same selection hook the workspaces use, with its
+  // own storage key so it never writes over a workspace's remembered choice.
+  assert.ok(settings.includes("useEngineSelection('davai_settings_engines'"), 'the settings page mounts its own engine-selection health')
+  // One button asks every H3 engine at once.
+  assert.ok(settings.includes('测试 DavAi 引擎'), 'the section header carries the test-all button')
+  assert.ok(settings.includes('测试连接'), 'the ComfyUI section keeps its own connection test')
+  // Each mmh3 row shows its own badge and one-line detail under the fields.
+  assert.ok(settings.includes('engineRowBadge('), 'rows render their badge through the shared helper')
+  assert.ok(settings.includes('role="status"'), 'the detail line is a live region')
+  // The default-engine warning exists as a pure helper: it speaks only for
+  // offline / models-missing and never names a healthy engine.
+  const { defaultEngineHealthWarning, engineRowBadge, enginesOverallState, ENGINES_OVERALL_LABELS } = loadModule('src/components/settingsEngineHealth.ts')
+  assert.equal(defaultEngineHealthWarning(undefined), '', 'no health yet means no warning')
+  assert.equal(defaultEngineHealthWarning({ engineId: 'mmh3', kind: 'mmh3', state: 'ready', detail: '', missing: [], checkedAt: 0 }), '', 'a ready default is not warned about')
+  assert.equal(defaultEngineHealthWarning({ engineId: 'mmh3', kind: 'mmh3', state: 'busy', detail: '', missing: [], checkedAt: 0 }), '', 'a busy default is not warned about')
+  assert.ok(defaultEngineHealthWarning({ engineId: 'mmh3', kind: 'mmh3', state: 'offline', detail: '', missing: [], checkedAt: 0 }).includes('离线'), 'an offline default warns')
+  assert.ok(defaultEngineHealthWarning({ engineId: 'mmh3', kind: 'mmh3', state: 'models-missing', detail: '', missing: ['x.safetensors'], checkedAt: 0 }).includes('缺少模型文件'), 'a models-missing default warns')
+
+  // A row shows its own state: the badge carries the class, the detail line
+  // carries the sentence, and an engine nobody asked yet says so.
+  const unchecked = engineRowBadge(undefined)
+  assert.equal(unchecked.className, 'engine-health engine-health-unknown', 'an unchecked engine is grey, not green')
+  assert.equal(unchecked.label, '尚未检查', 'an unchecked engine says it was not checked')
+  const offline = engineRowBadge({ engineId: 'mmh3', kind: 'mmh3', state: 'offline', detail: '连接被拒绝。请检查 mmh3.service 与 mmh3-fast.service 是否在运行。', missing: [], checkedAt: 0 })
+  assert.equal(offline.className, 'engine-health engine-health-offline', 'the badge class names the state')
+  assert.ok(offline.detail.includes('连接被拒绝'), 'the detail line says what is wrong')
+  assert.ok(!offline.detail.includes('离线'), 'the detail line does not repeat the badge word')
+  const ready = engineRowBadge({ engineId: 'mmh3', kind: 'mmh3', state: 'ready', detail: 'DavAi 服务可达。', missing: [], checkedAt: 0 })
+  assert.equal(ready.className, 'engine-health engine-health-ready', 'a ready engine reads as ready')
+
+  // The section pill takes the worst news any engine has; an engine that has
+  // not answered yet is not a failure and does not demote it.
+  assert.equal(enginesOverallState([]), 'unchecked', 'no engines means unchecked')
+  assert.equal(enginesOverallState([undefined, undefined]), 'unchecked', 'unanswered engines are not failures')
+  assert.equal(enginesOverallState(['ready', 'ready']), 'ready', 'all ready means ready')
+  assert.equal(enginesOverallState(['ready', 'busy']), 'busy', 'a busy engine shows as busy')
+  assert.equal(enginesOverallState(['ready', 'models-missing']), 'models-missing', 'a missing model shows as such')
+  assert.equal(enginesOverallState(['ready', 'offline']), 'offline', 'an offline engine wins the section')
+  assert.equal(enginesOverallState(['offline', 'models-missing']), 'offline', 'offline outranks the rest')
+  assert.equal(ENGINES_OVERALL_LABELS.ready, '就绪', 'the ready section reads as ready')
+  assert.ok(ENGINES_OVERALL_LABELS.offline.includes('离线'), 'the offline section names the offline engine')
+})
+
+// S11: the two settings sections each own one thing. ComfyUI is a single
+// global connection configured in one place; the H3 section lists only the
+// mmh3 instances. Nothing is editable twice, nothing is tested twice, and
+// the summary line says the state once instead of twice.
+gate('S11 the settings engine sections have one job each', () => {
+  const settings = read('src/components/SettingsView.tsx')
+  const comfySection = settings.slice(settings.indexOf('id="settings-engine"'), settings.indexOf('id="settings-engines"'))
+  const h3Section = settings.slice(settings.indexOf('id="settings-engines"'), settings.indexOf('id="settings-default-engine"'))
+  const defaultSection = settings.slice(settings.indexOf('id="settings-default-engine"'), settings.indexOf('id="settings-routing"'))
+
+  // The ComfyUI connection owns its own address AND its own token: the token
+  // field used to live only in the H3 list, so one engine's settings were
+  // split across two sections.
+  assert.ok(comfySection.includes('id="comfy-url"'), 'the ComfyUI section keeps the address')
+  assert.ok(comfySection.includes('id="comfy-token"'), 'the ComfyUI section owns the token too')
+  assert.ok(!h3Section.includes('id="comfy-token"'), 'the H3 section does not re-edit the ComfyUI token')
+  assert.ok(!h3Section.includes('id="comfy-url"'), 'the H3 section does not re-edit the ComfyUI address')
+
+  // The H3 section lists mmh3 instances only — ComfyUI is not a peer choice
+  // inside it, so the two sections stop saying contradictory things.
+  assert.ok(h3Section.includes('id="settings-engines"'), 'the H3 section is the second one')
+  assert.ok(h3Section.includes('h3EngineEntries.map('), 'the H3 rows are the mmh3 rows')
+  assert.ok(!h3Section.includes('engine.id === \'comfy\''), 'the H3 section never treats ComfyUI as one of its rows')
+  // The mmh3 rows show the address and the token as two fields, the way the
+  // ComfyUI section does, instead of one field carrying both.
+  assert.ok(h3Section.includes('value={engineAddressOf(engine.baseUrl)}'), 'the mmh3 address field shows the address alone')
+  assert.ok(h3Section.includes('value={engineTokenOf(engine.baseUrl)}'), 'the mmh3 token field shows the token alone')
+
+  // The default engine is its own card: it is the one choice that spans both
+  // engine families, so it must not sit inside the DavAi-only card.
+  assert.ok(defaultSection.includes('id="settings-default-engine"'), 'the default engine has its own section')
+  assert.ok(defaultSection.includes('id="active-engine"'), 'the default section owns the select')
+  assert.ok(defaultSection.includes('defaultEngineOptions.map('), 'the default select lists both families')
+  assert.ok(!h3Section.includes('id="active-engine"'), 'the DavAi card no longer hosts the default select')
+
+  // One button per job: the ComfyUI section tests ComfyUI, the H3 section
+  // tests the mmh3 instances. The H3 button no longer re-runs the ComfyUI
+  // check the section above already owns.
+  assert.ok(comfySection.includes('测试连接'), 'the ComfyUI section keeps its own test button')
+  assert.ok(h3Section.includes('测试 DavAi 引擎'), 'the H3 section tests the H3 engines')
+  const h3Button = h3Section.slice(h3Section.indexOf('测试 DavAi 引擎'), h3Section.indexOf('测试 DavAi 引擎') + 300)
+  assert.ok(!h3Button.includes('onCheck()'), 'the H3 test button no longer re-runs the ComfyUI check')
+
+  // The state is said once. The detail line is the sentence; the badge above
+  // it is the label — the line must not open by repeating the label.
+  const { mmh3EngineHealth } = loadModule('src/lib/engine/engineHealth.ts')
+  const { engineRowBadge } = loadModule('src/components/settingsEngineHealth.ts')
+  const engine = { id: 'mmh3', kind: 'mmh3', label: 'DavAi (本机)', baseUrl: 'http://127.0.0.1:8888' }
+  const health = mmh3EngineHealth(engine, { reachable: false, generating: null, cancelling: null, queued: 0, models: null, weights: null, memory: null, error: '连接被拒绝' })
+  const offline = engineRowBadge(health)
+  assert.ok(!offline.detail.includes('离线 ·'), 'the detail line does not repeat the badge label')
+  assert.ok(!offline.detail.includes('离线'), 'the detail line does not repeat the badge word')
+  assert.ok(offline.detail.startsWith('连接被拒绝'), 'the detail line opens with the reason')
+})
+
+// S11b: the engine's own reason must not be doubled into "服务。。" — the
+// reason a failed probe reports usually ends in a full stop already. And the
+// sentence must not open by saying the state the badge already says.
+gate('S11b an engine reason is not doubled into two full stops', () => {
+  const { mmh3EngineHealth } = loadModule('src/lib/engine/engineHealth.ts')
+  const engine = { id: 'mmh3', kind: 'mmh3', label: 'DavAi (本机)', baseUrl: 'http://127.0.0.1:8888' }
+  const withStop = mmh3EngineHealth(engine, { reachable: false, generating: null, cancelling: null, queued: 0, models: null, weights: null, memory: null, error: '浏览器预览无法访问本机 DavAi 服务。' })
+  assert.ok(!withStop.detail.includes('。。'), `the detail has one full stop: ${withStop.detail}`)
+  assert.ok(withStop.detail.includes('浏览器预览无法访问本机 DavAi 服务。'), 'the original reason survives')
+  assert.ok(!withStop.detail.includes('离线'), 'the detail does not repeat the badge word')
+  const withoutStop = mmh3EngineHealth(engine, { reachable: false, generating: null, cancelling: null, queued: 0, models: null, weights: null, memory: null, error: '连接被拒绝' })
+  assert.ok(!withoutStop.detail.includes('。。'), `the detail has one full stop: ${withoutStop.detail}`)
+  assert.ok(withoutStop.detail.includes('连接被拒绝。'), 'a reason without a stop still gets one')
+  const silent = mmh3EngineHealth(engine, { reachable: false, generating: null, cancelling: null, queued: 0, models: null, weights: null, memory: null })
+  assert.ok(silent.detail.includes('mmh3.service'), 'a failure without a reason still says what to check')
+})
+
+// S12: the address and the token are two fields, so the helpers that split
+// them have to be exact: the token leaves the address, the address keeps
+// every other query parameter, and clearing the token leaves no empty
+// parameter behind.
+gate('S12 the address and the token are two fields', () => {
+  const { engineAddressOf, engineTokenOf, engineUrlWithToken } = loadModule('src/lib/engine/engines.ts')
+  assert.equal(engineAddressOf('http://127.0.0.1:8188'), 'http://127.0.0.1:8188', 'a plain address is its own address')
+  assert.equal(engineAddressOf('http://127.0.0.1:8188?engineToken=abc'), 'http://127.0.0.1:8188', 'the token is not part of the address')
+  assert.equal(engineAddressOf('http://x:8188?foo=1&engineToken=abc'), 'http://x:8188?foo=1', 'the other query parameters stay')
+  assert.equal(engineTokenOf('http://127.0.0.1:8188?engineToken=abc'), 'abc', 'the token comes back out')
+  assert.equal(engineTokenOf('http://127.0.0.1:8188'), '', 'an address without a token has none')
+  assert.equal(engineTokenOf('http://127.0.0.1:8188?engineToken=a%20b'), 'a b', 'an encoded token comes back decoded')
+  assert.equal(engineUrlWithToken('http://127.0.0.1:8188', 'abc'), 'http://127.0.0.1:8188?engineToken=abc', 'the token rides in the query')
+  assert.equal(engineUrlWithToken('http://x:8188?foo=1', 'abc'), 'http://x:8188?foo=1&engineToken=abc', 'an address with a query keeps it')
+  assert.equal(engineUrlWithToken('http://127.0.0.1:8188?engineToken=abc', ''), 'http://127.0.0.1:8188', 'clearing the token leaves no empty parameter')
+  assert.equal(engineUrlWithToken('http://127.0.0.1:8188', ''), 'http://127.0.0.1:8188', 'no token means no query')
+  // The round trip is what the two fields rely on: what the address field
+  // shows is what the URL keeps once the token is put back.
+  assert.equal(engineAddressOf(engineUrlWithToken('http://127.0.0.1:8188', 'abc')), 'http://127.0.0.1:8188', 'the address survives the round trip')
+  assert.equal(engineTokenOf(engineUrlWithToken('http://127.0.0.1:8188', 'abc')), 'abc', 'the token survives the round trip')
+})
+
+// S13: the engine's display name is DavAi everywhere the user reads it, but
+// nothing technical moves. The id, the kind, the API names and the systemd
+// units stay "mmh3" — they name the service on disk, not the engine on screen —
+// and a stored label that is still the old default moves to the new name while
+// a label the user typed stays theirs.
+gate('S13 the engine is called DavAi on screen and mmh3 under it', () => {
+  const settings = read('src/components/SettingsView.tsx')
+  assert.ok(settings.includes("['engines', 'DavAi 引擎']"), 'the sidebar names the section DavAi 引擎')
+  assert.ok(settings.includes('<strong>DavAi 引擎</strong>'), 'the section heading agrees with the sidebar')
+  assert.ok(settings.includes('测试 DavAi 引擎'), 'the test button carries the same name')
+  assert.ok(settings.includes("'DavAi (本机)'"), 'the built-in instance is DavAi (本机)')
+  // The technical identity is untouched: renaming the display must never
+  // reach the id, the kind or the API surface.
+  assert.ok(settings.includes("id: 'mmh3', label: 'DavAi (本机)', kind: 'mmh3'"), 'the engine id and kind stay mmh3')
+  const app = read('src/App.tsx')
+  assert.ok(!app.includes('mmh3 引擎离线'), 'the offline blocker names DavAi')
+  assert.ok(app.includes('DavAi 引擎离线：请检查 mmh3.service 与 mmh3-fast.service 是否在运行。'), 'the blocker still points at the real systemd units')
+
+  const { presetEngines, normalizeEngineSettings, MMH3_ENGINE_ID } = loadModule('src/lib/engine/engines.ts')
+  const preset = presetEngines('http://127.0.0.1:8188').find((engine) => engine.id === MMH3_ENGINE_ID)
+  assert.equal(preset?.label, 'DavAi (本机)', 'a fresh install meets DavAi (本机)')
+  // A stored label that is exactly the old default is the default renamed.
+  const legacy = normalizeEngineSettings({ comfyUrl: 'http://127.0.0.1:8188', engines: [
+    { id: 'comfy', label: 'ComfyUI', kind: 'comfy', baseUrl: 'http://127.0.0.1:8188' },
+    { id: 'mmh3', label: 'mmh3 (本机)', kind: 'mmh3', baseUrl: 'http://127.0.0.1:8888' },
+  ] })
+  const legacyEngine = legacy.engines.find((engine) => engine.id === MMH3_ENGINE_ID)
+  assert.equal(legacyEngine?.label, 'DavAi (本机)', 'the old default label moves to the new name')
+  assert.equal(legacyEngine?.kind, 'mmh3', 'the kind never moves')
+  // A label the user typed is theirs.
+  const custom = normalizeEngineSettings({ comfyUrl: 'http://127.0.0.1:8188', engines: [
+    { id: 'comfy', label: 'ComfyUI', kind: 'comfy', baseUrl: 'http://127.0.0.1:8188' },
+    { id: 'mmh3', label: '工作站引擎', kind: 'mmh3', baseUrl: 'http://127.0.0.1:8888' },
+  ] })
+  assert.equal(custom.engines.find((engine) => engine.id === MMH3_ENGINE_ID)?.label, '工作站引擎', 'a custom label is kept')
 })
 
 console.log('engine status tests passed')

@@ -8,361 +8,323 @@
         studio-refresh.css so same-specificity later rules win. */
 
 :root {
-  /* Action family (D15): currently-rendering blues greenified to the brand lime. */
-  --action-from: #b6ef68;
-  --action-to: #93d63c;
-  --action-soft: rgb(196 248 120 / 14%);
-  --info-accent: #8fd35a;
-  --info-accent-soft: rgb(143 211 90 / 12%);
+  /* Action family: 主操作 = Arco 按钮语言——平色 var(--accent)，悬停走
+     同族深一档 --accent-hover（Arco 暗色 6→5 号）。--action-to 保留为
+     action 家族的小字墨水（眉标/强调文字，AA 档），不再做渐变端点。 */
+  --action-to: #a8db39;
+  --action-soft: rgb(168 219 57 / 20%);
+  --accent-hover: #50d266;
+  --info-accent: #b8e24b;
+  --info-accent-soft: rgb(184 226 75 / 20%);
   /* Emphasis ink: opaque on purpose — it is used as a text color (checked
      select items, activity states, progress numbers), so a tint would be
      unreadable. */
-  --check-tint: #c4f878;
+  --check-tint: #7ee18b;
+
+  /* Ink on filled accent surfaces (generate CTAs). The green accent is a
+     bright stop, so the ink is the Arco dark gray-1; blue/light re-pin white
+     below. */
+  --accent-ink: #004d1c;
+
+  /* Ink on the soft accent fill (section number chips, badges): Arco's colored
+     tag idiom. Dark themes pair the 20%-alpha fill with the near-white text;
+     the light theme re-pins both below (level-1 solid fill + arcoblue-7 ink). */
+  --chip-ink: var(--text);
+
+  /* 状态配对：状态面 = 软底 + 同家族墨水。暗主题用 20% 色的软底配近白墨
+     （--chip-ink），亮主题在下方改成 level-1 实档底 + 同家族深档墨。 */
+  --warn-soft: rgb(255 150 38 / 20%);
+  --warn-ink: var(--chip-ink);
+  --ok-soft: rgb(39 195 70 / 20%);
+  --ok-ink: var(--chip-ink);
 
   /* Semantic status hues (D15): the pre-branch values. Only a theme whose
      ground fails contrast re-pins them (see the light block). */
-  --warning: #e3ad55;
-  --danger: #f1707e;
-  --success: #55c98a;
+  --warning: #ff9626;
+  --danger: #f76965;
+  --success: #27c346;
   /* How much of the danger hue tints the soft-danger surface. A light theme
      ground needs less of it, or the danger text loses its contrast. */
-  --danger-soft-mix: 14%;
+  --danger-soft-mix: 8%;
 
-  /* Identity family (D15): functional accents that keep their hue in every theme. */
-  --identity-movie: #a879ff;
-  --playhead: #f4c85d;
-  /* Per-workspace identity tones — pinned, never re-tinted (D15). */
-  --asset-wardrobe-tone: #e9a5d2;
-  --asset-hair-tone: #d7a6ff;
-  --asset-location-tone: #65d6c2;
-  --music-accent: #7ee2ae;
+  /* Status inks for the working-seed / sol-runtime readouts: they resolve to
+     the per-theme status hues (no literal fallbacks anywhere). */
+  --status-ok: var(--success);
+  --status-err: var(--danger);
+  /* Ink for success-colored TEXT (completed states). Dark themes take the
+     status stop itself (AA on the dark grounds); the light theme takes the
+     same-family deeper stop — 绿 6 号在纸面上只有 3.3:1，过不了小字 AA。 */
+  --success-ink: var(--success);
 
-  /* Preview family (D7): color-judging surfaces stay dark in every theme. */
+  /* Identity family (D15 → Arco 数据色板): the studio hues keep their meaning
+     in every theme, but the values now sit on Arco's data-viz stops — dark
+     themes take the dark-6 档，亮色主题在下方重钉 light-7 档。屏上每个色相
+     都属于一条 Arco 刻度。 */
+  --identity-movie: #8e51da; /* purple dark-6 — 数据层专用：standalone 剪辑窗时间线家族 */
+  --playhead: #f9cc44; /* gold dark-6 — 数据层专用：时间线播放头 */
+  /* Per-workspace identity tones — Arco data palette, never re-tinted (D15). */
+
+  /* Preview family: the media furniture follows the theme like every other
+     surface (2026-11-30, user decision — the D7 dark-studio exemption is
+     gone; a canvas in the light theme is a pale panel, not a charcoal one). */
   --preview-bg: rgb(0 0 0 / 12%);
-  --preview-panel: #0a0f0c;
-  --preview-line: #1d2721;
-  /* Ink on the dark preview surfaces — constant across themes (D7). */
-  --preview-ink: #c9d4cd;
-  /* Accent on the dark preview surfaces — per theme, so a tool keeps its
-     identity while staying readable on its own dark figure (D7). */
-  --preview-accent: #c4f878;
-  /* The empty-state card inside a preview stage: the baseline raised surface
-     in the dark themes, a dark card in the light theme (D7). */
+  --preview-panel: var(--surface-2);
+  --preview-line: var(--line);
+  --preview-ink: var(--text);
+  --preview-accent: var(--accent);
+  /* The empty-state card inside a preview stage: the raised surface. */
   --preview-empty-surface: var(--surface-2);
-  /* Media grounds that follow the studio's own darkness rather than the
-     monitor: the hairline around them, the ink on their captions, the
-     checkerboard that shows an alpha edge. The light theme re-pins them — a
-     canvas there is a charcoal monitor on paper, so its furniture has to be
-     charcoal too. */
+  /* Media furniture: hairline, caption ink, and the checkerboard that shows
+     an alpha edge — all theme-following (no D7 exemption). The light theme
+     re-pins only the checker so an alpha edge stays visible on paper. */
   --preview-hairline: var(--line);
   --preview-caption-ink: var(--muted);
   --preview-strong-ink: var(--text);
   --preview-checker: var(--surface);
-  /* An empty media area is always dark. In the dark themes the ground behind
-     it is already dark, so it stays transparent — exactly what they render
-     today (D6). The light theme re-pins it to the charcoal canvas, because
-     the ground behind it there is paper. */
+  /* An empty media area shows the stage's own ground (transparent). */
   --preview-empty-ground: transparent;
 
-  /* Page-ground accents of the two tool workspaces that keep their own
-     palette (LTX Ripple, photo edit). They darken for the light theme. */
-  --ripple-kicker: #aa99fb;
-  --photo-edit-eyebrow: #e5a380;
+  /* LTX Ripple and photo edit are normal themed workspaces (2026-11-30,
+     user decision): panels follow the theme, only media frames stay dark.
+     The tool tokens alias the theme vocabulary instead of a private palette. */
+  --tool-ink: var(--text);
+  --tool-ink-muted: var(--muted);
+  --tool-card-from: var(--panel-glow-from, var(--surface));
+  --tool-card-to: var(--panel-glow-to, var(--surface));
+  --tool-card-line: var(--line);
+  --tool-shadow: var(--oy-shadow-panel);
+  --ripple-card-from: var(--tool-card-from);
+  --ripple-card-to: var(--tool-card-to);
+  --ripple-card-line: var(--line);
+  --ripple-shadow: var(--tool-shadow);
+  --tool-stage: var(--bg);
+  --tool-inset: var(--surface-2);
 
-  /* Ink for the two tool workspaces that keep their own dark palette: their
-     cards stay dark in every theme, so the ink on them is constant. Only
-     their page-ground text follows the theme. */
-  --tool-ink: #f2f3f7;
-  --tool-ink-muted: #c7bdcb;
+  /* The scratchpad is a normal workspace: its glass panels follow the theme
+     surfaces at the same translucency. */
+  --scratch-glass: color-mix(in srgb, var(--surface) 88%, transparent);
+  --scratch-field: color-mix(in srgb, var(--bg) 65%, transparent);
+  --scratch-chip: color-mix(in srgb, var(--surface-2) 72%, transparent);
 
-  /* The dark-room tools (LTX Ripple, photo edit) are instruments, not themed
-     panels: they keep their own palette in every theme. These tokens are the
-     one place that palette is written down, so the two tools read as one
-     family instead of six unrelated near-blacks. The card is each tool's
-     face, so each one keeps its own card stops; the stages and insets are
-     the family's shared near-blacks. */
-  --tool-card-from: #272733;
-  --tool-card-to: #1b1d29;
-  --tool-card-line: #3b3d4d;
-  --tool-shadow: 0 10px 32px #0002;
-  --ripple-card-from: #252637;
-  --ripple-card-to: #1b1d2a;
-  --ripple-card-line: #37394a;
-  --ripple-shadow: 0 10px 34px #0002;
-  --tool-stage: #10121b;
-  --tool-inset: #181923;
-
-  /* The scratchpad is a normal workspace, not a media surface: its glass
-     panels follow the theme, so the theme inks inside them keep reading. */
-  --scratch-glass: rgb(20 31 39 / 88%);
-  --scratch-field: rgb(8 14 18 / 65%);
-  --scratch-chip: rgb(13 21 27 / 72%);
-
-  /* The live monitor is a media surface (D7): it stays dark in every theme,
-     so its chrome, ink and accent are the dark-surface ones. */
-  --monitor-chrome: color-mix(in srgb, var(--surface-2) 82%, #05090e);
+  /* The live monitor's bezel follows the raised surface. */
+  --monitor-chrome: var(--surface-2);
   --monitor-accent: var(--accent);
 
-  /* The empty-state card inside a preview stage is dark in every theme (D7),
-     so the text on it needs the dark-surface ink. */
+  /* The empty-state card inside a preview stage uses the theme's muted ink. */
   --preview-empty-ink: var(--muted);
 
   /* Shell accents (D15): green chrome gradients that follow the theme's action hue. */
-  --nav-active-from: #334a2b;
-  --nav-active-to: #263629;
-  --nav-active-line: #6b8d4a;
-  --nav-active-ink: #f0f5ef;
-  --nav-active-svg: #c4f878;
-  --sidebar-glow-from: #19221b;
-  --sidebar-glow-to: #141b16;
-  --page-glow: rgb(91 134 65 / 11%);
-  --panel-glow-from: #1e2a20;
-  --panel-glow-to: #171f19;
+  --nav-active-from: #2e2e30;
+  --nav-active-to: #232324;
+  --nav-active-line: #484849;
+  --nav-active-ink: #e5e5e6;
+  --nav-active-svg: #7ee18b;
+  --sidebar-glow-from: #232324;
+  --sidebar-glow-to: #17171a;
+  --page-glow: rgb(126 225 139 / 5%);
+  --panel-glow-from: #2e2e30;
+  --panel-glow-to: #232324;
 
   /* Night chrome: what the dark themes render today, pinned as vocabulary so
      the light theme can re-derive it for the pale ground. */
-  --scrim: rgb(3 8 12 / 78%);
+  --scrim: rgb(0 0 0 / 78%);
   --dialog-shadow: 0 28px 90px rgb(0 0 0 / 70%);
 }
 
-/* Blue (classic) — upstream look per D16.
-   Grays come from the tokens.css family; interactions restore the upstream blues.
-   The palette block mirrors studio-refresh.css's selector list with a
-   [data-theme] prefix and the same !important: important declarations only
-   lose to later or higher-specificity important declarations, so both are
-   required to win every definition site the green block owns. */
+/* Blue — Arco Design 暗色对齐（Phase 4 验收基准之一）。
+   中性梯与语义逐值取自 Arco 编译产物（body[arco-theme='dark']）：
+   bg-1 #17171A / bg-2 #232324 / bg-3 #2A2A2B / gray-2 #2E2E30 / gray-3 #484849；
+   文字用 Arco 白阶的实色换算（text-1 90%、muted 75%、muted-2 70%——
+   Arco 的 50% 白在 gray-3 上只有 2.7:1，过不了本产品的 AA 底线，
+   故两级次级墨水都提到通过 AA 的档位）；主色用 Arco 暗色 arcoblue
+   刻度（dark-6 #3C7EFF，比亮色 6 号提亮一档，保证深底可读）。 */
 html[data-theme="blue"],
 html[data-theme="blue"] .app-shell,
 html[data-theme="blue"] .app-shell.studio-shell-active,
 html[data-theme="blue"] .app-shell.video-shell-active,
 html[data-theme="blue"] .video-workspace-shell,
 html[data-theme="blue"] .minimax-workspace {
-  --bg: #0e1419 !important;
-  --surface: #151d23 !important;
-  --surface-1: #1a242c !important;
-  --surface-2: #202c35 !important;
-  --surface-3: #29323c !important;
-  --surface-raised: #1d262e !important;
-  --line: #303c46 !important;
-  --line-strong: #40515e !important;
-  --text: #e9f0f6 !important;
-  --muted: #a2b1be !important;
-  --muted-2: #8d9eaa !important;
-  --accent: #249cf1 !important;
-  --accent-soft: rgb(36 156 241 / 13%) !important;
+  --bg: #17171a !important;
+  --surface: #232324 !important;
+  --surface-1: #2a2a2b !important;
+  --surface-2: #2e2e30 !important;
+  --surface-3: #484849 !important;
+  --surface-raised: #2a2a2b !important;
+  --line: #2e2e30 !important;
+  --line-strong: #484849 !important;
+  --text: #e5e5e6 !important;
+  --muted: #c9c9ca !important;
+  --muted-2: #b9b9ba !important;
+  --accent: #3c7eff !important;
+  --accent-soft: rgb(60 126 255 / 20%) !important;
   --accent-ink: #ffffff !important;
-  --titlebar-surface: #121920 !important;
+  --titlebar-surface: #232324 !important;
 }
 
-/* Action family restores the upstream interactive blues (D16).
-   Shell chrome gradients re-tint from green to the blue family (D15). */
+/* Arco 暗色 arcoblue 刻度：6 号作强调（#3C7EFF），7 号作链接/信息（#689FFF），
+   8 号作选中项文字（#93BEFF，深底强调文字的提亮档）。状态色取 Arco 暗色
+   6 号档（橙 #FF9626 / 红 #F76965 / 绿 #27C346）。 */
 html[data-theme="blue"] {
-  --action-from: #289cf5;
-  --action-to: #0878dc;
-  --action-soft: rgb(112 188 255 / 14%);
-  --info-accent: #70bcff;
-  --info-accent-soft: rgb(112 188 255 / 12%);
-  /* The upstream checked-item ink, restored literally (D16). */
-  --check-tint: #bfe5ff;
-  --preview-accent: #289cf5;
+  --action-to: #306fff;
+  --action-soft: rgb(60 126 255 / 20%);
+  --info-accent: #689fff;
+  --info-accent-soft: rgb(104 159 255 / 20%);
+  --check-tint: #93beff;
   --accent-ink: #ffffff;
-  --nav-active-from: #1d3d5c;
-  --nav-active-to: #16293c;
-  --nav-active-line: #3a7fb5;
-  --nav-active-ink: #e9f0f6;
-  --nav-active-svg: #289cf5;
-  --sidebar-glow-from: #131c24;
-  --sidebar-glow-to: #0f151b;
-  --page-glow: rgb(58 127 181 / 12%);
-  --panel-glow-from: #182430;
-  --panel-glow-to: #131a21;
+  --warning: #ff9626;
+  --danger: #f76965;
+  --success: #27c346;
+  /* Arco 暗色红比旧值亮、灰面也更亮，14% 的软危险底会吃掉文字；降到 8%。 */
+  --danger-soft-mix: 8%;
+  --nav-active-from: #2e2e30;
+  --nav-active-to: #232324;
+  --nav-active-line: #484849;
+  --nav-active-ink: #e5e5e6;
+  --nav-active-svg: #3c7eff;
+  --accent-hover: #306fff;
+  --sidebar-glow-from: #232324;
+  --sidebar-glow-to: #17171a;
+  --page-glow: rgb(60 126 255 / 5%);
+  --panel-glow-from: #2e2e30;
+  --panel-glow-to: #232324;
   color-scheme: dark;
 }
-/* Comfy yellow — #211927 ground + #F2FF59 accent per D4 (comfy.org palette).
-   Purple-gray ladder derived from the pinned bg hue; yellow actions carry the
-   purple-ground ink. Status hues keep :root values (all pass AA on this ground). */
+
+/* Comfy yellow — Arco 暗色对齐：中性梯取 Arco 暗色 bg/gray 刻度（与蓝主题
+   同值），强调色取 Arco 暗色 yellow 刻度 6 号 #FBE94B。 */
 html[data-theme="comfy"],
 html[data-theme="comfy"] .app-shell,
 html[data-theme="comfy"] .app-shell.studio-shell-active,
 html[data-theme="comfy"] .app-shell.video-shell-active,
 html[data-theme="comfy"] .video-workspace-shell,
 html[data-theme="comfy"] .minimax-workspace {
-  --bg: #211927 !important;
-  --surface: #2b2133 !important;
-  --surface-1: #32263b !important;
-  --surface-2: #3b2d46 !important;
-  --surface-3: #473654 !important;
-  --surface-raised: #372a41 !important;
-  --line: #533f62 !important;
-  --line-strong: #6e5483 !important;
-  --text: #f1eff3 !important;
-  --muted: #bdb1c6 !important;
-  --muted-2: #b3a4be !important;
-  --accent: #f2ff59 !important;
-  --accent-soft: rgb(242 255 89 / 13%) !important;
-  --accent-ink: #211927 !important;
-  --titlebar-surface: #271d2e !important;
+  /* 中性梯与蓝主题完全同值（Arco 暗色 bg/gray 刻度）；色相只留在
+     Arco 暗色 yellow 刻度上（6 号 #FBE94B 作强调）。 */
+  --bg: #17171a !important;
+  --surface: #232324 !important;
+  --surface-1: #2a2a2b !important;
+  --surface-2: #2e2e30 !important;
+  --surface-3: #484849 !important;
+  --surface-raised: #2a2a2b !important;
+  --line: #2e2e30 !important;
+  --line-strong: #484849 !important;
+  --text: #e5e5e6 !important;
+  --muted: #c9c9ca !important;
+  --muted-2: #b9b9ba !important;
+  --accent: #fbe94b !important;
+  --accent-soft: rgb(251 233 75 / 20%) !important;
+  --accent-ink: #17171a !important;
+  --titlebar-surface: #232324 !important;
 }
 
 html[data-theme="comfy"] {
-  --action-from: #f2ff59;
-  --action-to: #d8e13e;
-  --action-soft: rgb(242 255 89 / 14%);
-  --info-accent: #e8f06a;
-  --info-accent-soft: rgb(232 240 106 / 13%);
-  --check-tint: #f2ff59;
-  --accent-ink: #211927;
-  --preview-accent: #f2ff59;
-  /* The Comfy ground is light enough that the 14% danger tint swallows the
-     danger text: less tint, more contrast (D15 keeps the hue itself). */
+  /* Arco 暗色 yellow 刻度：强调/主操作 = 6 号 #FBE94B（平色），悬停 5 号
+     #FADC19，info/强调文字用 8 号 #FDFA9D，ink 取 gray-1 #17171A。
+     状态色与其余暗色主题同值（Arco 暗色 6 号档）。 */
+  --action-to: #fbe94b;
+  --action-soft: rgb(251 233 75 / 20%);
+  --info-accent: #fdfa9d;
+  --info-accent-soft: rgb(253 250 157 / 20%);
+  --check-tint: #fdfa9d;
+  --accent-ink: #17171a;
   --danger-soft-mix: 8%;
-  --nav-active-from: #463754;
-  --nav-active-to: #34283f;
-  --nav-active-line: #8a7b3a;
-  --nav-active-ink: #f1eff3;
-  --nav-active-svg: #f2ff59;
-  --sidebar-glow-from: #251c2c;
-  --sidebar-glow-to: #1d1623;
-  --page-glow: rgb(242 255 89 / 7%);
-  --panel-glow-from: #322640;
-  --panel-glow-to: #261d2f;
+  --nav-active-from: #2e2e30;
+  --nav-active-to: #232324;
+  --nav-active-line: #484849;
+  --nav-active-ink: #e5e5e6;
+  --nav-active-svg: #fbe94b;
+  --accent-hover: #fadc19;
+  --sidebar-glow-from: #232324;
+  --sidebar-glow-to: #17171a;
+  --page-glow: rgb(251 233 75 / 5%);
+  --panel-glow-from: #2e2e30;
+  --panel-glow-to: #232324;
   color-scheme: dark;
 }
 
-/* Light — the daylight half of a color-judging studio: an aluminum desk with
-   white paper on it. The ground is a clear step below the panels, so a white
-   panel reads as paper lying on a desk instead of dissolving into a
-   white-on-white page — the light theme exists for strong ambient light,
-   where a 2% step disappears. The gray ladder carries no temperature at all:
-   the brand green is a seal (focus, nav, selection, the one accent), not the
-   structure, and the primary action is ink rather than brand. Media
-   color-judging surfaces stay pinned to dark values (D7): preview panels keep
-   their charcoal ground in every theme. */
+/* Light — Arco Design 亮色对齐（Phase 4 验收基准之一）。
+   桌面 = gray-2 #F2F3F5、纸面 = #FFFFFF、fill-1 = gray-1 #F7F8FA，
+   抬升层走 gray-3/4；边框 = Arco border-2/3（gray-3/4）；文字 =
+   text-1 gray-10、次级合并到 text-2 gray-8（Arco 的 text-3 层是占位符
+   档，在灰面上 3.2:1，过不了本产品 AA 底线，两级次级墨水并入 gray-8）；
+   主色 = arcoblue-6 #165DFF，active 档 #0E42D2。媒体面随主题（无豁免）。 */
 html[data-theme="light"],
 html[data-theme="light"] .app-shell,
 html[data-theme="light"] .app-shell.studio-shell-active,
 html[data-theme="light"] .app-shell.video-shell-active,
 html[data-theme="light"] .video-workspace-shell,
 html[data-theme="light"] .minimax-workspace {
-  --bg: #e6e7e3 !important;
+  --bg: #f2f3f5 !important;
   --surface: #ffffff !important;
-  --surface-1: #f3f4f5 !important;
-  --surface-2: #d9dcdf !important;
-  --surface-3: #cdd1d5 !important;
+  --surface-1: #f7f8fa !important;
+  --surface-2: #e5e6eb !important;
+  --surface-3: #c9cdd4 !important;
   --surface-raised: #ffffff !important;
-  --line: #c1c5c9 !important;
-  --line-strong: #9ea2a6 !important;
-  --text: #121416 !important;
-  --muted: #464b4f !important;
-  --muted-2: #52575b !important;
-  --accent: #2f6417 !important;
-  --accent-soft: rgb(47 100 23 / 10%) !important;
-  --accent-ink: #f4f6f8 !important;
+  --line: #e5e6eb !important;
+  --line-strong: #c9cdd4 !important;
+  --text: #1d2129 !important;
+  --muted: #4e5969 !important;
+  --muted-2: #4e5969 !important;
+  --accent: #165dff !important;
+  /* Arco 亮色 colored-fill 惯法：软底 = level-1 实档（arcoblue-1），
+     而不是 α 混合（Arco 只在暗色用 rgba(color-6,.2)）。 */
+  --accent-soft: #e8f3ff !important;
+  --accent-ink: #ffffff !important;
   --titlebar-surface: #ffffff !important;
-  /* Night chrome re-derived for the pale ground (same rule as the semantic
-     hues): the dark themes' 78% black scrim and 70% black dialog shadow read
-     as holes on paper. */
-  --scrim: rgb(30 36 28 / 28%);
-  --dialog-shadow: 0 28px 90px rgb(24 30 22 / 24%);
-  --oy-shadow-popover: 0 16px 42px rgb(24 30 22 / 14%);
-  /* D7 anchor: the media preview family never goes light. The ground is a
-     neutral charcoal — no green temperature — so the monitor reads as
-     equipment standing on the paper rather than as a hole in it. */
-  --preview-bg: rgb(0 0 0 / 12%);
-  --preview-panel: #191a1b;
-  --preview-line: #2b2e31;
+  /* 遮罩与投影换 Arco 灰（gray-10 基），浓度保持本产品在纸面上的尺度。 */
+  --scrim: rgb(29 33 41 / 30%);
+  --dialog-shadow: 0 28px 90px rgb(29 33 41 / 24%);
+  --oy-shadow-popover: 0 16px 42px rgb(29 33 41 / 12%);
+  /* 棋盘格在纸面上要可见：重钉到抬升层灰。其余媒体家具全部随主题。 */
+  --preview-checker: var(--surface-2);
 }
 
 html[data-theme="light"] {
-  /* The primary action is ink, not brand: on a daylight desk a deep green
-     button read as the brand wallpaper all over again. The brand green stays
-     where it means something — focus, the active nav, the selection. */
-  --action-from: #2c3136;
-  --action-to: #1b1f23;
-  --action-soft: rgb(44 49 54 / 10%);
-  --info-accent: #2f6317;
-  --info-accent-soft: rgb(62 122 30 / 9%);
-  /* Opaque: the emphasis ink is used as a text color. */
-  --check-tint: #3e7a1e;
-  --accent-ink: #f4f6f8;
-  /* D7: the preview empty-state card and the tool accents darken for the
-     pale ground — the same rule as the semantic hues. */
-  --preview-accent: #8fd35a;
-  --preview-empty-surface: #25282b;
-  --preview-empty-ink: var(--preview-ink);
-  /* A canvas on paper is equipment: its hairline, its caption ink and its
-     alpha checker are charcoal furniture, not paper furniture. An empty media
-     area is a monitor that is switched off — it stays charcoal, because the
-     rule is "media areas are dark", not "media areas are dark once they have
-     something to show". */
-  --preview-hairline: var(--preview-line);
-  --preview-caption-ink: var(--preview-ink);
-  --preview-strong-ink: var(--preview-ink);
-  --preview-checker: #3a3e42;
-  --preview-empty-ground: var(--preview-panel);
-  --ripple-kicker: #5b3fc9;
-  --photo-edit-eyebrow: #8f4520;
-  /* The scratchpad glass follows the pale ground: the theme inks inside it
-     (text, muted) have to read on a light panel. */
-  --scratch-glass: #ffffff;
-  --scratch-field: #f0f2f3;
-  --scratch-chip: #ffffff;
-  /* The live monitor stays dark in every theme (D7): dark chrome, and the
-     dark-surface accent so the kicker keeps reading. */
-  --monitor-chrome: #1e2823;
-  --monitor-accent: var(--preview-accent);
-  /* Semantic hues darken for the pale ground; pass AA-normal on white. */
-  --warning: #8a6116;
-  --danger: #b3383e;
-  --success: #0e7a5c;
-  /* Pinned identity tones keep their hue but darken for the pale ground
-     (same rule as the semantic hues: AA-normal on every light surface). */
-  --asset-wardrobe-tone: #a83d75;
-  --asset-hair-tone: #6f3fc4;
-  --asset-location-tone: #0d7057;
-  --music-accent: #0d7057;
-  --nav-active-from: #2f5320;
-  --nav-active-to: #24431a;
-  --nav-active-line: #7aa85e;
-  --nav-active-ink: #f4f6f8;
-  --nav-active-svg: #a5d17e;
-  --sidebar-glow-from: #eceeef;
-  --sidebar-glow-to: #dfe1e3;
-  /* The desk is lit by a graphite sheen. A green wash would put the brand
-     temperature back into the ground the panels sit on. */
-  --page-glow: rgb(44 49 54 / 8%);
+  /* 主操作 = Arco 按钮语言：平色 arcoblue-6 #165DFF，悬停 5 号 #4080FF
+     （亮色悬停提亮一档）。渐变 CTA 已退役（2026-11-30 无豁免对齐）。 */
+  --action-to: #0e42d2;
+  --action-soft: #e8f3ff;
+  --info-accent: #165dff;
+  --info-accent-soft: #e8f3ff;
+  /* 强调墨水（选中项/输出值/chip 前景）取 arcoblue-7：6 号在软底上
+     只有 ~3.4:1，7 号是刻度内可读档（同家族深一档，AA 选择）。 */
+  --check-tint: #0e42d2;
+  --chip-ink: var(--check-tint);
+
+  /* 亮色状态配对：level-1 实档底 + 同家族深档墨水。6 号色在软底上过不了
+     小字 AA（orange-6 在 orange-1 上 2.41:1，green-6 在 green-1 上 2.63:1），
+     深一档才达标——是刻度选择，不是豁免。 */
+  --warn-soft: #fff7e8;
+  --warn-ink: #a64500;
+  --ok-soft: #e8ffea;
+  --ok-ink: #006622;
+  --accent-ink: #ffffff;
+  /* 状态色取 Arco 亮色刻度：红用 7 号 #CB272D（6 号 #F53F3F 在软危险底上
+     只有 3.3:1，7 号是刻度内可读档）；橙绿用 6 号。 */
+  --warning: #ff7d00;
+  --danger: #cb272d;
+  --success: #00b42a;
+  /* 完成态文字墨水：取同家族深档 #006622（Arco 亮色绿刻度）。 */
+  --success-ink: #006622;
+  --danger-soft-mix: 10%;
+  /* 身份色阶保持色相，落到 Arco 亮色 7 号档（D15 → Arco 数据色板）。 */
+  --identity-movie: #551db0; /* 数据层专用：剪辑窗时间线 */
+  --playhead: #cc9213; /* 数据层专用：时间线播放头 */
+  --nav-active-from: #ffffff;
+  --nav-active-to: #f2f3f5;
+  --nav-active-line: #94bfff;
+  --nav-active-ink: #1d2129;
+  --nav-active-svg: #165dff;
+  --accent-hover: #4080ff;
+  --sidebar-glow-from: #ffffff;
+  --sidebar-glow-to: #f7f8fa;
+  --page-glow: rgb(29 33 41 / 4%);
   --panel-glow-from: #ffffff;
-  --panel-glow-to: #eff0f2;
+  --panel-glow-to: #f7f8fa;
   color-scheme: light;
 }
 
-/* The paper theme highlights selections with the seal green at daylight
-   weight — the default blue selection is the one color the theme does not
-   own. */
+/* 纸面主题的选区 = arcoblue 日光档（原生蓝选区是这个主题不拥有的颜色）。 */
 html[data-theme="light"] ::selection {
-  background: rgb(47 100 23 / 18%);
-}
-
-/* D7 — the detached media windows (preview popout and preview monitor) are
-   color-judging surfaces: they keep the dark studio palette in every theme,
-   even when the studio around them is light. The popout documents carry the
-   same theme id, so the override has to out-specify the theme blocks above. */
-html[data-theme="light"].preview-popout-document,
-html[data-theme="light"].preview-popout-document body {
-  --bg: #0c100e !important;
-  --surface: #171d19 !important;
-  --surface-1: #1b231e !important;
-  --surface-2: #222c25 !important;
-  --surface-3: #2c3830 !important;
-  --line: #344139 !important;
-  --line-strong: #4c5d51 !important;
-  --text: #f0f5ef !important;
-  --muted: #b5c2b7 !important;
-  --muted-2: #98a99a !important;
-  --accent: #c4f878 !important;
-  --accent-soft: rgb(196 248 120 / 12%) !important;
-  --accent-ink: #19220e !important;
-  --titlebar-surface: #171d19 !important;
-  --check-tint: #c4f878 !important;
-  color-scheme: dark;
+  background: rgb(22 93 255 / 18%);
 }

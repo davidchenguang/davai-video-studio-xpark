@@ -7,7 +7,9 @@ export type CompareVideo = { id: string; name: string; url: string }
 type CompareCount = 1 | 2 | 3
 
 const letters = ['A', 'B', 'C'] as const
-const colors = ['#64caff', '#c995ff', '#ffbd79'] as const
+// Lane identity colors live in CSS (video-compare.css) so the Arco palette
+// guard covers them; the compare surface is a data layer, not theme chrome.
+const colors = ['var(--compare-lane-a)', 'var(--compare-lane-b)', 'var(--compare-lane-c)'] as const
 
 function formatTime(seconds: number) {
   if (!Number.isFinite(seconds)) return '0:00'

@@ -67,8 +67,23 @@ export function sanitizeEngines(value: unknown): EngineConfig[] {
 export function presetEngines(comfyUrl: string): EngineConfig[] {
   return [
     { id: COMFY_ENGINE_ID, label: 'ComfyUI', kind: 'comfy', baseUrl: comfyUrl },
-    { id: MMH3_ENGINE_ID, label: 'mmh3 (本机)', kind: 'mmh3', baseUrl: DEFAULT_MMH3_BASE_URL, fastBaseUrl: DEFAULT_MMH3_FAST_BASE_URL },
+    { id: MMH3_ENGINE_ID, label: 'DavAi (本机)', kind: 'mmh3', baseUrl: DEFAULT_MMH3_BASE_URL, fastBaseUrl: DEFAULT_MMH3_FAST_BASE_URL },
   ]
+}
+
+/**
+ * What the built-in engine is called on screen. The engine used to be shown as
+ * "mmh3" — before it grew the picture models beyond H3 and the app settled on
+ * one display name. A stored label that is still the old default is the
+ * default renamed, not a user's wording, so it moves to the new name; anything
+ * else the user typed stays theirs.
+ */
+const LEGACY_MMH3_LABEL = 'mmh3 (本机)'
+export const MMH3_ENGINE_LABEL = 'DavAi (本机)'
+
+export function engineDisplayLabel(stored: string | undefined, fallback: string): string {
+  if (!stored) return fallback
+  return stored === LEGACY_MMH3_LABEL ? MMH3_ENGINE_LABEL : stored
 }
 
 /**
@@ -93,7 +108,7 @@ export function normalizeEngineSettings(input: EngineSettingsInput): NormalizedE
     },
     {
       id: MMH3_ENGINE_ID,
-      label: storedMmh3?.label || 'mmh3 (本机)',
+      label: engineDisplayLabel(storedMmh3?.label, MMH3_ENGINE_LABEL),
       kind: 'mmh3',
       baseUrl: storedMmh3?.baseUrl || DEFAULT_MMH3_BASE_URL,
       fastBaseUrl: storedMmh3?.fastBaseUrl || DEFAULT_MMH3_FAST_BASE_URL,
@@ -126,4 +141,39 @@ export function findEngine(engines: EngineConfig[], engineId: string | undefined
 /** The URL an engine request goes to. */
 export function engineBaseUrl(engine: EngineConfig): string {
   return engine.baseUrl.replace(/\/+$/, '')
+}
+
+/** The token rides in the base URL query, so one field feeds every path: the
+ *  main process reads it back for the HTTP headers and the WebSocket handshake
+ *  re-uses it. It lives there rather than in its own settings key because the
+ *  address and the token then travel together wherever the URL goes. */
+export const ENGINE_TOKEN_PARAM = 'engineToken'
+
+/**
+ * The address without the token query — what an address field shows. Every
+ * other query parameter stays: it belongs to the address, the token does not.
+ */
+export function engineAddressOf(baseUrl: string): string {
+  const [head = '', query = ''] = baseUrl.trim().split('?')
+  const kept = query.split('&').filter((part) => part && !part.startsWith(`${ENGINE_TOKEN_PARAM}=`))
+  return kept.length ? `${head}?${kept.join('&')}` : head
+}
+
+/** The token carried in the base URL query, if any. */
+export function engineTokenOf(baseUrl: string): string {
+  const [, query = ''] = baseUrl.trim().split('?')
+  const part = query.split('&').find((item) => item.startsWith(`${ENGINE_TOKEN_PARAM}=`))
+  if (!part) return ''
+  const raw = part.slice(ENGINE_TOKEN_PARAM.length + 1)
+  try { return decodeURIComponent(raw) } catch { return raw }
+}
+
+/** The address with the token in its query — the form every request path
+ *  understands. An empty token drops the parameter instead of leaving it empty. */
+export function engineUrlWithToken(address: string, token: string): string {
+  const base = engineAddressOf(address)
+  const trimmed = token.trim()
+  if (!trimmed) return base
+  const separator = base.includes('?') ? '&' : '?'
+  return `${base}${separator}${ENGINE_TOKEN_PARAM}=${encodeURIComponent(trimmed)}`
 }

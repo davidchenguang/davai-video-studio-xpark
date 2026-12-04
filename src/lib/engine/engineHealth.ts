@@ -67,13 +67,15 @@ export function engineHealthFresh(health: EngineHealth | undefined): boolean {
   return Boolean(health) && Date.now() - (health?.checkedAt ?? 0) < ENGINE_HEALTH_TTL_MS
 }
 
-/** The ComfyUI engine: what the existing connection check and stack report say. */
+/** The ComfyUI engine: what the existing connection check and stack report say.
+ *  The detail is the sentence under the badge, so it never opens by repeating
+ *  the badge's own word — the badge says "offline", the sentence says why. */
 export function comfyEngineHealth(engine: EngineConfig, connected: boolean, detail?: string, checkedAt = Date.now()): EngineHealth {
   return {
     engineId: engine.id,
     kind: 'comfy',
     state: connected ? 'ready' : 'offline',
-    detail: connected ? (detail ?? 'ComfyUI 已连接。') : (detail ?? `ComfyUI 离线：检查 ${engine.baseUrl || '服务器地址'} 是否可达。`),
+    detail: connected ? (detail ?? 'ComfyUI 已连接。') : (detail ?? `检查 ${engine.baseUrl || '服务器地址'} 是否可达。`),
     missing: [],
     checkedAt,
   }
@@ -133,13 +135,18 @@ export function mmh3EngineHealth(
 ): EngineHealth {
   if (!status || !status.reachable) {
     const reason = status?.error?.trim()
+    // The reason usually ends in its own full stop ("…服务。"), so the
+    // sentence here adds one only when it is missing.
+    const said = reason ? `${reason.replace(/[。.．]\s*$/, '')}。` : ''
     return {
       engineId: engine.id,
       kind: 'mmh3',
       state: 'offline',
-      detail: reason
-        ? `mmh3 离线：${reason}。请检查 mmh3.service 与 mmh3-fast.service 是否在运行。`
-        : 'mmh3 离线：请检查 mmh3.service 与 mmh3-fast.service 是否在运行。',
+      // The badge beside this row already says "离线"; the sentence only says
+      // what went wrong and what to look at.
+      detail: said
+        ? `${said}请检查 mmh3.service 与 mmh3-fast.service 是否在运行。`
+        : '请检查 mmh3.service 与 mmh3-fast.service 是否在运行。',
       missing: [],
       checkedAt,
     }
@@ -167,10 +174,10 @@ export function mmh3EngineHealth(
     kind: 'mmh3',
     state: busy ? 'busy' : 'ready',
     detail: busy
-      ? `mmh3 正在生成${status.cancelling ? '（已受理停止，跑完当前步即停）' : ''}（队列 ${status.queued} 个）。${fastNote}`
+      ? `DavAi 正在生成${status.cancelling ? '（已受理停止，跑完当前步即停）' : ''}（队列 ${status.queued} 个）。${fastNote}`
       : status.queued > 0
-        ? `mmh3 服务可达，队列中还有 ${status.queued} 个任务。${residentNote}${fastNote}`
-        : `mmh3 服务可达，${residentNote}${fastNote}`,
+        ? `DavAi 服务可达，队列中还有 ${status.queued} 个任务。${residentNote}${fastNote}`
+        : `DavAi 服务可达，${residentNote}${fastNote}`,
     missing: [],
     ...(models?.length ? { imageModels: imageModelHealth(models) } : {}),
     weights: status.weights,
@@ -196,7 +203,7 @@ export function withMissingModel(health: EngineHealth, file: string): EngineHeal
     ...health,
     state: 'models-missing',
     missing,
-    detail: `mmh3 缺少模型文件：${missing.join('、')}。请确认 mmh3 实例的模型目录里有这些文件。`,
+    detail: `DavAi 缺少模型文件：${missing.join('、')}。请确认 DavAi 实例的模型目录里有这些文件。`,
   }
 }
 

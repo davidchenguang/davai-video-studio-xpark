@@ -214,6 +214,11 @@ export function installBrowserMock() {
     syncMobileCharacters: async (characters) => ({ synced: characters.length }),
     rotateLanToken: async () => ({ running: true, url: `${location.origin}/?mobile=1&token=browser-preview`, desktopUrl: `${location.origin}/?desktop=1&token=browser-preview`, port: Number(location.port) }),
     setWindowAlwaysOnTop: async (enabled) => enabled,
+    getWindowControls: async () => ({ domControls: false, reserved: false, maximized: false }), // 浏览器没有 caption：收掉预留槽
+    windowMinimize: async () => false,
+    windowToggleMaximize: async () => null,
+    windowClose: async () => false,
+    onWindowControlsState: () => () => { /* 浏览器预览没有原生窗口事件。 */ },
     openStudio: async () => { if (window.opener && !window.opener.closed) window.opener.focus(); else window.open(location.pathname, 'davai-studio') },
     openMovieEditor: async () => { window.open(`${location.pathname}?movieEditor=1`, 'davai-ai-movie', 'popup=yes,width=1440,height=920,resizable=yes') },
     exportVideo: async () => { throw new Error('视频导出需要桌面应用。') },
@@ -221,17 +226,17 @@ export function installBrowserMock() {
     prepareRippleChunkSource: async (source) => source,
     assembleRippleChunks: async () => ({ path: 'C:/davai-ui-e2e/ripple-long.mp4', name: 'ripple-long.mp4' }),
     // The mmh3 engine is a local service the browser preview cannot reach.
-    mmh3Status: async () => ({ reachable: false, generating: null, cancelling: null, queued: 0, models: null, weights: null, memory: null, error: '浏览器预览无法访问本机 mmh3 服务。' }),
-    mmh3Submit: async () => { throw new Error('浏览器预览无法访问本机 mmh3 服务。') },
-    mmh3SubmitImage: async () => { throw new Error('浏览器预览无法访问本机 mmh3 服务。') },
-    mmh3Job: async () => { throw new Error('浏览器预览无法访问本机 mmh3 服务。') },
+    mmh3Status: async () => ({ reachable: false, generating: null, cancelling: null, queued: 0, models: null, weights: null, memory: null, error: '浏览器预览无法访问本机 DavAi 服务。' }),
+    mmh3Submit: async () => { throw new Error('浏览器预览无法访问本机 DavAi 服务。') },
+    mmh3SubmitImage: async () => { throw new Error('浏览器预览无法访问本机 DavAi 服务。') },
+    mmh3Job: async () => { throw new Error('浏览器预览无法访问本机 DavAi 服务。') },
     mmh3List: async () => [],
     mmh3Delete: async () => ({ removed: false }),
-    mmh3Download: async () => { throw new Error('浏览器预览无法访问本机 mmh3 服务。') },
+    mmh3Download: async () => { throw new Error('浏览器预览无法访问本机 DavAi 服务。') },
     mmh3ReleaseComfy: async () => ({ released: false, busy: false, error: '浏览器预览无法访问本机 ComfyUI 服务。' }),
-    mmh3Interrupt: async () => ({ interrupted: false, job: null, error: '浏览器预览无法访问本机 mmh3 服务。' }),
-    mmh3Recipes: async () => ({ recipes: [], error: '浏览器预览无法访问本机 mmh3 服务。' }),
-    mmh3Models: async () => ({ models: [], error: '浏览器预览无法访问本机 mmh3 服务。' }),
+    mmh3Interrupt: async () => ({ interrupted: false, job: null, error: '浏览器预览无法访问本机 DavAi 服务。' }),
+    mmh3Recipes: async () => ({ recipes: [], error: '浏览器预览无法访问本机 DavAi 服务。' }),
+    mmh3Models: async () => ({ models: [], error: '浏览器预览无法访问本机 DavAi 服务。' }),
   }
   window.minimax = api
 }

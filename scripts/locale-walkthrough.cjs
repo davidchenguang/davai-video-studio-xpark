@@ -33,8 +33,8 @@ const PHONE = { width: 390, height: 844 }
 // Sidebar labels as rendered by the app shell (shorter than the workspace
 // finder labels): 19 views + the two music engines.
 const DESTINATIONS = [
-  '草稿本', 'H3 视频', '续接', 'LTX 2.5', 'LTX Ripple',
-  '图片编辑', '生成图片', '音乐 · ACE-Step', '音乐 · Music 3',
+  '草稿本', 'H3 视频', '续接视频', 'LTX 2.5', 'LTX Ripple',
+  'H3 图片', 'Z-Image', '图片编辑', 'ACE-Step', 'Music 3',
   '参考图准备', '角色', '发型', '服装', '配饰', '地点',
   '队列', '媒体库', '影片剪辑', '片段工坊', '设置',
 ]
@@ -101,7 +101,12 @@ async function shot(name) {
 // Click a sidebar entry by its exact visible label.
 const CLICK_LABEL = label => `(() => {
   const nodes = [...document.querySelectorAll('.sidebar .nav-button, .sidebar button, .sidebar a')];
-  const hit = nodes.find(node => (node.getAttribute('aria-label') || node.textContent || '').trim() === ${JSON.stringify(label)} && node.getClientRects().length);
+  const hit = nodes.find(node => {
+    // The visible name lives in the first span; the accessible name may carry
+    // an engine hint on top of it.
+    const text = (node.querySelector(':scope > span')?.textContent || node.getAttribute('aria-label') || node.textContent || '').trim();
+    return text === ${JSON.stringify(label)} && node.getClientRects().length;
+  });
   if (!hit) return false;
   hit.click();
   return true;
