@@ -149,6 +149,7 @@ import { CHARACTER_LIBRARY_EVENT, characterIdentityReferences, characterReferenc
 import { loadWardrobeProjects, wardrobeReferences, WARDROBE_LIBRARY_EVENT } from './lib/wardrobeLibrary'
 import { loadLocationProjects, locationReferences, updateLocationProject, LOCATION_LIBRARY_EVENT } from './lib/locationLibrary'
 import { ACCESSORY_LIBRARY_EVENT, loadAccessoryProjects } from './lib/accessoryLibrary'
+import { HAIR_LIBRARY_EVENT } from './lib/hairLibrary'
 import { allocateWorkspaceReferences, buildPromptAssistantRequest, composeReferenceInstructions, h3PromptDirectionSchema } from './lib/promptComposer'
 import { COPILOT_DECISION_EVENT, offerCopilotSuggestion } from './lib/copilot'
 import { resolveLlmConnection } from './lib/llmProvider'
@@ -445,6 +446,7 @@ function App() {
   const [wardrobeProjects, setWardrobeProjects] = useState<WardrobeProject[]>(loadWardrobeProjects)
   const [locationProjects, setLocationProjects] = useState<LocationProject[]>(loadLocationProjects)
   const [accessoryProjects, setAccessoryProjects] = useState<AccessoryProject[]>(loadAccessoryProjects)
+  const [hairLibraryVersion, setHairLibraryVersion] = useState(0)
   const [selectedReferenceCharacterIds, setSelectedReferenceCharacterIds] = useState<string[]>(persisted.selectedReferenceCharacterIds)
   const [selectedReferenceLocationIds, setSelectedReferenceLocationIds] = useState<string[]>(persisted.selectedReferenceLocationIds)
   const [jobs, setJobs] = useState<GenerationJob[]>(initialJobs)
@@ -1031,7 +1033,7 @@ function App() {
   }, [])
   useEffect(() => {
     let disposed = false
-    void Promise.all(characterProjects.map(async (character) => {
+    const pushMobileCharacters = () => { void Promise.all(characterProjects.map(async (character) => {
       const bindings = allocateWorkspaceReferences([{ id: character.id, name: character.name, identity: characterReferences(character), detailReferences: settings?.characterDetailReferencesEnabled ? character.detailReferences : [], hairStyleIds: character.hairStyleIds, wardrobeIds: character.wardrobeIds, accessoryIds: character.accessoryIds }], wardrobeProjects, [])
       const wardrobe = wardrobeProjects.find((item) => item.id === character.wardrobeIds[0])
       const references = await Promise.all(bindings.map(async (binding) => {
@@ -1042,9 +1044,12 @@ function App() {
         return { name: binding.file.name, preview, purpose: binding.purpose, label: binding.label }
       }))
       return { id: character.id, name: character.name, description: character.description, wardrobe: wardrobe && wardrobeReferences(wardrobe).length ? wardrobe.name : '', voiceNotes: character.voiceNotes, visualStyle: character.visualStyle, referenceInstructions: composeReferenceInstructions(bindings), references: references.filter((file) => file.preview.startsWith('data:')) }
-    })).then((characters) => { if (!disposed) return window.minimax.syncMobileCharacters(characters) }).catch(() => undefined)
-    return () => { disposed = true }
-  }, [characterProjects, settings?.characterDetailReferencesEnabled, wardrobeProjects])
+    })).then((characters) => { if (!disposed) return window.minimax.syncMobileCharacters(characters) }).catch(() => undefined) }
+    // 尾随防抖：发型/服装库编辑是逐键事件，避免每键都重跑 allocate 与
+    // fileDataUrl 读盘；卸载或依赖变化时取消上一轮。
+    const timer = window.setTimeout(pushMobileCharacters, 400)
+    return () => { disposed = true; window.clearTimeout(timer) }
+  }, [characterProjects, settings?.characterDetailReferencesEnabled, wardrobeProjects, hairLibraryVersion, accessoryProjects])
   useEffect(() => {
     const refresh = () => setWardrobeProjects(loadWardrobeProjects())
     window.addEventListener(WARDROBE_LIBRARY_EVENT, refresh)
@@ -1059,6 +1064,11 @@ function App() {
     const refresh = () => setAccessoryProjects(loadAccessoryProjects())
     window.addEventListener(ACCESSORY_LIBRARY_EVENT, refresh)
     return () => window.removeEventListener(ACCESSORY_LIBRARY_EVENT, refresh)
+  }, [])
+  useEffect(() => {
+    const refresh = () => setHairLibraryVersion((value) => value + 1)
+    window.addEventListener(HAIR_LIBRARY_EVENT, refresh)
+    return () => window.removeEventListener(HAIR_LIBRARY_EVENT, refresh)
   }, [])
 
   useEffect(() => {
