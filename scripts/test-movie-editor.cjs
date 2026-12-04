@@ -39,3 +39,19 @@ for (const [target] of movieFrameTargets) {
 }
 for (const raw of [null, '{', '{}', JSON.stringify({ id: 'test', target: 'unknown', file: { kind: 'image', path: 'x', name: 'x' }, sourceName: 'x' }), JSON.stringify({ id: 'test', target: 'h3-i2v', file: { kind: 'video', path: 'x', name: 'x' }, sourceName: 'x' })]) assert.equal(parseMovieHandoff(raw), null)
 console.log('PASS: trimmed frame boundaries, all handoff destinations, malformed and non-image handoff rejection')
+
+const { filterMediaClips } = require('./test-ts-loader.cjs').load('src/lib/movieMediaFilter.ts')
+const video = { id: 'v', name: 'Performance take', source: '', createdAt: 0, mediaKind: 'video' }
+const audio = { id: 'a', name: 'Score', source: '', createdAt: 0, mediaKind: 'audio' }
+const legacy = { id: 'l', name: 'Clip Master sequence', source: '', createdAt: 0, mediaKind: 'video' }
+const media = [video, audio, legacy]
+const ids = (clips) => clips.map((clip) => clip.id)
+assert.deepEqual(ids(filterMediaClips(media, 'all', '')), ['v', 'a', 'l'], 'Blank query keeps every clip')
+assert.deepEqual(ids(filterMediaClips(media, 'audio', '')), ['a'], 'Media type applies without a query')
+assert.deepEqual(ids(filterMediaClips(media, 'video', 'score')), [], 'A name hit cannot bypass the media type')
+assert.deepEqual(ids(filterMediaClips(media, 'audio', 'score')), ['a'], 'A matching clip survives when the media type agrees')
+assert.deepEqual(ids(filterMediaClips(media, 'video', 'performance')), ['v'], 'Stored name matches')
+assert.deepEqual(ids(filterMediaClips(media, 'video', '片段工坊')), ['l'], 'Display name is searchable')
+assert.deepEqual(ids(filterMediaClips(media, 'video', 'clip master')), ['l'], 'Stored English name stays searchable')
+assert.deepEqual(ids(filterMediaClips(media, 'video', '  performance  ')), ['v'], 'Query is trimmed')
+console.log('PASS: media bin filter always applies the media type, matches stored and display names, and trims the query')

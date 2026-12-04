@@ -79,7 +79,8 @@ jewelry/eyewear/watch/bag/headwear/prop/other 的显示词）、
 `src/components/CharacterDialogueModal.tsx`（选项改为 `{ value, label }` 对，显示中文、存储英文）、
 `src/components/JobsView.tsx`、`src/components/LibraryView.tsx`、`src/App.tsx`（视频历史条）消费 `src/lib/jobPresentation.ts` 里的 `jobStatusLabels`、`generationModeLabels`（任务状态 / 生成模式的枚举值随任务持久化，映射表放在既有的任务展示辅助模块，`?? 原值` 兜底未知枚举）、
 `src/components/LocationStudio.tsx`（`jobStatusLabels`）、
-`src/components/MovieEditor.tsx`（`trackDisplayNames`、`clipDisplayNames`）、
+`src/components/MovieEditor.tsx`（`trackDisplayNames`）、
+`src/lib/movieMediaFilter.ts`（`clipDisplayNames`）、
 `src/components/ReferenceHandoffInspector.tsx`（`referenceTypeLabels`、`referenceRoleLabels`：参考图类型与角色的中文显示，
 替代原先的 `file.referenceType.replace('-', ' ')` 字符串拼接）、
 `src/lib/videoResolutions.ts`（`VIDEO_RESOLUTION_ORIENTATION_LABELS`：H3 分辨率下拉框的画幅方向显示名

@@ -2,6 +2,7 @@ import { MoviePanelDivider } from './MoviePanelDivider'
 import { MovieMediaThumbnail } from './MovieMediaThumbnail'
 import { movieFrameTargets, movieSourceFrame, type MovieFrameTarget } from '../lib/movieHandoff'
 import { adjacentEditFrame, preserveLockedClips, previewSourceFrame } from '../lib/movieTimeline'
+import { clipName, filterMediaClips } from '../lib/movieMediaFilter'
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent, type PointerEvent } from 'react'
 import { ChevronLeft, ChevronRight, Copy, Eye, EyeOff, Flag, FolderOpen, Layers3, LoaderCircle, Lock, Magnet, Music2, Pause, Play, Plus, Redo2, Scissors, SkipBack, SkipForward, Trash2, Undo2, Volume2, VolumeX } from 'lucide-react'
 import type { AppSettings, ClipItem, GenerationJob, MediaFile, MovieEditorClip, MovieEditorProject, MovieEditorTrack, MovieEditorTrackKind } from '../types'
@@ -20,9 +21,6 @@ const defaultTracks: MovieEditorTrack[] = [
 // 时间线 UI 读这份中文对照；id 匹配不到（用户自建轨道、旧数据改名）时回退到 name 本身。
 const trackDisplayNames: Record<string, string> = { v1: '主视频', v2: '素材 / 插入', titles: '字幕', a1: '对白', a2: '音乐' }
 const trackName = (track: MovieEditorTrack) => trackDisplayNames[track.id] ?? track.name
-// 应用自己生成的片段名保持英文存储（`ClipItem.name` 会进 localStorage），显示层走这张映射表。
-const clipDisplayNames: Record<string, string> = { 'Clip Master sequence': '片段工坊序列' }
-const clipName = (clip: ClipItem) => clipDisplayNames[clip.name] ?? clip.name
 const frameToTime = (frame: number, rate: number) => Math.max(0, frame) / rate
 const timecode = (frame: number, rate: number) => {
   const seconds = Math.max(0, Math.floor(frame / rate)); const frames = Math.max(0, frame % rate)
@@ -100,7 +98,7 @@ export function MovieEditor({ settings, jobs, onUseFrame, onOpenClipMaster, onNo
   const timelineRef = useRef<HTMLDivElement>(null)
   const completed = useMemo(() => jobs.map(jobClip).filter((clip): clip is ClipItem => Boolean(clip)), [jobs])
   const media = useMemo(() => Array.from(new Map([...project.media, ...completed].map((clip) => [clip.id, clip])).values()), [project.media, completed])
-  const filteredMedia = useMemo(() => media.filter((clip) => (mediaKind === 'all' || (clip.mediaKind ?? 'video') === mediaKind) && clip.name.toLowerCase().includes(query.toLowerCase()) || clipName(clip).toLowerCase().includes(query.toLowerCase())), [media, query, mediaKind])
+  const filteredMedia = useMemo(() => filterMediaClips(media, mediaKind, query), [media, mediaKind, query])
   const primaryClips = useMemo(() => project.clips.filter((clip) => clip.trackId === 'v1').sort((a, b) => a.startFrame - b.startFrame), [project.clips])
   const clipsByTrack = useMemo(() => {
     const result = new Map<string, MovieEditorClip[]>()
