@@ -25,8 +25,20 @@ assert.equal(isPathInsideRoot(ROOT, 'C:/evil.png', 'win32'), false)
 assert.equal(isPathInsideRoot(ROOT, 'D:/output/a.png', 'win32'), false, 'another drive is outside')
 assert.equal(isPathInsideRoot(ROOT, 'C:/output/../evil.png', 'win32'), false, 'lexical traversal cannot escape')
 assert.equal(isPathInsideRoot(ROOT, 'C:/output/../output/a.png', 'win32'), true, 'traversal that lands back inside is still inside')
+assert.equal(isPathInsideRoot(ROOT, 'C:/output/..foo', 'win32'), true, 'a file named ..foo stays inside the root')
 assert.equal(isPathInsideRoot('', 'C:/output/a.png', 'win32'), false)
 assert.equal(isPathInsideRoot(ROOT, '', 'win32'), false)
+
+const POSIX_ROOT = '/tmp/output'
+assert.equal(isPathInsideRoot(POSIX_ROOT, '/tmp/output/a.mp4', 'linux'), true)
+assert.equal(isPathInsideRoot(POSIX_ROOT, '/tmp/output/nested/beat/a.mp4', 'linux'), true)
+assert.equal(isPathInsideRoot(POSIX_ROOT, POSIX_ROOT, 'linux'), false, 'the root itself is a directory, not a file')
+assert.equal(isPathInsideRoot(POSIX_ROOT, '/tmp/output2/a.mp4', 'linux'), false, 'a sibling with a shared prefix is outside')
+assert.equal(isPathInsideRoot(POSIX_ROOT, '/tmp/OUTPUT/a.mp4', 'linux'), false, 'POSIX containment is case-sensitive')
+assert.equal(isPathInsideRoot(POSIX_ROOT, '/tmp/output/../evil.mp4', 'linux'), false, 'lexical traversal cannot escape')
+assert.equal(isPathInsideRoot(POSIX_ROOT, '/tmp/output/../output/a.mp4', 'linux'), true, 'traversal that lands back inside is still inside')
+assert.equal(isPathInsideRoot(POSIX_ROOT, '/tmp/output/..foo', 'linux'), true, 'a file named ..foo stays inside the root')
+assert.equal(isPathInsideRoot(POSIX_ROOT, '/tmp/OUTPUT/a.mp4', 'darwin'), true, 'darwin containment is case-insensitive')
 
 // ---------------------------------------------------------------------------
 // deleteMedia validation is all-or-nothing

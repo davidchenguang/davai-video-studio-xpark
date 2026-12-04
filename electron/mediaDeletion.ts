@@ -1,4 +1,7 @@
-import { extname, isAbsolute, relative, resolve, win32 as win32Path } from 'node:path'
+import { extname, resolve } from 'node:path'
+import { isAbsolutePath, isPathInsideRoot } from './pathContainment.js'
+
+export { isPathInsideRoot } from './pathContainment.js'
 
 /**
  * Media-library deletion policy shared by the main process and its tests.
@@ -43,36 +46,6 @@ export type MediaDeletionRoots = {
 
 export const MAX_MEDIA_DELETION_FILES = 8
 const THUMBNAIL_EXTENSION = '.jpg'
-
-const caseInsensitivePlatform = (platform: NodeJS.Platform) => platform === 'win32' || platform === 'darwin'
-
-/**
- * Absolute per the platform the caller declared. The rest of the pipeline
- * (containment, dedup) intentionally resolves with the host path module, so a
- * win32 profile stays lexically comparable on any host that runs the suites.
- */
-const isAbsolutePath = (value: string, platform: NodeJS.Platform) =>
-  platform === 'win32' ? win32Path.isAbsolute(value) : isAbsolute(value)
-
-const comparablePath = (value: string, platform: NodeJS.Platform) => {
-  const normalized = resolve(value)
-  return caseInsensitivePlatform(platform) ? normalized.toLowerCase() : normalized
-}
-
-/**
- * Lexical containment check. The root itself is rejected because the media
- * library only deletes files, never a directory.
- */
-export function isPathInsideRoot(root: string, candidate: string, platform: NodeJS.Platform): boolean {
-  if (!root || !candidate) return false
-  const normalizedRoot = comparablePath(root, platform)
-  const normalizedCandidate = comparablePath(candidate, platform)
-  const child = relative(normalizedRoot, normalizedCandidate)
-  if (!child || isAbsolute(child)) return false
-  if (child === '..') return false
-  if (child.startsWith('../') || child.startsWith('..\\')) return false
-  return true
-}
 
 function validateInput(input: unknown, platform: NodeJS.Platform): MediaDeletionInput {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('删除请求无效。')

@@ -4,6 +4,7 @@ import { copyFile, cp, mkdir, mkdtemp, readFile, readdir, realpath, rename, rmdi
 import { writeAtomicFile } from './atomicFile.js'
 import { cancelComfyPrompt } from './comfyCancellation.js'
 import { deleteMedia } from './mediaDeletion.js'
+import { isAbsolutePath, isPathInsideRoot } from './pathContainment.js'
 import { readGpuTelemetry } from './gpuTelemetry.js'
 import { shellFor, type NativeShell } from './nativeShellTheme.js'
 import { restoreLegacyLocalStorage } from './legacyBrowserStorage.js'
@@ -13,7 +14,7 @@ import { readLlmStream, type LlmStreamUpdate } from './llmStream.js'
 import { mergeModelInventory, MODEL_KINDS, type ModelFile, type ModelKind } from './modelInventory.js'
 import { mmh3Delete, mmh3Download, mmh3Interrupt, mmh3Job, mmh3List, mmh3Models, mmh3Recipes, mmh3Status, mmh3Submit, mmh3SubmitImage, releaseComfyMemory, type Mmh3FileField, type Mmh3FieldValue, type Mmh3RepeatField } from './mmh3Api.js'
 import { normalizeEngines as defaultEngines, type EngineConfig } from './engineSettings.js'
-import { basename, dirname, extname, isAbsolute, join, normalize, relative, resolve, sep } from 'node:path'
+import { basename, dirname, extname, isAbsolute, join, normalize, resolve, sep } from 'node:path'
 import { createHash, randomUUID } from 'node:crypto'
 import { spawn } from 'node:child_process'
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
@@ -591,7 +592,7 @@ function resolveComfyOutput(outputDirectory: string, file: { filename?: unknown;
   if (typeof file.filename !== 'string' || !file.filename || typeof file.subfolder !== 'undefined' && typeof file.subfolder !== 'string') return null
   const root = resolve(outputDirectory)
   const candidate = resolve(root, file.subfolder ?? '', file.filename)
-  const pathInsideOutput = !isAbsolute(relative(root, candidate)) && !relative(root, candidate).startsWith('..') && relative(root, candidate) !== '..'
+  const pathInsideOutput = isPathInsideRoot(root, candidate, process.platform)
   return pathInsideOutput && existsSync(candidate) ? candidate : null
 }
 
@@ -1266,18 +1267,18 @@ app.whenReady().then(async () => {
     if (requestUrl.hostname === 'thumbnail') {
       const root = resolve(app.getPath('userData'), 'video-thumbnails')
       const candidate = resolve(requestedPath)
-      const child = relative(root, candidate)
-      if (!child || child.startsWith('..') || isAbsolute(child) || extname(candidate).toLowerCase() !== '.jpg' || !existsSync(candidate)) return new Response('Thumbnail is unavailable', { status: 404 })
+      if (!isPathInsideRoot(root, candidate, process.platform) || extname(candidate).toLowerCase() !== '.jpg' || !existsSync(candidate)) return new Response('Thumbnail is unavailable', { status: 404 })
       return localMediaResponse(candidate, request)
     }
     if (requestUrl.hostname === 'selected') {
       if (!existsSync(requestedPath) || !selectedMediaExtensions.has(extname(requestedPath).toLowerCase())) return new Response('Selected media is unavailable', { status: 404 })
       return localMediaResponse(requestedPath, request)
     }
-    const configured = normalize((await loadSettings()).outputDirectory)
-    const candidate = normalize(requestedPath)
-    const insideOutput = candidate.toLowerCase().startsWith(`${configured.toLowerCase()}\\`) || candidate.toLowerCase() === configured.toLowerCase()
-    if (!insideOutput || !existsSync(candidate)) return new Response('Media is outside the configured output directory', { status: 403 })
+    const configuredOutput = (await loadSettings()).outputDirectory?.trim()
+    if (!configuredOutput || !isAbsolutePath(requestedPath, process.platform)) return new Response('Media is outside the configured output directory', { status: 403 })
+    const configured = resolve(configuredOutput)
+    const candidate = resolve(requestedPath)
+    if (!isPathInsideRoot(configured, candidate, process.platform) || !existsSync(candidate)) return new Response('Media is outside the configured output directory', { status: 403 })
     return localMediaResponse(candidate, request)
   })
   ipcMain.handle('settings:get', () => loadSettings())

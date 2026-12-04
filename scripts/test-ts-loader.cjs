@@ -12,7 +12,14 @@ function load(filename) {
     // CommonJS transpile keeps `import.meta` verbatim, which throws in the vm
     // sandbox. Rewrite it to the staged marker object (loader provides .env.DEV).
     .replaceAll('import.meta', '__ts_import_meta__')
-  const localRequire = request => request.startsWith('.') ? load(path.resolve(path.dirname(absolute), `${request}.ts`)) : require(request)
+  // NodeNext sources spell relative imports as `./module.js`; the sandbox
+  // stores the TypeScript source, so map that extension back to `.ts`.
+  const localRequire = request => {
+    if (!request.startsWith('.')) return require(request)
+    const resolved = path.resolve(path.dirname(absolute), request)
+    const candidates = [resolved.replace(/\.js$/, '.ts'), `${resolved}.ts`]
+    return load(candidates.find(candidate => fs.existsSync(candidate)) ?? candidates[0])
+  }
   // Host scripts (e.g. the prompt-parity harness) can stage extra globals for
   // the sandboxed module by setting global.__TS_LOADER_EXTRA_GLOBALS__ before load().
   const extraGlobals = global.__TS_LOADER_EXTRA_GLOBALS__ || {}
