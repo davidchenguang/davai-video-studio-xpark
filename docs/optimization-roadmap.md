@@ -56,6 +56,8 @@ Do not run full E2E on every platform; one matrix leg builds for each platform, 
 
 ## Phase 2 — Coordinator decomposition
 
+> **Status (2026-12-04)**: deliberately deferred. The renderer architecture debt is documented in `docs/renderer-performance-baseline.md` with measured baselines and trigger conditions. At the current library size the user perceives no lag, so decomposition is not started; when a trigger reproduces, begin with that document's M1–M3 minimum set before this full phase.
+
 **Goal**: Split `src/App.tsx` by workspace domain, preserving exact ComfyUI prompt ID to history lookup and local output paths for continuation. Add per-workspace code splitting on top of the existing top-level lazy entries in `src/main.tsx:4-6`.
 
 | Item | Why | Acceptance check |
