@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { Check, ChevronDown, Image as ImageIcon, SlidersHorizontal, X } from 'lucide-react'
-import { compileScene } from '../lib/h3SceneCompiler'
+import { Check, Image as ImageIcon, SlidersHorizontal, X } from 'lucide-react'
 import { cameraAttributes, cameraOptions, defaultPreservedAttributes, preserveAttributes, setFrameZeroGuide, value, type Camera, type ScenePromptState, type SceneReference } from '../lib/scenePromptState'
 import type { SceneInspectorSelection } from './SceneComposer'
 
@@ -78,32 +77,4 @@ export function SceneSelectionInspector({ state, selection, onChange }: { state:
     <label>灯光<input value={state.lighting.value} placeholder="光源、时间、氛围" onChange={event => onChange({ ...state, lighting: value(event.target.value) })} /></label>
     <small>在此选择一张参考卡片或一个镜头，即可编辑它的参考控制项。</small>
   </section>
-}
-
-export function SceneContextPanels({ state, onChange }: { state: ScenePromptState; onChange(state: ScenePromptState): void }) {
-  const output = compileScene(state)
-  const preserved = state.references.filter(ref => ref.preserve.length)
-  const environment = preserved.find(ref => ref.preserve.includes('environment'))
-  const wardrobe = preserved.find(ref => ref.preserve.includes('wardrobe'))
-  const lighting = preserved.find(ref => ref.preserve.includes('lighting'))
-  const opening = state.references.find(ref => ref.anchor === 'opening')
-  const sourceLabel = (id?: string) => output.references.find(ref => ref.id === id)?.label.replace(/[<>]/g, '') || '场景'
-  const setContinuity = (key: 'scene' | 'camera' | 'exactFrame', checked: boolean) => onChange({ ...state, continuity: { ...state.continuity, [key]: checked } })
-
-  return <div className="scene-context-panels">
-    <section className="scene-context-card continuity-inspector"><header><strong>连贯性与锁定</strong><span>{opening ? '开场已锚定' : state.continuity.scene ? '场景已关联' : '新场景'}</span></header>
-      <div className="continuity-switches">
-        <label><span><strong>场景连贯性</strong><small>保持世界、演员、服装与灯光。</small></span><input aria-label="使用场景连贯性" type="checkbox" role="switch" checked={state.continuity.scene} onChange={event => setContinuity('scene', event.target.checked)} /></label>
-        <label><span><strong>机位连贯性</strong><small>保持轴线与屏幕方向。</small></span><input aria-label="使用机位连贯性" type="checkbox" role="switch" checked={state.continuity.camera} onChange={event => setContinuity('camera', event.target.checked)} /></label>
-        <label><span><strong>要求帧 0 锚定</strong><small>在 frame_idx 0 使用原生 Add Guide；普通参考图不满足此要求。</small></span><input aria-label="要求原生帧 0 续接锚定" type="checkbox" role="switch" checked={state.continuity.exactFrame} onChange={event => setContinuity('exactFrame', event.target.checked)} /></label>
-      </div>
-      <input aria-label="连贯性备注" value={state.continuity.notes.value} onChange={event => onChange({ ...state, continuity: { ...state.continuity, notes: value(event.target.value) } })} placeholder="可选的连贯性备注" />
-      <div className="scene-context-content"><div className="scene-context-thumbnail">{environment?.file.preview ? <img src={environment.file.preview} alt="保留的环境" /> : <ImageIcon size={25} />}</div><dl><dt>地点</dt><dd>{state.environment.value || environment?.observed.environment || (environment ? sourceLabel(environment.id) : '取自场景')}</dd><dt>角色</dt><dd>{state.characters.map(character => character.name).join('、') || '取自场景'}</dd><dt>服装</dt><dd>{wardrobe ? `来自 ${sourceLabel(wardrobe.id)}` : '取自场景'}</dd><dt>灯光</dt><dd>{state.lighting.value || lighting?.observed.lighting || (lighting ? sourceLabel(lighting.id) : '取自场景')}</dd><dt>摄影机</dt><dd>{state.continuity.camera ? '轴线已锁定' : '允许新构图'}</dd></dl></div>
-      <small>{opening ? `${sourceLabel(opening.id)} 通过 MiniMaxH3AddGuide 在 frame_idx 0 做 VAE 锚定。参考图仍作为可复用引导。` : state.continuity.exactFrame ? '请在「帧 0 引导」设置中选择一张图片。仅参考的图片无法满足原生帧 0 续接。' : '仅参考的来源引导所选属性，同时由 H3 生成新的开场构图。'}</small>
-    </section>
-
-    <section className="scene-context-card"><header><strong>参考图分析</strong><span>{state.references.length} 个来源</span></header>{state.references.length ? <div className="scene-reference-analysis">{state.references.map(ref => <div key={ref.id}><b>{sourceLabel(ref.id)}</b><span>{ref.anchor ? (anchorLabels[ref.anchor] ?? `${ref.anchor} 帧`) : ref.preserve.map(item => attributeLabels[item] ?? item).join(' · ') || (ref.audio ? audioLayerLabels[ref.audio.layer] ?? ref.audio.layer : '') || (ref.videoRole ? videoRoleLabels[ref.videoRole] : '') || '指派一个角色'}</span>{output.conflicts.some(conflict => conflict.referenceId === ref.id && conflict.severity === 'error') ? <em>待核对</em> : <Check size={13} />}</div>)}</div> : <p>添加参考图后，这里会显示它们被指派的角色。</p>}<details><summary>保留的细节 <ChevronDown size={12} /></summary>{output.subjects.map(subject => <p key={subject.label}><b>{subject.name}</b><br />{subject.attributes.join(' · ')}<br /><small>已排除：{subject.excluded.join('、')}</small></p>)}</details></section>
-
-    <section className="scene-context-card"><header><strong>H3 校验</strong><span className={output.conflicts.some(conflict => conflict.severity === 'error') ? 'needs-review' : 'ready'}>{output.conflicts.some(conflict => conflict.severity === 'error') ? '需要核对' : '场景有效'}</span></header><div className="scene-context-stats">{[['模式', output.mode], ['主体', output.subjects.length], ['镜头', state.shots.length], ['时长', `${state.duration} 秒`]].map(([label, text]) => <div key={label}><small>{label}</small><strong>{text}</strong></div>)}</div>{output.conflicts.length > 0 && <button type="button" className="scene-review-link" onClick={() => document.querySelector('.scene-issues')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>查看 {output.conflicts.length} 项与修复 →</button>}<details className="h3-state-debug"><summary>H3 映射 <ChevronDown size={12} /></summary><pre>{JSON.stringify({ mode: output.mode, subjects: output.subjects, references: output.references, timing: output.timing, speakerIDs: output.speakers, conflicts: output.conflicts }, null, 2)}</pre></details></section>
-  </div>
 }
