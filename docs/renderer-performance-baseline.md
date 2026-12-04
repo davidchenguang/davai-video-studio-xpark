@@ -85,7 +85,9 @@
 
 ## 调研中发现的无关缺陷（与性能无关，单独排期）
 
-1. `src/components/MovieEditor.tsx:103`：过滤谓词 `(A && B) || C` 优先级错误——名称命中搜索词时媒体类型筛选被绕过。
-2. `electron/main.ts:1279`：`candidate.startsWith(`${configured}\\`)` 写死 Windows 分隔符，非 Windows 平台该判断恒为 false，`minimax-media://local` 分支不可用。
-3. `src/App.tsx` 未订阅 hair 库事件（`HAIR_LIBRARY_EVENT`），而 `allocateWorkspaceReferences` 每次读 hair 库——补齐订阅是 M1 的前置。
-4. `src/components/SceneContextPanels.tsx` 中 `SceneContextPanels` 组件无人使用（同文件的 `SceneSelectionInspector` 在用），可清理但不要删整个文件。
+2026-12-04 已在 `fix/renderer-audit-cleanup` 全部处理：
+
+1. ✅ `src/components/MovieEditor.tsx:103`：过滤谓词 `(A && B) || C` 优先级错误——名称命中搜索词时媒体类型筛选被绕过。已修复（`9509bb6`）：谓词抽到 `src/lib/movieMediaFilter.ts`，媒体类型条件始终生效，搜索词同时匹配原始名与中文显示名。
+2. ✅ `electron/main.ts:1279`：`candidate.startsWith(`${configured}\\`)` 写死 Windows 分隔符，非 Windows 平台该判断恒为 false，`minimax-media://local` 分支不可用。已修复（`1a0aeb6`）：三处路径包含判断统一复用 `electron/pathContainment.ts` 的 `isPathInsideRoot`，local 分支另加绝对路径与空输出目录守卫。
+3. ✅ `src/App.tsx` 未订阅 hair 库事件（`HAIR_LIBRARY_EVENT`），而 `allocateWorkspaceReferences` 每次读 hair 库——补齐订阅是 M1 的前置。已修复（`89eb7a8`）：新增 `hairLibraryVersion` 信号；手机角色同步补 hair/accessory 依赖并做 400 ms 尾随防抖，版本号可直接作为 M1 memo 依赖。
+4. ✅ `src/components/SceneContextPanels.tsx` 中 `SceneContextPanels` 组件无人使用（同文件的 `SceneSelectionInspector` 在用），可清理但不要删整个文件。已清理（`696516c`）：删除组件、仅它使用的导入与样式，保留 `SceneSelectionInspector` 及共享的 `.scene-context-card` 规则。
