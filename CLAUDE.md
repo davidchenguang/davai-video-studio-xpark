@@ -11,7 +11,7 @@ DavAi Video Studio is a local-first Electron + React + TypeScript desktop app fo
 ## Commands
 
 ```bash
-pnpm install          # pnpm 10+, Node 20+
+pnpm install          # pnpm 11.20.0, Node 22+
 pnpm dev              # Vite on 127.0.0.1:5173 + Electron; ComfyUI must already be running
 pnpm dev:web          # renderer only, no Electron — uses the browser mock bridge
 pnpm start            # launch the built app (dist/ + dist-electron/ must exist)

@@ -2,6 +2,10 @@
   "name": "davai-video-studio",
   "version": "1.0.0-alpha.72",
   "private": true,
+  "packageManager": "pnpm@11.20.0",
+  "engines": {
+    "node": ">=22"
+  },
   "description": "Local-first AI video studio powered by ComfyUI",
   "author": {
     "name": "James Knox",
