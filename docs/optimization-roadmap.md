@@ -26,7 +26,7 @@ Every gap and work item in this roadmap is supported by either an internal measu
 | No accessibility pass on dense screens | AGENTS.md:40 TODO(accessibility) — no keyboard/screen-reader pass and no in-product shortcut map; `docs/ui-audit.md:14` flags the same gap | [mainstream](https://playwright.dev/docs/api/class-electron) | Phase 1 |
 | No Electron E2E tests | 31 `.cjs` workflow tests in `scripts/` cover logic, but no golden-path E2E | [mainstream](https://playwright.dev/docs/api/class-electron) | Phase 1 |
 | CI only runs on ubuntu-latest | `.github/workflows/ci.yml` runs on ubuntu-latest; README says Windows/Linux/macOS; primary target is Windows | [mainstream](https://www.electron.build/docs/github-actions) | Phase 1 |
-| CI pins pnpm 9, README says pnpm 10+ | `.github/workflows/ci.yml` uses `pnpm/action-setup@v4`; README requires pnpm 10+ | Internal mismatch | Phase 1 |
+| CI pnpm version mismatch handled | `.github/workflows/ci.yml` reads `packageManager`; repository now targets pnpm 11.20.0 | Internal mismatch | Phase 1 |
 | App.tsx is 4003 lines | Measured with `Measure-Object -Line` | Module extraction in docs/app-module-map.md:26 | Phase 2 |
 | No per-workspace code splitting | `src/main.tsx:4-6` lazy-loads App/MobileApp/MovieEditorWindow; workspace internals not split | [mainstream](https://www.remotion.dev/blog/media-parser) | Phase 2 |
 | Socket reconnect does not refresh object_info | `src/lib/useLivePreview.ts` listens for `liveConnected` but does not re-fetch `object_info`; AGENTS.md:43 TODO(live-preview) — engine restart/node install stays invisible until manual "Test connection" | [mainstream](https://github.com/Comfy-Org/ComfyUI_frontend/issues/6430) | Phase 3 |
@@ -48,7 +48,7 @@ Every gap and work item in this roadmap is supported by either an internal measu
 | vitest + React Testing Library for renderer units | AGENTS.md:39 TODO(testing) for playback boundary advance, buffering/error feedback, modal focus trapping, reduced-motion [mainstream](https://dev.to/mp3sss31/testing-electron-apps-a-practical-guide-to-unit-integration-and-e2e-coverage-4ei9) | `pnpm test` runs renderer interaction tests; coverage for playback, buffering, modal focus, reduced-motion |
 | Keyboard and screen-reader pass on dense screens | AGENTS.md:40 TODO(accessibility); `docs/ui-audit.md:14` records the same open item | Documented shortcut map exists in-product; dialogs trap focus and expose labels to screen readers |
 | Playwright Electron E2E for 3-5 golden paths | No E2E currently; need submit/cancel a render, timeline edit then export, LAN QR mobile companion [mainstream](https://playwright.dev/docs/api/class-electron) | `pnpm test:ui-e2e` executes 3-5 E2E scenarios; Playwright inspects main-process state via electronApp.evaluate() |
-| Align CI pnpm version with README | `.github/workflows/ci.yml` pins pnpm 9, README says pnpm 10+ | CI uses pnpm 10+ matching README |
+| Align CI pnpm version with README | `.github/workflows/ci.yml` reads `packageManager`, README targets pnpm 11.20.0 | CI and local both use pnpm 11.20.0 |
 | Add windows-latest to CI matrix | CI only runs ubuntu-latest; primary target platform is Windows | CI runs lint, typecheck, test, build on ubuntu-latest and windows-latest |
 | Packaged-build smoke job | No packaged-build validation before release; catch signing/notarization/startup issues [mainstream](https://github.com/berntpopp/VarLens/blob/main/AGENTS.md) | CI produces a packaged artifact on one platform and validates it launches without crashing |
 

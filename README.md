@@ -12,7 +12,7 @@ DavAi Video Studio is a local-first AI filmmaking workstation for ComfyUI. It br
 
 ## Quick start
 
-1. Install **Node.js 20+** and **pnpm 10+**.
+1. Install **Node.js 22+**. Run `corepack enable` once so `packageManager` controls the pnpm version (`11.20.0`).
 2. Install and start a current local **ComfyUI** instance with the provider nodes you intend to use.
 3. Place the required model files in ComfyUI's model folders (or point DavAi Video Studio to your existing folders in **Settings → Model locations**).
 4. Install and run the app:
@@ -230,8 +230,8 @@ Generated tracks are written by ComfyUI's audio saver to the configured output d
 
 ## Requirements
 
-- Node.js 20+
-- pnpm 10+
+- Node.js 22+
+- pnpm 11.20.0
 - A current local ComfyUI instance with MiniMax H3 core nodes (and current LTX‑2.5 or ACE-Step 1.5 core nodes when using those workspaces)
 - The MiniMax H3 model components already present on disk
 
